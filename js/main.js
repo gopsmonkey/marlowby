@@ -47,6 +47,80 @@
     document.querySelectorAll(".bx-grid").forEach((g) => { g.classList.add("bx-ready"); bxIO.observe(g); });
   }
 
+  /* ---------- Plan selector: which goods arrive in which box ---------- */
+  /* One list of items is rendered once, each tagged with the smallest plan
+     that includes it. Switching a plan hides the rest rather than re-rendering,
+     so the DOM order (and the reading order) never changes. */
+  const pick = document.querySelector("[data-plan-pick]");
+  if (pick) {
+    const PLANS = [
+      { key: "postcard", name: "Postcard", price: 29, extra: "4\u20135 local goods" },
+      { key: "neighborhood", name: "Neighborhood", price: 49, extra: "7\u20139 local goods, plus an at-home experience" },
+      { key: "grandtour", name: "Grand Tour", price: 79, extra: "10\u201312 local goods, plus a live maker workshop" },
+    ];
+    const tabs = [...pick.querySelectorAll("[data-pp-tab]")];
+    const items = [...pick.querySelectorAll("[data-tier]")];
+    const out = {
+      goods: pick.querySelector("[data-pp-goods]"),
+      makers: pick.querySelector("[data-pp-makers]"),
+      extra: pick.querySelector("[data-pp-extra]"),
+      price: pick.querySelector("[data-pp-price]"),
+      cta: pick.querySelector("[data-pp-cta]"),
+      live: pick.querySelector("[data-pp-live]"),
+    };
+
+    const grid = pick.querySelector("[data-pp-grid]");
+    const panel = pick.querySelector("#pp-panel");
+
+    function show(tier) {
+      const plan = PLANS[tier];
+      let goods = 0;
+      const makers = new Set();
+      items.forEach((li) => {
+        const inPlan = Number(li.dataset.tier) <= tier;
+        li.hidden = !inPlan;
+        if (!inPlan) return;
+        goods += 1;
+        const m = li.querySelector(".bx-maker");
+        if (m) makers.add(m.textContent.trim());
+      });
+      tabs.forEach((t, i) => {
+        const on = i === tier;
+        t.classList.toggle("is-on", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        // Only the selected tab stays in the tab order; arrows move between
+        // them, which is how a tablist is meant to behave.
+        t.tabIndex = on ? 0 : -1;
+      });
+      if (panel) panel.setAttribute("aria-labelledby", "pp-tab-" + tier);
+      out.goods.textContent = goods;
+      out.makers.textContent = makers.size;
+      out.extra.textContent = plan.extra;
+      out.price.textContent = "$" + plan.price;
+      out.cta.textContent = "Reserve " + plan.name;
+      out.cta.href = "join.html?plan=" + plan.key;
+      out.live.textContent = plan.name + ": " + goods + " goods from " + makers.size + " businesses, $" + plan.price + " a box.";
+    }
+
+    // The entrance animation is for the hero belt. Here a tile caught mid-reveal
+    // just reads as a broken drawing, so the grid starts finished.
+    if (grid) grid.classList.add("bx-ready", "is-in");
+
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => show(i));
+      // Left/right arrows move between plans, which is what a tablist should do.
+      t.addEventListener("keydown", (e) => {
+        const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        const n = (i + d + tabs.length) % tabs.length;
+        tabs[n].focus();
+        show(n);
+      });
+    });
+    show(0);
+  }
+
   /* ---------- Launch countdown (home banner) ---------- */
   const cd = document.getElementById("countdown");
   if (cd) {
