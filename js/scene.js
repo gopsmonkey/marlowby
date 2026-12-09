@@ -782,7 +782,10 @@
       if (stage.dataset.phase !== phase) stage.dataset.phase = phase;
 
       // gentle turn so it never looks frozen
-      root.rotation.y = (reduce ? -18 : -18 + Math.sin(t * 0.35) * 5 + o * 26) * DEG;
+      // The idle sway stops while the box is being turned, so the two do not
+      // fight over the same axis.
+      const sway = (reduce || dragging) ? 0 : Math.sin(t * 0.35) * 5;
+      root.rotation.y = (reduce ? -18 : -18 + sway + o * 26) * DEG + yaw;
       root.rotation.x = lerp(6, -2, o) * DEG;
       r.render(scene, cam);
     }
@@ -799,9 +802,35 @@
       cam.lookAt(AIM);
       cam.updateProjectionMatrix();
     }
+    // ---- drag to turn -------------------------------------------------
+    // Scrolling opens the box; dragging sideways turns it, so the two gestures
+    // never compete. touch-action: pan-y in the CSS keeps vertical swipes with
+    // the page, so a phone still scrolls over the canvas.
+    // No keyboard equivalent on purpose: the canvas is aria-hidden and the
+    // paragraph beneath it describes the scene, so the angle carries nothing a
+    // keyboard user would otherwise miss.
+    let yaw = 0, dragging = false, lastX = 0;
+    const YAW_LIMIT = 42 * DEG;   // past this the plain side of the box fills the frame
+    const grab = (e) => {
+      dragging = true; lastX = e.clientX;
+      sec.dataset.turning = "";
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* not captured, still works */ }
+    };
+    const drag = (e) => {
+      if (!dragging) return;
+      yaw = Math.max(-YAW_LIMIT, Math.min(YAW_LIMIT, yaw + (e.clientX - lastX) * 0.45 * DEG));
+      lastX = e.clientX;
+      sec.dataset.turned = "";          // the hint has done its job
+    };
+    const drop = () => { dragging = false; delete sec.dataset.turning; };
+    canvas.addEventListener("pointerdown", grab);
+    canvas.addEventListener("pointermove", drag);
+    canvas.addEventListener("pointerup", drop);
+    canvas.addEventListener("pointercancel", drop);
+
     addEventListener("resize", size);
     size();
-    return { render, size, sec };
+    return { render, size, sec, turn: () => yaw, dragging: () => dragging };
   }
 
   /* ==========================================================
