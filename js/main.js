@@ -209,6 +209,17 @@
       }
       detail.querySelectorAll("img[data-key]").forEach((img) => { img.hidden = img.dataset.key !== pin.dataset.key; });
     };
+    // Matches the CSS breakpoint: where the pins are too small to be a legal
+    // target they stop being focusable too, and the calendar below is the
+    // accessible route. Both must agree, so the width lives in one place here.
+    const narrow = matchMedia("(max-width: 640px)");
+    const setReach = () => {
+      map.setAttribute("aria-hidden", narrow.matches ? "true" : "false");
+      pins.forEach((p) => p.setAttribute("tabindex", narrow.matches ? "-1" : "0"));
+    };
+    setReach();
+    narrow.addEventListener("change", setReach);
+
     pins.forEach((pin) => {
       pin.addEventListener("click", () => show(pin));
       pin.addEventListener("focus", () => show(pin));
