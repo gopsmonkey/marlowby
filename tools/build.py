@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "73"  # bump to make browsers reload css/js
+VER = "80"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -114,12 +114,20 @@ MOTION_JS = '''
 DEV = os.environ.get("MARLOWBY_DEV") == "1"
 DEV_JS = '\n  <script src="js/dev-reload.js?v={VER}" defer></script>' if DEV else ""
 
+DIAL_JS = """
+  <script defer src="vendor/js/three.min.js"></script>
+  <script defer src="vendor/js/RoundedBoxGeometry.js"></script>
+  <script defer src="js/skyline-kit.js?v={VER}"></script>
+  <script defer src="js/skylines.js?v={VER}"></script>
+  <script defer src="js/citydial.js?v={VER}"></script>"""
+
 CAROUSEL_JS = '''\n  <script src="js/carousel.js?v={VER}" defer></script>'''
 
 THREE_JS = '''
   <script defer src="vendor/js/three.min.js"></script>
   <script defer src="vendor/js/RoundedBoxGeometry.js"></script>
   <script defer src="vendor/js/RoomEnvironment.js"></script>
+  <script defer src="js/skyline-kit.js?v={VER}"></script>
   <script defer src="js/skylines.js?v={VER}"></script>
   <script defer src="js/scene.js?v={VER}"></script>'''
 
@@ -189,7 +197,7 @@ def page(filename, title, desc, body, extra_css="", three=False, seo="", robots=
 {body}
   </main>
 {FOOTER}{MOTION_JS}
-  <script src="js/main.js?v={VER}"></script>{DEV_JS}{CAROUSEL_JS if "data-belt" in body else ""}{THREE_JS if (three and any(m in body for m in ('class="gl-zone"', 'class="open-zone"', 'data-shot='))) else ""}
+  <script src="js/main.js?v={VER}"></script>{DEV_JS}{DIAL_JS if "data-dial" in body else ""}{CAROUSEL_JS if "data-belt" in body else ""}{THREE_JS if (three and any(m in body for m in ('class="gl-zone"', 'class="open-zone"', 'data-shot='))) else ""}
 </body>
 </html>
 '''
@@ -1493,6 +1501,37 @@ SAV_ENTRIES = "\n".join(sav_entry(m, i) for i, m in enumerate(_sav))
 CITY_GROUPS = "\n".join(city_group(k, n, st, mo, rows)
                         for (k, n, st, mo), rows in _by_city.items())
 
+
+def _dial_count(shown, total):
+    """Say so when the rim shows fewer than the city actually has."""
+    if total and total > shown:
+        return f"{shown} of {total} makers"
+    return f"{shown} maker" if shown == 1 else f"{shown} makers"
+
+
+def dial_city(key, name, state, month, rows, first, total=None):
+    items = "\n".join(
+        f'''              <li class="dial-item" data-dial-item
+                  data-maker="{H.escape(r["maker"])}"
+                  data-good="{H.escape(r["goods"][0])}"
+                  data-trade="{H.escape(r["trade"] or r["goods"][0])}">
+                <a href="{city_url(name + ", " + state)}#makers-title"><span class="dial-item-name">{r["maker"]}</span><span class="dial-item-good">{r["goods"][0]}</span></a>
+              </li>'''
+        for r in rows)
+    return f'''            <ul class="dial-city" data-dial-city="{key}"
+                data-name="{H.escape(name)}" data-meta="{ABBR.get(state, state)} &middot; {month} &middot; {_dial_count(len(rows), total)}"
+                {"" if first else "hidden"}>
+{items}
+            </ul>'''
+
+
+_dial_src = {}
+for _m in MAKERS_ALL:
+    _dial_src.setdefault((_m["key"], _m["city"], _m["state"], _m["month"]), []).append(_m)
+DIAL_CITIES = "\n".join(
+    dial_city(k, n, st, mo, rows[:6], i == 0, total=len(rows))
+    for i, ((k, n, st, mo), rows) in enumerate(_dial_src.items()))
+
 makers_body = f'''    {page_head(["The people", "<em>behind the box.</em>"],
       f"Every good in a Marlowby box comes from an independent business in that month's city. "
       f"{len(MAKERS_ALL)} are on the 2027 route.")}
@@ -1509,15 +1548,37 @@ makers_body = f'''    {page_head(["The people", "<em>behind the box.</em>"],
       </div>
     </section>
 
-    <section class="section section--tight alt" aria-labelledby="route-makers">
+    <section class="section section--tight alt" aria-labelledby="dial-title">
       <div class="container">
         <div class="section-title">
-          <h2 id="route-makers" data-lines>{lines("The rest of", "<em>the route.</em>")}</h2>
-          <p class="lead" data-rise>Three from each city ahead. The full lineup for a city is
-            set the month before it ships.</p>
+          <h2 id="dial-title" data-lines>{lines("Twelve cities,", "<em>one at a time.</em>")}</h2>
+          <p class="lead" data-rise>The skyline in the middle is the one that rises out of that
+            month&rsquo;s box. Hover a name to hold it there.</p>
         </div>
-        <div class="mk-cities">
-{CITY_GROUPS}
+
+        <div class="dial" data-dial>
+          <div class="dial-ring">
+            <canvas class="dial-canvas" data-dial-canvas aria-hidden="true"></canvas>
+            <div class="dial-core">
+              <p class="dial-meta" data-dial-meta></p>
+              <p class="dial-name" data-dial-name></p>
+            </div>
+{DIAL_CITIES}
+          </div>
+
+          <div class="dial-side">
+            <p class="dial-now-k">Now showing</p>
+            <p class="dial-now" data-dial-maker></p>
+            <p class="dial-now-sub" data-dial-trade></p>
+            <div class="dial-controls">
+              <button class="dial-btn" type="button" data-dial-prev aria-label="Previous city">&larr;</button>
+              <button class="dial-btn dial-btn--wide" type="button" data-dial-toggle aria-pressed="true">
+                <span data-dial-toggle-label>Pause</span>
+              </button>
+              <button class="dial-btn" type="button" data-dial-next aria-label="Next city">&rarr;</button>
+            </div>
+            <p class="visually-hidden" aria-live="polite" data-dial-live></p>
+          </div>
         </div>
       </div>
     </section>
@@ -1665,6 +1726,7 @@ WORKS = [
   "“Build 3D models of the items in the box and show them in a curved, draggable card carousel” prompt. " + CC.format(v="Claude Opus 5", d="7 Dec. 2026"),
   "“Audit the site against the rubric, fix the box-contents inconsistency and build a plan selector” prompt. " + CC.format(v="Claude Opus 5", d="8 Dec. 2026"),
   "“Build a maker directory and a live-reloading development server” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
+  "“Make a rotating circle that highlights one maker at a time, with the city’s skyline and name in the middle” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
   # design and market research
   "<em>Atlas Coffee Club</em>, atlascoffeeclub.com. Accessed 25 Nov. 2026.",
   "<em>Bella Kitchenware</em>, bellakitchenware.com. Accessed 7 Nov. 2026.",
