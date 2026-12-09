@@ -2,7 +2,7 @@
 import sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "68"  # bump to make browsers reload css/js
+VER = "72"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -347,21 +347,73 @@ ITEM_SVG = {
  "workshop": """<path d="M24 32h72v48H24z" fill="#E4EDFB"/><path d="M48 92h24M60 80v12"/>
    <circle class="ani-ring" style="--k:0" cx="60" cy="56" r="14" fill="#F7B731"/>
    <path class="ani-pin" d="M56 49v14l11-7z" fill="#14234F"/>""",
+ "dish": """<g class="ani-wind"><path d="M20 70c0-16 18-28 40-28s40 12 40 28c0 10-18 16-40 16S20 80 20 70z" fill="#E4EDFB"/>
+   <path d="M30 68c6-10 18-16 30-16s24 6 30 16" /></g>
+   <path class="ani-ring" style="--k:0" d="M44 60c6-5 14-7 22-5" />""",
+ "coffee": """<path d="M34 40h46v36a20 20 0 0 1-20 20H54a20 20 0 0 1-20-20z" fill="#FCEAD6"/>
+   <path d="M80 50h8a10 10 0 0 1 0 20h-8" />
+   <path class="ani-drop" style="--k:0" d="M48 24c4 6 4 10 0 16" /><path class="ani-drop" style="--k:1" d="M60 22c4 6 4 10 0 16" /><path class="ani-drop" style="--k:2" d="M72 24c4 6 4 10 0 16" />""",
+ "soap": """<g class="ani-shake"><path d="M28 48h64v34a8 8 0 0 1-8 8H36a8 8 0 0 1-8-8z" fill="#FDE9BC"/>
+   <path d="M28 60h64" /></g>
+   <path class="ani-ring" style="--k:0" d="M44 36c8-6 24-6 32 0" fill="none"/>
+   <circle class="ani-drop" style="--k:1" cx="60" cy="28" r="5" fill="#AFCBF3"/>""",
+ "preserve": """<path d="M38 44h44v48a8 8 0 0 1-8 8H46a8 8 0 0 1-8-8z" fill="#F7B731"/>
+   <path class="ani-lid" d="M34 30h52v14H34z" fill="#FCEAD6"/>
+   <path d="M38 66h44" />
+   <circle class="ani-drop" style="--k:0" cx="54" cy="80" r="5" fill="#FDE9BC"/><circle class="ani-drop" style="--k:1" cx="68" cy="84" r="4" fill="#FDE9BC"/>""",
+ "print": """<path d="M24 24h72v72H24z" fill="#FCEAD6"/>
+   <path d="M60 86V58" />
+   <path d="M60 58c-14 0-23-9-23-18S46 24 60 24s23 7 23 16-9 18-23 18z" fill="#AFCBF3"/>
+   <path class="ani-wind" d="M48 44c4-5 9-8 12-12M72 44c-4-5-9-8-12-12" />
+   <path d="M40 86h40" />""",
+ "brittle": """<g class="ani-wind"><path d="M24 54l20-14 20 10 18-12 16 14-8 30H30z" fill="#F7B731"/></g>
+   <circle class="ani-drop" style="--k:0" cx="48" cy="64" r="5" fill="#FCEAD6"/>
+   <circle class="ani-drop" style="--k:1" cx="66" cy="60" r="4" fill="#FCEAD6"/>
+   <circle class="ani-drop" style="--k:2" cx="78" cy="70" r="5" fill="#FCEAD6"/>""",
+ "salt": """<path d="M44 34h32l6 20v38a6 6 0 0 1-6 6H44a6 6 0 0 1-6-6V54z" fill="#E4EDFB"/>
+   <path class="ani-lid" d="M42 24h36v10H42z" fill="#AFCBF3"/>
+   <circle class="ani-drop" style="--k:0" cx="54" cy="16" r="3" fill="#14234F"/>
+   <circle class="ani-drop" style="--k:1" cx="64" cy="12" r="3" fill="#14234F"/>
+   <circle class="ani-drop" style="--k:2" cx="72" cy="17" r="3" fill="#14234F"/>""",
  "map": """<g class="ani-unfold"><path d="M24 38l24-10 24 10 24-10v56l-24 10-24-10-24 10z" fill="#E4EDFB"/>
    <path d="M48 28v56M72 38v56" /></g>
    <path class="ani-pin" d="M78 46c6 0 10 4 10 9 0 7-10 17-10 17S68 62 68 55c0-5 4-9 10-9z" fill="#F7B731"/>""",
 }
 
+# Box No. 01 in full. `tier` is the smallest plan that includes the item, so one
+# list drives the homepage, the plan selector and the city page: 0 = Postcard,
+# 1 = Neighborhood, 2 = Grand Tour. Postcard gets 5 goods, Neighborhood 8,
+# Grand Tour all 12, which is what the three plans actually advertise.
 BOX_ITEMS = [
- ("praline", "Benne pralines", "Tybee Sugarworks", "Sweets"),
- ("candle", "Saltmarsh candle", "Broughton Candle Co.", "Home"),
- ("sauce", "Pepper sauce", "Ogeechee Pepper Co.", "Pantry"),
- ("grits", "Stone-ground grits", "Red Mill Stoneground", "Pantry"),
- ("coaster", "Sweetgrass coaster", "Harbor Light Weavers", "Craft"),
- ("map", "Walking map", "Drawn for Marlowby", "In every box"),
+ ("praline",  "Benne pralines",      "Tybee Sugarworks",      "Sweets",  0),
+ ("candle",   "Saltmarsh candle",    "Broughton Candle Co.",  "Home",    0),
+ ("sauce",    "Pepper sauce",        "Ogeechee Pepper Co.",   "Pantry",  0),
+ ("grits",    "Stone-ground grits",  "Red Mill Stoneground",  "Pantry",  0),
+ ("coaster",  "Sweetgrass coaster",  "Harbor Light Weavers",  "Craft",   0),
+ ("dish",     "Oyster-shell dish",   "Thunderbolt Clayworks", "Craft",   1),
+ ("coffee",   "Chicory coffee",      "Bull Street Roasters",  "Pantry",  1),
+ ("soap",     "Spanish moss soap",   "Isle of Hope Soapery",  "Home",    1),
+ ("preserve", "Peach preserve",      "Wormsloe Preserves",    "Sweets",  2),
+ ("print",    "Live oak linocut",    "Starland Print Shop",   "Art",     2),
+ ("brittle",  "Pecan brittle",       "Tybee Sugarworks",      "Sweets",  2),
+ ("salt",     "Marsh salt",          "Ogeechee Pepper Co.",   "Pantry",  2),
 ]
 
-def box_item(i, key, name, maker, cat, h="h3", media="svg"):
+# Plans, in the same order as the tier numbers above.
+PLAN_TIERS = [
+ ("Postcard",     29, "4\u20135 local goods"),
+ ("Neighborhood", 49, "7\u20139 local goods, plus an at-home experience"),
+ ("Grand Tour",   79, "10\u201312 local goods, plus a live maker workshop"),
+]
+
+def tier_items(t):
+    """Everything a given plan receives: its own tier and every tier below."""
+    return [it for it in BOX_ITEMS if it[4] <= t]
+
+def maker_count(t):
+    return len({it[2] for it in tier_items(t)})
+
+def box_item(i, key, name, maker, cat, tier=0, h="h3", media="svg"):
     """One item card. `media="photo"` uses the studio render from
     tools/render-items.py; `svg` uses the flat drawing, which is what the small
     cards on How it works still use."""
@@ -375,7 +427,7 @@ def box_item(i, key, name, maker, cat, h="h3", media="svg"):
                   {ITEM_SVG[key]}
                 </g>
               </svg>'''
-    return f'''          <li class="bx-item" style="--i:{i}">
+    return f'''          <li class="bx-item" data-tier="{tier}" style="--i:{i}">
             <div class="bx-art">
               {art}
             </div>
@@ -384,7 +436,22 @@ def box_item(i, key, name, maker, cat, h="h3", media="svg"):
             <p class="bx-maker">{maker}</p>
           </li>'''
 
-BOX_GRID = "\n".join(box_item(n, *it, media="photo") for n, it in enumerate(BOX_ITEMS))
+# The hero belt shows the six items we have studio renders for. It is a
+# showcase, not the box manifest, so it is labelled as such; the full lineup
+# lives in the plan selector below it.
+BELT_ITEMS = [it for it in BOX_ITEMS if it[0] in ("praline", "candle", "sauce", "grits", "coaster")] + [
+ ("map", "Walking map", "Drawn for Marlowby", "In every box", 0),
+]
+PLAN_TABS = "\n".join(
+    f'''            <button class="pp-tab{" is-on" if i == 0 else ""}" type="button" role="tab"
+                    id="pp-tab-{i}" aria-controls="pp-panel" aria-selected="{"true" if i == 0 else "false"}"
+                    data-pp-tab="{i}">{name}<span class="pp-tab-price">${price}</span></button>'''
+    for i, (name, price, _extra) in enumerate(PLAN_TIERS))
+
+BOX_GRID = "\n".join(box_item(n, *it, media="photo") for n, it in enumerate(BELT_ITEMS))
+
+# The plan selector: every good, tagged with the smallest plan that includes it.
+PLAN_GRID = "\n".join(box_item(n, *it) for n, it in enumerate(BOX_ITEMS))
 
 # How it works: Box No. 01 (Savannah) as the example under each part of the box
 def sav_example(items):
@@ -394,13 +461,13 @@ def sav_example(items):
 {cards}
           </ul>'''
 SAV_EXAMPLES = {
- "goods": [it for it in BOX_ITEMS if it[0] != "map"],
- "guide": [("guide", "Twenty-two squares, one walk", "Written with Savannah locals", "Field guide")],
- "map": [it for it in BOX_ITEMS if it[0] == "map"],
- "cards": [("card", "How the pralines are made", "Tybee Sugarworks", "Maker card"),
-           ("card", "Pouring a saltmarsh candle", "Broughton Candle Co.", "Maker card")],
- "exp": [("recipe", "Benne wafer recipe", "Neighborhood plan", "Experience"),
-         ("workshop", "Live sweetgrass weaving class", "Grand Tour plan", "Experience")],
+ "goods": [it for it in BOX_ITEMS if it[4] == 0][:5],
+ "guide": [("guide", "Twenty-two squares, one walk", "Written with Savannah locals", "Field guide", 0)],
+ "map": [("map", "Walking map of the squares", "Drawn for Marlowby", "In every box", 0)],
+ "cards": [("card", "How the pralines are made", "Tybee Sugarworks", "Maker card", 0),
+           ("card", "Pouring a saltmarsh candle", "Broughton Candle Co.", "Maker card", 0)],
+ "exp": [("recipe", "Benne wafer recipe", "Neighborhood plan", "Experience", 1),
+         ("workshop", "Live sweetgrass weaving class", "Grand Tour plan", "Experience", 2)],
 }
 
 ABBR = {"Georgia": "GA", "New Mexico": "NM", "Michigan": "MI", "Maine": "ME", "North Carolina": "NC",
@@ -532,14 +599,44 @@ home = f'''    <div class="gl-zone">
             <span class="pill pill--amber">Box No. 01 &middot; Savannah, Georgia</span>
             <h2 id="inside-title" data-lines>{lines("What&rsquo;s <em>inside.</em>")}</h2>
           </div>
-          <p class="lead" data-rise>Six things from six Savannah businesses, plus the field guide and a map. Every maker is paid up front and named on a card in the box.</p>
+          <p class="lead" data-rise>Six of the twelve goods in Box No. 01, which together come from {maker_count(2)} independent Savannah businesses. Every maker is paid up front and named on a card. The field guide and the walking map are ours.</p>
         </div>
         <ul class="bx-grid" data-rise-group data-belt>
 {BOX_GRID}
         </ul>
-        <p class="bx-note note-small"><a class="link" href="city-savannah.html">Meet the Savannah makers and open the box</a>. Makers and products shown are illustrative for this concept site; see <a class="link" href="credits.html">works cited</a>.</p>
+        <p class="bx-note note-small">Six signature items shown. <a class="link" href="city-savannah.html">Meet the Savannah makers and open the box</a>. Makers and products shown are illustrative for this concept site; see <a class="link" href="credits.html">works cited</a>.</p>
       </div>
     </section>
+    <section class="section section--tight" aria-labelledby="plan-pick-title">
+      <div class="container">
+        <div class="section-title">
+          <h2 id="plan-pick-title" data-lines>{lines("What each plan", "<em>actually holds.</em>")}</h2>
+          <p class="lead" data-rise>The same Savannah box, three sizes. Switch a plan to see exactly which goods arrive.</p>
+        </div>
+
+        <div class="plan-pick" data-plan-pick data-rise>
+          <div class="pp-tabs" role="tablist" aria-label="Choose a plan">
+{PLAN_TABS}
+          </div>
+
+          <div class="pp-summary">
+            <p class="pp-count"><strong data-pp-goods>{len(tier_items(0))}</strong> local goods from <strong data-pp-makers>{maker_count(0)}</strong> businesses</p>
+            <p class="pp-extra" data-pp-extra>{PLAN_TIERS[0][2]}</p>
+            <p class="pp-price"><span data-pp-price>${PLAN_TIERS[0][1]}</span><span class="pp-per">/box</span></p>
+            <a class="btn btn--primary" href="join.html?plan=postcard" data-pp-cta>Reserve Postcard</a>
+          </div>
+
+          <div class="pp-panel" id="pp-panel" role="tabpanel" aria-labelledby="pp-tab-0" tabindex="0">
+            <ul class="bx-grid pp-grid" data-pp-grid>
+{PLAN_GRID}
+            </ul>
+          </div>
+
+          <p class="pp-note note-small" role="status" data-pp-live></p>
+        </div>
+      </div>
+    </section>
+
 
     <section class="section statement" aria-labelledby="stmt-title">
       <div class="container">
@@ -1426,6 +1523,7 @@ WORKS = [
   "“Rate the site against the official rubric, fix what is lacking and find ways to exceed it” prompt. " + CC.format(v="Claude Opus 5.5", d="25 Nov. 2026"),
   "“Execute everything needed to take the site above and beyond the rubric” prompt. " + CC.format(v="Claude Opus 5.5", d="26 Nov. 2026"),
   "“Build 3D models of the items in the box and show them in a curved, draggable card carousel” prompt. " + CC.format(v="Claude Opus 5", d="7 Dec. 2026"),
+  "“Audit the site against the rubric, fix the box-contents inconsistency and build a plan selector” prompt. " + CC.format(v="Claude Opus 5", d="8 Dec. 2026"),
   # design and market research
   "<em>Atlas Coffee Club</em>, atlascoffeeclub.com. Accessed 25 Nov. 2026.",
   "<em>Bella Kitchenware</em>, bellakitchenware.com. Accessed 7 Nov. 2026.",
@@ -1458,6 +1556,7 @@ SELF = [
   "“Social Sharing Card.” Self-created digital image. 25 Nov. 2026.",
   "“What’s Inside Illustrations.” Self-created SVG illustrations, with AI assistance as cited. 15 Nov. 2026.",
   "“What’s Inside Item Renders.” Self-created 3D models of the six Savannah items, modelled procedurally and rendered in Blender by <em>tools/render-items.py</em>, with AI assistance as cited. 7 Dec. 2026.",
+  "“Savannah Box Item Illustrations, Second Set.” Self-created SVG illustrations of seven further Savannah goods, with AI assistance as cited. 8 Dec. 2026.",
 ]
 
 import re as _wre
