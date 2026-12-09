@@ -101,4 +101,9 @@ if __name__ == "__main__":
         with Server(("", PORT), Handler) as httpd:
             httpd.serve_forever()
     except KeyboardInterrupt:
-        print("\nstopped")
+        # Leave the tree publishable. Without this the last thing the watcher
+        # wrote is a MARLOWBY_DEV build, and every page keeps the reload script
+        # until someone happens to run a plain build.
+        print("\nstopped — restoring a clean build")
+        subprocess.run([sys.executable, "tools/build.py", "."], cwd=ROOT,
+                       capture_output=True, text=True)

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Refuse a commit that carries a development build.
+#
+# tools/dev.py rebuilds with MARLOWBY_DEV=1, which links js/dev-reload.js into
+# every page. That script polls .build-id forever, so shipping it would leave
+# the live site making a request every 700 ms for a file that is not there.
+# The working tree is in that state the whole time the dev server is running,
+# which is exactly when someone is most likely to commit.
+if git diff --cached --name-only --diff-filter=ACM | grep -q '\.html$'; then
+  if git diff --cached -- '*.html' | grep -q '^+.*dev-reload\.js'; then
+    echo "pre-commit: staged HTML links js/dev-reload.js (a development build)." >&2
+    echo "            Run: python3 tools/build.py . && git add -A" >&2
+    exit 1
+  fi
+fi
