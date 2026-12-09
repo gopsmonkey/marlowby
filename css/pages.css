@@ -198,64 +198,69 @@
 .cal-city h3 a:hover { text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 3px; text-underline-offset: 5px; }
 .md-more { color: #fff; margin: 4px 0 14px; align-self: flex-start; }
 
-/* ---------- Maker directory ---------- */
-.mk-bar {
-  display: flex; flex-wrap: wrap; gap: 14px;
-  align-items: center; justify-content: space-between;
-  margin-bottom: 26px;
-}
-.chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip-f {
-  background: var(--surface, #fff);
-  border: 1.5px solid var(--line, #e3e8f2);
-  color: var(--navy); font: inherit; font-weight: 700; font-size: .86rem;
-  padding: 7px 15px; border-radius: 99px; cursor: pointer;
-  transition: border-color 150ms ease, background 150ms ease;
-}
-.chip-f:hover { border-color: var(--blue); }
-.chip-f.is-on { background: var(--navy); border-color: var(--navy); color: #fff; }
-.mk-count { margin: 0; font-family: var(--mono); font-size: .82rem; color: var(--muted); }
+/* ---------- Makers ----------
+   No card grid here on purpose. Savannah's ten have a paragraph each and are
+   set as an editorial list; the thirty ahead have a name and a product, so
+   they are set as plain lists under their city. The depth of the content
+   chooses the treatment. */
 
-/* Masonry-ish rhythm: most cards are one column, every seventh spans two, so
-   the page does not read as one repeated tile. */
-.mk-grid {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; gap: 18px;
-  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-}
-.mk-card[hidden] { display: none; }
-.mk-card > article {
-  height: 100%;
-  background: var(--surface, #fff);
-  border: 1px solid var(--line, #e3e8f2);
-  border-radius: var(--r-md, 12px);
-  padding: 22px;
-  display: flex; flex-direction: column; gap: 7px;
-}
-.mk-card--wide { grid-column: span 2; }
-.mk-card--wide > article { background: var(--cream, #fcead6); border-color: transparent; }
-.mk-card--wide .mk-name { font-size: 1.5rem; }
-
-.mk-where {
-  margin: 0; display: flex; align-items: center; gap: 7px;
-  font-family: var(--mono); font-size: .74rem; letter-spacing: .03em;
+.narrow-col { max-width: 760px; }
+.mk-kicker {
+  margin: 0 0 10px;
+  font-family: var(--mono); font-size: .78rem; letter-spacing: .04em;
   text-transform: uppercase; color: var(--blue-ink, #3560ba);
 }
-.mk-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
-.mk-name { margin: 0; font-size: 1.18rem; line-height: 1.15; letter-spacing: -.02em; }
-.mk-trade {
-  align-self: flex-start;
-  background: var(--sky-soft, #e4edfb); color: var(--navy);
-  font-size: .74rem; font-weight: 700; padding: 3px 10px; border-radius: 99px;
+
+.mk-list { list-style: none; margin: 38px 0 0; padding: 0; counter-reset: mk; }
+.mk-entry {
+  counter-increment: mk;
+  position: relative;
+  padding: 26px 0 26px 56px;
+  border-top: 1px solid var(--line, #e3e8f2);
 }
-.mk-goods { margin: 0; font-size: .95rem; }
-.mk-story { margin: 4px 0 0; font-size: .9rem; color: var(--muted); }
-.mk-tier { margin: 2px 0 0; font-size: .82rem; color: var(--blue-ink, #3560ba); }
-.mk-link { margin: auto 0 0; padding-top: 10px; font-size: .88rem; }
-.mk-empty { margin: 30px 0; color: var(--muted); }
-.mk-note { margin-top: 30px; }
+.mk-entry:last-child { border-bottom: 1px solid var(--line, #e3e8f2); }
+/* The number is the only ornament, and it carries real information: the order
+   the goods are listed in the box. */
+.mk-entry::before {
+  content: counter(mk, decimal-leading-zero);
+  position: absolute; left: 0; top: 28px;
+  font-family: var(--mono); font-size: .9rem; color: var(--amber);
+}
+.mk-trade { margin: 0 0 2px; font-size: .9rem; color: var(--muted); }
+.mk-name { margin: 0 0 8px; font-size: 1.42rem; line-height: 1.12; letter-spacing: -.025em; }
+.mk-story { margin: 0 0 10px; font-size: 1rem; max-width: 56ch; }
+.mk-supplies { margin: 0; font-size: .94rem; }
+.mk-supplies-k {
+  font-family: var(--mono); font-size: .74rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); margin-right: 7px;
+}
+.mk-from { color: var(--blue-ink, #3560ba); }
+.mk-hood { margin: 6px 0 0; font-size: .88rem; color: var(--muted); }
+
+/* The rest of the route: compact, because that is all the content there is. */
+.mk-cities {
+  margin-top: 34px;
+  display: grid; gap: 30px 40px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.mk-city-name {
+  margin: 0 0 12px; padding-bottom: 9px;
+  border-bottom: 2px solid var(--navy);
+  font-size: 1.12rem; letter-spacing: -.02em;
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+}
+.mk-city-meta { font-family: var(--mono); font-size: .74rem; font-weight: 400; color: var(--muted); }
+.mk-city-list { list-style: none; margin: 0; padding: 0; }
+.mk-city-list li {
+  display: grid; gap: 1px;
+  padding: 9px 0; border-bottom: 1px solid var(--line, #e3e8f2);
+  font-size: .94rem;
+}
+.mk-city-list span { font-size: .86rem; color: var(--muted); }
+.mk-hood-sm { font-size: .78rem !important; opacity: .8; }
+.mk-city-link { margin: 12px 0 0; font-size: .88rem; }
 
 @media (max-width: 620px) {
-  .mk-card--wide { grid-column: span 1; }
-  .mk-bar { align-items: flex-start; }
+  .mk-entry { padding-left: 42px; }
+  .mk-name { font-size: 1.24rem; }
 }
