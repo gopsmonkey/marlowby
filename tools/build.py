@@ -1,8 +1,8 @@
 """Builds the Marlowby site (v2, logo-matched design). Usage: python3 build2.py <site folder>"""
-import sys, pathlib, html as H
+import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "72"  # bump to make browsers reload css/js
+VER = "73"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -18,7 +18,7 @@ def lines(*parts):
     return "".join(f'<span class="line"><span>{p}</span></span>' for p in parts)
 
 NAV = [("how-it-works.html", "How it works"), ("plans.html", "Plans"), ("cities.html", "Cities"),
-       ("about.html", "About"), ("faq.html", "FAQ")]
+       ("makers.html", "Makers"), ("about.html", "About"), ("faq.html", "FAQ")]
 CUR = ' aria-current="page"'
 
 TICKER_ITEMS = ["Free shipping in the lower 48", "Box No. 01 ships January 1 from Savannah, GA",
@@ -111,6 +111,9 @@ MOTION_JS = '''
   <script src="vendor/js/gsap.min.js"></script>
   <script src="vendor/js/ScrollTrigger.min.js"></script>
   <script src="vendor/js/lenis.min.js"></script>'''
+DEV = os.environ.get("MARLOWBY_DEV") == "1"
+DEV_JS = '\n  <script src="js/dev-reload.js?v={VER}" defer></script>' if DEV else ""
+
 CAROUSEL_JS = '''\n  <script src="js/carousel.js?v={VER}" defer></script>'''
 
 THREE_JS = '''
@@ -186,7 +189,7 @@ def page(filename, title, desc, body, extra_css="", three=False, seo="", robots=
 {body}
   </main>
 {FOOTER}{MOTION_JS}
-  <script src="js/main.js?v={VER}"></script>{CAROUSEL_JS if "data-belt" in body else ""}{THREE_JS if (three and any(m in body for m in ('class="gl-zone"', 'class="open-zone"', 'data-shot='))) else ""}
+  <script src="js/main.js?v={VER}"></script>{DEV_JS}{CAROUSEL_JS if "data-belt" in body else ""}{THREE_JS if (three and any(m in body for m in ('class="gl-zone"', 'class="open-zone"', 'data-shot='))) else ""}
 </body>
 </html>
 '''
@@ -790,6 +793,49 @@ page("how-it-works.html", "How It Works | Marlowby",
      '\n  <link rel="stylesheet" href="css/home.css?v={VER}">', three=True,
      seo=crumbs(("Home", "index.html"), ("How it works", "how-it-works.html")))
 
+# ---------------------------------------------------------------- makers
+# Savannah is the live box, so its businesses carry a neighbourhood and a line
+# about the craft. Every other city reuses the three makers already written in
+# CITY_INFO. Each entry is a fictional business for a concept site.
+SAV_MAKERS = {
+ "Tybee Sugarworks":      ("Tybee Island",     "Confectioner",   "Benne seed, brought to the Lowcountry by enslaved West Africans, is still the backbone of Savannah baking."),
+ "Broughton Candle Co.":  ("Broughton Street", "Chandler",       "Poured in small batches above the shop, scented from the saltmarsh that surrounds the city."),
+ "Ogeechee Pepper Co.":   ("Starland District","Small-batch kitchen", "Peppers grown along the Ogeechee River, fermented slowly rather than cooked down."),
+ "Red Mill Stoneground":  ("Thunderbolt",      "Stone mill",     "Grits ground on a granite burr, coarse enough that the texture survives the pot."),
+ "Harbor Light Weavers":  ("Pin Point",        "Basket weaver",  "Sweetgrass coiling is a Gullah Geechee craft carried down the coast for three centuries."),
+ "Thunderbolt Clayworks": ("Thunderbolt",      "Potter",         "Thrown from river clay, glazed the colour of an oyster shell pulled from the mud."),
+ "Bull Street Roasters":  ("Downtown",         "Coffee roaster", "Chicory stretched the coffee ration in the blockade years and stayed for the taste."),
+ "Isle of Hope Soapery":  ("Isle of Hope",     "Soapmaker",      "Cold-pressed, cured six weeks, scented with what grows on the bluff."),
+ "Wormsloe Preserves":    ("Isle of Hope",     "Preserver",      "Peaches from inland orchards, set with sorghum instead of refined sugar."),
+ "Starland Print Shop":   ("Starland District","Printmaker",     "Cut by hand into lino and pulled on a cast-iron press older than the shop."),
+}
+
+def maker_directory():
+    """Every maker on the 2027 route, newest city first."""
+    out = []
+    for key, x, y, city, mo, yr, status, desc in CITIES:
+        info = CITY_INFO.get(key, {})
+        name_city, state = city.split(", ")
+        if key == "sav":
+            # Savannah: one entry per business, with the goods it supplies.
+            by_biz = {}
+            for ikey, iname, imaker, icat, itier in BOX_ITEMS:
+                by_biz.setdefault(imaker, []).append((iname, icat, itier))
+            for biz, goods in by_biz.items():
+                hood, trade, story = SAV_MAKERS.get(biz, ("Savannah", "Maker", ""))
+                out.append(dict(maker=biz, city=name_city, state=state, key=key,
+                                hood=hood, trade=trade, story=story,
+                                goods=[g[0] for g in goods],
+                                cat=goods[0][1], tier=min(g[2] for g in goods),
+                                month=mo))
+        else:
+            for biz, product, hood in info.get("makers", []):
+                out.append(dict(maker=biz, city=name_city, state=state, key=key,
+                                hood=hood, trade="", story="",
+                                goods=[product], cat="", tier=None, month=mo))
+    return out
+
+
 # ================================================================== PLANS
 def plan_card(name, price, desc, items, tone, shot_name, goods, featured=False):
     lis = "".join(f"<li>{i}</li>" for i in items)
@@ -1139,6 +1185,7 @@ page("about.html", "About | Marlowby",
      f'\n  <link rel="stylesheet" href="css/pages.css?v={VER}">', three=True,
      seo=crumbs(("Home", "index.html"), ("About", "about.html")))
 
+
 # ================================================================== FAQ
 FAQS = [
   ("boxes", "What is Marlowby?", "A monthly subscription box. Each month features a different U.S. city, with goods from its independent businesses, a field guide, a fold-out map and, on larger plans, an at-home experience."),
@@ -1395,6 +1442,79 @@ CITY_INFO = {
    makers=[("Lititz Twist Bakery", "Hand-twisted pretzels", "Lititz"), ("Conestoga Kitchen", "Apple butter", "Strasburg"),
            ("Paradise Lane Quilters", "Quilt-block pot holder", "Paradise")]),
 }
+
+# Built here rather than beside maker_directory(), because it reads CITY_INFO.
+MAKERS_ALL = maker_directory()
+MAKER_CITIES = sorted({m["city"] for m in MAKERS_ALL})
+
+
+# ================================================================== MAKERS
+def maker_card(m, i):
+    """One directory entry. Every seventh is given the wide treatment, so the
+    grid has a rhythm instead of reading as one repeated card."""
+    wide = (i % 7 == 3)
+    goods = ", ".join(m["goods"])
+    tier_note = ""
+    if m["tier"] is not None:
+        plan = PLAN_TIERS[m["tier"]][0]
+        tier_note = f'<p class="mk-tier">In the box from <strong>{plan}</strong> up</p>'
+    story = f'<p class="mk-story">{m["story"]}</p>' if m["story"] else ""
+    trade = f'<span class="mk-trade">{m["trade"]}</span>' if m["trade"] else ""
+    return f'''      <li class="mk-card{" mk-card--wide" if wide else ""}"
+          data-city="{H.escape(m["city"])}" data-maker>
+        <article>
+          <p class="mk-where"><span class="mk-dot" aria-hidden="true"></span>{m["hood"]}, {m["city"]}, {ABBR.get(m["state"], m["state"])}</p>
+          <h3 class="mk-name">{m["maker"]}</h3>
+          {trade}
+          <p class="mk-goods">{goods}</p>
+          {story}
+          {tier_note}
+          <p class="mk-link"><a class="link" href="{city_url(m["city"] + ", " + m["state"])}">{m["city"]} guide &rarr;</a></p>
+        </article>
+      </li>'''
+
+
+MAKER_FILTERS = "\n".join(
+    f'''        <button class="chip-f{" is-on" if i == 0 else ""}" type="button"
+                data-mk-filter="{"" if i == 0 else H.escape(c)}"
+                aria-pressed="{"true" if i == 0 else "false"}">{c}</button>'''
+    for i, c in enumerate(["All cities"] + MAKER_CITIES))
+
+MAKER_GRID = "\n".join(maker_card(m, i) for i, m in enumerate(MAKERS_ALL))
+
+_sav_biz = len([m for m in MAKERS_ALL if m["key"] == "sav"])
+makers_body = f'''    {page_head(["The people", "<em>behind the box.</em>"],
+      f"Every good in a Marlowby box comes from an independent business in that month's city. "
+      f"{len(MAKERS_ALL)} of them are on the 2027 route, {_sav_biz} in Savannah alone.")}
+
+    <section class="section section--tight" aria-labelledby="dir-title">
+      <div class="container">
+        <h2 id="dir-title" class="sr-only">Maker directory</h2>
+
+        <div class="mk-bar">
+          <div class="chip-row" role="group" aria-label="Filter makers by city">
+{MAKER_FILTERS}
+          </div>
+          <p class="mk-count" role="status" data-mk-count>{len(MAKERS_ALL)} makers</p>
+        </div>
+
+        <ul class="mk-grid" data-mk-grid>
+{MAKER_GRID}
+        </ul>
+
+        <p class="mk-empty" data-mk-empty hidden>No makers in that city yet.</p>
+
+        <p class="note-small mk-note">Marlowby is a concept site for a competition entry.
+          Every business, product and neighbourhood story on this page is illustrative;
+          see <a class="link" href="credits.html">works cited</a>.</p>
+      </div>
+    </section>
+'''
+
+page("makers.html", "Makers | Marlowby",
+     "The independent businesses behind every Marlowby box: who they are, what they make and the neighbourhood they work in.",
+     makers_body, f'\n  <link rel="stylesheet" href="css/pages.css?v={VER}">',
+     seo=crumbs(("Home", "index.html"), ("Makers", "makers.html")))
 _MONTH_NAME = dict(zip(_MONTHS, "January February March April May June July August September October November December".split()))
 
 CITY_PAGES = []
@@ -1524,6 +1644,7 @@ WORKS = [
   "“Execute everything needed to take the site above and beyond the rubric” prompt. " + CC.format(v="Claude Opus 5.5", d="26 Nov. 2026"),
   "“Build 3D models of the items in the box and show them in a curved, draggable card carousel” prompt. " + CC.format(v="Claude Opus 5", d="7 Dec. 2026"),
   "“Audit the site against the rubric, fix the box-contents inconsistency and build a plan selector” prompt. " + CC.format(v="Claude Opus 5", d="8 Dec. 2026"),
+  "“Build a maker directory and a live-reloading development server” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
   # design and market research
   "<em>Atlas Coffee Club</em>, atlascoffeeclub.com. Accessed 25 Nov. 2026.",
   "<em>Bella Kitchenware</em>, bellakitchenware.com. Accessed 7 Nov. 2026.",
@@ -1670,9 +1791,9 @@ page("404.html", "Page not found | Marlowby",
 # A small search index built from the pages just written, so it can never
 # drift from the copy. Shipped as JSON and queried in the browser.
 import json as _json, re as _re
-_INDEX_PAGES = ["index.html", "how-it-works.html", "plans.html", "cities.html",
+_INDEX_PAGES = ["index.html", "how-it-works.html", "plans.html", "cities.html", "makers.html",
                 "about.html", "faq.html", "join.html", "credits.html", "accessibility.html"]
-_LABEL = {"index.html": "Home", "how-it-works.html": "How it works", "plans.html": "Plans",
+_LABEL = {"index.html": "Home", "how-it-works.html": "How it works", "plans.html": "Plans", "makers.html": "Makers",
           "cities.html": "Cities", "about.html": "About", "faq.html": "FAQ",
           "join.html": "Reserve a box", "credits.html": "Works cited", "accessibility.html": "Accessibility"}
 _INDEX_PAGES += [u for u, _ in CITY_PAGES]
@@ -1699,7 +1820,7 @@ for _fn in _INDEX_PAGES:
 (OUT / "search-index.json").write_text(_json.dumps(_records, separators=(",", ":")))
 print("search index:", len(_records), "records")
 
-PUBLIC = [("index.html", "1.0"), ("how-it-works.html", "0.8"), ("plans.html", "0.9"),
+PUBLIC = [("index.html", "1.0"), ("how-it-works.html", "0.8"), ("makers.html", "0.8"), ("plans.html", "0.9"),
           ("cities.html", "0.8"), ("about.html", "0.7"), ("faq.html", "0.7"),
           ("join.html", "0.9"), ("search.html", "0.5"), ("credits.html", "0.3"), ("accessibility.html", "0.3")] + [(u, "0.7") for u, _ in CITY_PAGES]
 _today = __import__("datetime").date.today().isoformat()

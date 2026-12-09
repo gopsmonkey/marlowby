@@ -121,6 +121,37 @@
     show(0);
   }
 
+  /* ---------- Maker directory: filter by city ---------- */
+  const mkGrid = document.querySelector("[data-mk-grid]");
+  if (mkGrid) {
+    const cards = [...mkGrid.querySelectorAll("[data-maker]")];
+    const chips = [...document.querySelectorAll("[data-mk-filter]")];
+    const count = document.querySelector("[data-mk-count]");
+    const empty = document.querySelector("[data-mk-empty]");
+
+    function filter(city) {
+      let shown = 0;
+      cards.forEach((c) => {
+        const match = !city || c.dataset.city === city;
+        c.hidden = !match;
+        if (match) shown += 1;
+      });
+      chips.forEach((ch) => {
+        const on = (ch.dataset.mkFilter || "") === city;
+        ch.classList.toggle("is-on", on);
+        ch.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      count.textContent = shown + (shown === 1 ? " maker" : " makers") + (city ? " in " + city : "");
+      if (empty) empty.hidden = shown !== 0;
+    }
+
+    chips.forEach((ch) => ch.addEventListener("click", () => filter(ch.dataset.mkFilter || "")));
+
+    // A city page can link straight to its own makers: makers.html?city=Savannah
+    const want = new URLSearchParams(location.search).get("city");
+    filter(want && chips.some((c) => c.dataset.mkFilter === want) ? want : "");
+  }
+
   /* ---------- Launch countdown (home banner) ---------- */
   const cd = document.getElementById("countdown");
   if (cd) {
