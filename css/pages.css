@@ -389,3 +389,16 @@
   .us-map .pin { pointer-events: none; }
   .us-map text { display: none; }
 }
+
+/* Drag to turn the box. pan-y leaves vertical swipes to the page, so the
+   scroll that opens the box still works over the canvas on a phone. */
+.open-canvas { touch-action: pan-y; cursor: grab; }
+.open-zone[data-turning] .open-canvas { cursor: grabbing; }
+.open-turn {
+  display: block; margin-top: 10px;
+  font-family: var(--mono); font-size: .72rem; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--muted);
+  transition: opacity 400ms ease;
+}
+.open-zone[data-turned] .open-turn { opacity: 0; }
+@media (hover: none) { .open-canvas { cursor: default; } }

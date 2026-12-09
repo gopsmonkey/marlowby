@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "81"  # bump to make browsers reload css/js
+VER = "83"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -545,6 +545,7 @@ def open_zone(c, title_html, lead, ask, hid="open-title"):
             <span class="or-ask">{ask}<span class="or-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
             <span class="or-city">{c[3]}</span>
           </p>
+          <span class="open-turn" aria-hidden="true">Drag to turn</span>
         </div>
         <p class="open-fallback">A Marlowby box opening, with the skyline of {c[3].split(", ")[0]} rising out of it and the next months&rsquo; boxes tumbling off the rooftops.</p>
       </div>
@@ -1727,6 +1728,7 @@ WORKS = [
   "“Audit the site against the rubric, fix the box-contents inconsistency and build a plan selector” prompt. " + CC.format(v="Claude Opus 5", d="8 Dec. 2026"),
   "“Build a maker directory and a live-reloading development server” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
   "“Make a rotating circle that highlights one maker at a time, with the city’s skyline and name in the middle” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
+  "“Build the city discovery map and the interactive box opening from the site overhaul brief” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
   # design and market research
   "<em>Atlas Coffee Club</em>, atlascoffeeclub.com. Accessed 25 Nov. 2026.",
   "<em>Bella Kitchenware</em>, bellakitchenware.com. Accessed 7 Nov. 2026.",
