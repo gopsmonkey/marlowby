@@ -376,3 +376,16 @@
   .dial-item { position: static; transform: none; width: auto; text-align: left; }
   .dial-item a { background: #fff; }
 }
+
+/* The route map on a narrow screen.
+   The pins scale with the SVG and land around 13px there, under the 24px
+   minimum target size, and the city labels become unreadable. Rather than
+   shrink the information, the map stops being a control: the month-by-month
+   calendar directly below already lists all twelve stops as full-size links. */
+.map-hint-narrow { display: none; }
+@media (max-width: 640px) {
+  .map-hint-wide { display: none; }
+  .map-hint-narrow { display: inline; }
+  .us-map .pin { pointer-events: none; }
+  .us-map text { display: none; }
+}
