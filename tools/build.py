@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "80"  # bump to make browsers reload css/js
+VER = "81"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -266,10 +266,10 @@ def us_map():
         color = "#F7B731" if status == "now" else "#3F6FD1"
         pins.append(f'''          <g class="pin{" active" if status == "now" else ""}" data-key="{k}" tabindex="0" role="button" aria-label="{city}, {mo} {yr} box" data-city="{city}" data-month="{mo}" data-year="{yr}" data-desc="{H.escape(desc)}" data-href="{city_url(city)}">
             <circle class="dot" cx="{x}" cy="{y}" r="10" fill="{color}" stroke="#14234F" stroke-width="3"/>
-            <text x="{x}" y="{y - 20}" text-anchor="middle" font-family="Figtree, sans-serif" font-size="15" font-weight="600" fill="#14234F">{city.split(",")[0]}</text>
+            <text x="{x}" y="{y - 20}" text-anchor="middle" font-family="Figtree, sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">{_MONTHS.index(mo) + 1:02d}</tspan> {city.split(",")[0]}</text>
           </g>''')
     for k, x, y, city, _ in VOTES:
-        pins.append(f'          <circle cx="{x}" cy="{y}" r="8" fill="#fff" stroke="#5B6585" stroke-width="2.5" stroke-dasharray="4 3" aria-hidden="true"/>')
+        pins.append(f'          <circle class="pin-vote" cx="{x}" cy="{y}" r="8" fill="#fff" stroke="#5B6585" stroke-width="2.5" stroke-dasharray="4 3" aria-hidden="true"><title>{city} &#8211; up for the September vote</title></circle>')
     return f'''<svg class="us-map" viewBox="0 0 930 470" role="group" aria-label="Map of the United States with the 2027 box cities. Select a city to see what is in its box.">
           <polygon points="{US_PATH}" fill="#E4EDFB" stroke="#AFCBF3" stroke-width="3" stroke-linejoin="round"/>
 {chr(10).join(pins)}
@@ -1058,7 +1058,7 @@ cities = f'''    <section class="c-hero">
     <section class="section section--tight" aria-labelledby="map-title">
       <div class="container map-layout">
         <div class="map-card" data-rise>
-          <div class="map-top"><h2 id="map-title">Follow the route</h2><p class="muted">Select a pin to see that box.</p></div>
+          <div class="map-top"><h2 id="map-title">Follow the route</h2><p class="muted"><span class="map-hint-wide">Select a pin to see that box.</span><span class="map-hint-narrow">Every stop is listed month by month below.</span></p></div>
           {big_map()}
           <div class="map-legend"><span class="l-now">First box</span><span class="l-soon">Coming in 2027</span><span class="l-vote">Up for a vote</span></div>
         </div>
