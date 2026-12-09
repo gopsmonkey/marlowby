@@ -1449,64 +1449,84 @@ MAKER_CITIES = sorted({m["city"] for m in MAKERS_ALL})
 
 
 # ================================================================== MAKERS
-def maker_card(m, i):
-    """One directory entry. Every seventh is given the wide treatment, so the
-    grid has a rhythm instead of reading as one repeated card."""
-    wide = (i % 7 == 3)
-    goods = ", ".join(m["goods"])
-    tier_note = ""
-    if m["tier"] is not None:
-        plan = PLAN_TIERS[m["tier"]][0]
-        tier_note = f'<p class="mk-tier">In the box from <strong>{plan}</strong> up</p>'
-    story = f'<p class="mk-story">{m["story"]}</p>' if m["story"] else ""
-    trade = f'<span class="mk-trade">{m["trade"]}</span>' if m["trade"] else ""
-    return f'''      <li class="mk-card{" mk-card--wide" if wide else ""}"
-          data-city="{H.escape(m["city"])}" data-maker>
-        <article>
-          <p class="mk-where"><span class="mk-dot" aria-hidden="true"></span>{m["hood"]}, {m["city"]}, {ABBR.get(m["state"], m["state"])}</p>
+# Deliberately not a card grid. Savannah's ten businesses have a neighbourhood,
+# a trade and a paragraph; the other thirty have a name, a product and a
+# street. Giving both the same card pretends they carry the same weight, and
+# forty identical tiles is the clearest sign a page was generated rather than
+# designed. So the depth of the entry sets its treatment.
+
+def sav_entry(m, i):
+    """A Savannah business, set as an editorial entry rather than a card."""
+    goods = " and ".join(m["goods"]) if len(m["goods"]) == 2 else ", ".join(m["goods"])
+    plan = PLAN_TIERS[m["tier"]][0] if m["tier"] is not None else ""
+    note = f' <span class="mk-from">from {plan} up</span>' if plan else ""
+    return f'''        <li class="mk-entry">
+          <p class="mk-trade">{m["trade"]}</p>
           <h3 class="mk-name">{m["maker"]}</h3>
-          {trade}
-          <p class="mk-goods">{goods}</p>
-          {story}
-          {tier_note}
-          <p class="mk-link"><a class="link" href="{city_url(m["city"] + ", " + m["state"])}">{m["city"]} guide &rarr;</a></p>
-        </article>
-      </li>'''
+          <p class="mk-story">{m["story"]}</p>
+          <p class="mk-supplies"><span class="mk-supplies-k">Supplies</span> {goods}{note}</p>
+          <p class="mk-hood">{m["hood"]}</p>
+        </li>'''
 
 
-MAKER_FILTERS = "\n".join(
-    f'''        <button class="chip-f{" is-on" if i == 0 else ""}" type="button"
-                data-mk-filter="{"" if i == 0 else H.escape(c)}"
-                aria-pressed="{"true" if i == 0 else "false"}">{c}</button>'''
-    for i, c in enumerate(["All cities"] + MAKER_CITIES))
+def city_group(key, name, state, month, rows):
+    """One city on the rest of the route: a heading and a plain list."""
+    items = "\n".join(
+        f'''            <li><strong>{r["maker"]}</strong><span>{r["goods"][0]}</span><span class="mk-hood-sm">{r["hood"]}</span></li>'''
+        for r in rows)
+    return f'''      <section class="mk-city" data-city="{H.escape(name)}">
+        <h3 class="mk-city-name">{name}<span class="mk-city-meta">{ABBR.get(state, state)} &middot; {month}</span></h3>
+        <ul class="mk-city-list">
+{items}
+          </ul>
+        <p class="mk-city-link"><a class="link" href="{city_url(name + ", " + state)}">Read the {name} guide</a></p>
+      </section>'''
 
-MAKER_GRID = "\n".join(maker_card(m, i) for i, m in enumerate(MAKERS_ALL))
 
-_sav_biz = len([m for m in MAKERS_ALL if m["key"] == "sav"])
+_sav = [m for m in MAKERS_ALL if m["key"] == "sav"]
+_rest = [m for m in MAKERS_ALL if m["key"] != "sav"]
+_by_city = {}
+for m in _rest:
+    _by_city.setdefault((m["key"], m["city"], m["state"], m["month"]), []).append(m)
+
+SAV_ENTRIES = "\n".join(sav_entry(m, i) for i, m in enumerate(_sav))
+CITY_GROUPS = "\n".join(city_group(k, n, st, mo, rows)
+                        for (k, n, st, mo), rows in _by_city.items())
+
 makers_body = f'''    {page_head(["The people", "<em>behind the box.</em>"],
       f"Every good in a Marlowby box comes from an independent business in that month's city. "
-      f"{len(MAKERS_ALL)} of them are on the 2027 route, {_sav_biz} in Savannah alone.")}
+      f"{len(MAKERS_ALL)} are on the 2027 route.")}
 
-    <section class="section section--tight" aria-labelledby="dir-title">
+    <section class="section section--tight" aria-labelledby="sav-makers">
+      <div class="container narrow-col">
+        <p class="mk-kicker">Box No. 01 &middot; Savannah, Georgia</p>
+        <h2 id="sav-makers" data-lines>{lines("Ten businesses,", "<em>one January box.</em>")}</h2>
+        <p class="lead" data-rise>These are the people whose work is in the box going out on
+          1 January. Each is paid before the box ships and named on a card inside it.</p>
+        <ol class="mk-list" data-rise-group>
+{SAV_ENTRIES}
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--tight alt" aria-labelledby="route-makers">
       <div class="container">
-        <h2 id="dir-title" class="sr-only">Maker directory</h2>
-
-        <div class="mk-bar">
-          <div class="chip-row" role="group" aria-label="Filter makers by city">
-{MAKER_FILTERS}
-          </div>
-          <p class="mk-count" role="status" data-mk-count>{len(MAKERS_ALL)} makers</p>
+        <div class="section-title">
+          <h2 id="route-makers" data-lines>{lines("The rest of", "<em>the route.</em>")}</h2>
+          <p class="lead" data-rise>Three from each city ahead. The full lineup for a city is
+            set the month before it ships.</p>
         </div>
+        <div class="mk-cities">
+{CITY_GROUPS}
+        </div>
+      </div>
+    </section>
 
-        <ul class="mk-grid" data-mk-grid>
-{MAKER_GRID}
-        </ul>
-
-        <p class="mk-empty" data-mk-empty hidden>No makers in that city yet.</p>
-
-        <p class="note-small mk-note">Marlowby is a concept site for a competition entry.
-          Every business, product and neighbourhood story on this page is illustrative;
-          see <a class="link" href="credits.html">works cited</a>.</p>
+    <section class="section section--tight">
+      <div class="container narrow-col">
+        <p class="note-small">Marlowby is a concept site built for a competition entry. Every
+          business, product and neighbourhood story on this page is illustrative; see
+          <a class="link" href="credits.html">works cited</a>.</p>
       </div>
     </section>
 '''
