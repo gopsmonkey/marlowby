@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "83"  # bump to make browsers reload css/js
+VER = "85"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -80,6 +80,7 @@ FOOTER = f'''  <footer class="site-footer">
           <ul>
             <li><a href="how-it-works.html">How it works</a></li>
             <li><a href="cities.html">2027 route</a></li>
+            <li><a href="guide-savannah.html">Savannah field guide</a></li>
             <li><a href="about.html">About us</a></li>
           </ul>
         </div>
@@ -896,7 +897,7 @@ plans = f'''{page_head(("Three sizes.", "Same city."), "Every plan has free ship
             <thead><tr><th scope="col">Included</th><th scope="col">Postcard</th><th scope="col">Neighborhood</th><th scope="col">Grand Tour</th></tr></thead>
             <tbody>
               <tr><th scope="row">Local goods per box</th><td>4&ndash;5</td><td>7&ndash;9</td><td>10&ndash;12</td></tr>
-              <tr><th scope="row">Field guide and map</th>{YES}{YES}{YES}</tr>
+              <tr><th scope="row"><a class="link" href="guide-savannah.html">Field guide</a> and map</th>{YES}{YES}{YES}</tr>
               <tr><th scope="row">Free shipping (lower 48)</th>{YES}{YES}{YES}</tr>
               <tr><th scope="row">Skip or pause any month</th>{YES}{YES}{YES}</tr>
               <tr><th scope="row">At-home experience</th>{NO}{YES}{YES}</tr>
@@ -1593,6 +1594,119 @@ makers_body = f'''    {page_head(["The people", "<em>behind the box.</em>"],
     </section>
 '''
 
+# ---------------------------------------------------------------- field guide
+# The printed guide folds into Box No. 01. This is the same content, and it is
+# the only place on the site that says what to actually do with the things in
+# the box, so it is not a restatement of the maker pages.
+ITEM_NOTES = {
+ "praline":  "Keep them in the tin rather than the fridge. Cold makes the sugar sweat and turn grainy. Best inside two weeks.",
+ "candle":   "Burn it three hours the first time, long enough for the melt pool to reach the glass. Do that once and it will never tunnel.",
+ "sauce":    "Fermented rather than cooked, so it keeps for months in the fridge. Shake before pouring; the separation is normal.",
+ "grits":    "Four parts water to one of grits, forty minutes, stirred. Stone-ground are not instant and will not forgive the shortcut. Freeze what you do not cook &mdash; the germ is still in them, and in a warm cupboard it will go rancid by summer.",
+ "coaster":  "Dry sweetgrass is brittle. Wipe it with a damp cloth, never soak it, and keep it out of direct sun.",
+ "dish":     "Food safe and dishwasher safe. The fine crazing in the glaze is intended, and it will darken with use.",
+ "coffee":   "Chicory is a root, not a bean, and it over-extracts quickly. Grind coarse and pull it a minute shorter than you would plain coffee.",
+ "soap":     "Cold-pressed soap softens in standing water. A draining dish roughly doubles how long the bar lasts.",
+ "preserve": "Set with sorghum instead of pectin, so it is looser than a supermarket jam. Refrigerate once opened and use it within a month.",
+ "print":    "Pulled on cotton rag, which yellows in sunlight. Frame it behind glass and keep it off the south wall.",
+ "brittle":  "Humidity is the enemy. An airtight jar keeps it snappy; a paper bag will turn it sticky inside a day.",
+ "salt":     "A finishing salt, not a cooking one. It dissolves on contact, so it goes on after the heat rather than into the pot.",
+}
+
+# In walking order out from the squares, which is how the printed guide runs.
+SAV_HOODS = [
+ ("Downtown",          "The grid James Oglethorpe laid out in 1733. Twenty-two of the original twenty-four squares are still there, and the walk between them is the shortest way to understand the city."),
+ ("Broughton Street",  "The main retail street since the nineteenth century, one block north of the squares."),
+ ("Starland District", "A former dairy district south of Forsyth Park, now mostly workshops, kitchens and print studios."),
+ ("Thunderbolt",       "A fishing village on the Wilmington River five miles east, and still a working shrimp dock."),
+ ("Isle of Hope",      "A bluff of moss-hung live oaks above the Skidaway River, south-east of the city."),
+ ("Pin Point",         "A Gullah Geechee community founded by freedmen in 1896 on the Moon River marsh."),
+ ("Tybee Island",      "The barrier island at the mouth of the Savannah River, eighteen miles out."),
+]
+
+
+def guide_walk():
+    """The ten Savannah businesses, grouped by the neighbourhood they work in."""
+    by_hood = {}
+    for maker, (hood, trade, story) in SAV_MAKERS.items():
+        by_hood.setdefault(hood, []).append((maker, trade))
+    out = []
+    for hood, note in SAV_HOODS:
+        makers = sorted(by_hood.get(hood, []))
+        if not makers:
+            continue
+        rows = "".join(
+            '<li><b>%s</b> <span class="fg-trade">%s</span></li>' % (m, tr) for m, tr in makers)
+        out.append(
+            '        <li class="fg-stop">\n'
+            '          <h3>%s</h3>\n'
+            '          <p>%s</p>\n'
+            '          <ul class="fg-makers">%s</ul>\n'
+            '        </li>' % (hood, note, rows))
+    return "\n".join(out)
+
+
+def guide_items():
+    rows = []
+    for key, name, maker, cat, tier in BOX_ITEMS:
+        note = ITEM_NOTES.get(key)
+        if not note:
+            continue
+        rows.append(
+            '        <div class="fg-item">\n'
+            '          <dt>%s<span class="fg-from">%s</span></dt>\n'
+            '          <dd>%s</dd>\n'
+            '        </div>' % (name, maker, note))
+    return "\n".join(rows)
+
+
+guide_body = page_head(
+    ["The field guide", "<em>to Box No. 01.</em>"],
+    "A folded copy of this ships inside the January box. It is here as well because paper "
+    "gets lost, and because the part people come back for &mdash; how to cook the grits, how "
+    "to keep the brittle snappy &mdash; is worth having on a phone in the kitchen.") + """
+    <section class="section section--tight" aria-labelledby="fg-walk">
+      <div class="container">
+        <div class="section-title fg-title"><h2 id="fg-walk" data-lines><span class="line"><span>Where it comes from</span></span></h2></div>
+        <p class="lead fg-lead" data-rise>Ten businesses, seven parts of Savannah. The printed guide runs in
+          this order because it is walkable over a weekend, starting from the squares and working out to the coast.</p>
+        <ol class="fg-walkthrough" data-rise>
+%(walk)s
+        </ol>
+        <p class="fg-more" data-rise>Each one has a longer entry on the
+          <a class="link" href="makers.html">makers page</a>.</p>
+      </div>
+    </section>
+
+    <section class="section section--tight" aria-labelledby="fg-use">
+      <div class="container">
+        <div class="section-title fg-title"><h2 id="fg-use" data-lines><span class="line"><span>Using what is inside</span></span></h2></div>
+        <p class="lead fg-lead" data-rise>Twelve goods go into the Grand Tour box and a subset into the smaller
+          plans, so some of these will not apply to yours. The
+          <a class="link" href="plans.html">plans page</a> says which goes where.</p>
+        <dl class="fg-items" data-rise>
+%(items)s
+        </dl>
+      </div>
+    </section>
+
+    <section class="section section--tight" aria-labelledby="fg-note">
+      <div class="container">
+        <h2 id="fg-note" class="visually-hidden">About this guide</h2>
+        <p class="fine" data-rise>Marlowby is a student project built for a BPA competition. Every business and
+          product named here is illustrative; the neighbourhoods and the history are real. See
+          <a class="link" href="credits.html">works cited</a>. Each city&rsquo;s guide is published when that box
+          ships, so this one stands until February.</p>
+      </div>
+    </section>
+""" % {"walk": guide_walk(), "items": guide_items()}
+
+page("guide-savannah.html", "Savannah field guide | Marlowby",
+     "The digital field guide to Marlowby Box No. 01: the Savannah neighbourhoods the goods come from, and how to use each thing in the box.",
+     guide_body, '\n  <link rel="stylesheet" href="css/pages.css?v=' + VER + '">',
+     seo=crumbs(("Home", "index.html"), ("Savannah field guide", "guide-savannah.html")))
+
+
 page("makers.html", "Makers | Marlowby",
      "The independent businesses behind every Marlowby box: who they are, what they make and the neighbourhood they work in.",
      makers_body, f'\n  <link rel="stylesheet" href="css/pages.css?v={VER}">',
@@ -1729,6 +1843,7 @@ WORKS = [
   "“Build a maker directory and a live-reloading development server” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
   "“Make a rotating circle that highlights one maker at a time, with the city’s skyline and name in the middle” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
   "“Build the city discovery map and the interactive box opening from the site overhaul brief” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
+  "“Build the digital city field guide from the site overhaul brief” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
   # design and market research
   "<em>Atlas Coffee Club</em>, atlascoffeeclub.com. Accessed 25 Nov. 2026.",
   "<em>Bella Kitchenware</em>, bellakitchenware.com. Accessed 7 Nov. 2026.",
@@ -1862,6 +1977,7 @@ notfound = f'''{page_head(("That page took", "a wrong turn."), "We could not fin
             <li><a class="link" href="how-it-works.html">How it works</a> &mdash; city to doorstep, step by step</li>
             <li><a class="link" href="plans.html">Plans</a> &mdash; compare Postcard, Neighborhood and Grand Tour</li>
             <li><a class="link" href="cities.html">Cities</a> &mdash; the 2027 route and box calendar</li>
+            <li><a class="link" href="guide-savannah.html">Savannah field guide</a> &mdash; where Box No. 01 comes from and how to use it</li>
             <li><a class="link" href="faq.html">FAQ</a> &mdash; skipping, allergies, shipping and gifts</li>
           </ul>
         </div>
@@ -1876,9 +1992,11 @@ page("404.html", "Page not found | Marlowby",
 # drift from the copy. Shipped as JSON and queried in the browser.
 import json as _json, re as _re
 _INDEX_PAGES = ["index.html", "how-it-works.html", "plans.html", "cities.html", "makers.html",
-                "about.html", "faq.html", "join.html", "credits.html", "accessibility.html"]
+                "guide-savannah.html", "about.html", "faq.html", "join.html", "credits.html",
+                "accessibility.html"]
 _LABEL = {"index.html": "Home", "how-it-works.html": "How it works", "plans.html": "Plans", "makers.html": "Makers",
           "cities.html": "Cities", "about.html": "About", "faq.html": "FAQ",
+          "guide-savannah.html": "Savannah field guide",
           "join.html": "Reserve a box", "credits.html": "Works cited", "accessibility.html": "Accessibility"}
 _INDEX_PAGES += [u for u, _ in CITY_PAGES]
 _LABEL.update({u: n for u, n in CITY_PAGES})
@@ -1906,7 +2024,7 @@ print("search index:", len(_records), "records")
 
 PUBLIC = [("index.html", "1.0"), ("how-it-works.html", "0.8"), ("makers.html", "0.8"), ("plans.html", "0.9"),
           ("cities.html", "0.8"), ("about.html", "0.7"), ("faq.html", "0.7"),
-          ("join.html", "0.9"), ("search.html", "0.5"), ("credits.html", "0.3"), ("accessibility.html", "0.3")] + [(u, "0.7") for u, _ in CITY_PAGES]
+          ("guide-savannah.html", "0.6"), ("join.html", "0.9"), ("search.html", "0.5"), ("credits.html", "0.3"), ("accessibility.html", "0.3")] + [(u, "0.7") for u, _ in CITY_PAGES]
 _today = __import__("datetime").date.today().isoformat()
 (OUT / "sitemap.xml").write_text(
     '<?xml version="1.0" encoding="UTF-8"?>\n'
