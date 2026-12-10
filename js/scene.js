@@ -1048,9 +1048,14 @@
       sheet.position.x = (-sgn * tw) / 2;               // reaches inward from its wall
       sheet.receiveShadow = true; sheet.castShadow = true;
       const pivot = new THREE.Group();
-      pivot.position.set(sgn * (IN_W / 2 - 2), TY + (sgn > 0 ? 1.2 : 0), 0);
+      const px = sgn * (IN_W / 2 - 2), py = TY + (sgn > 0 ? 1.2 : 0);
+      pivot.position.set(px, py, 0);
       pivot.add(sheet);
-      pivot.userData.sign = sgn;
+      // The hinge starts down on the fill, which is 14 below the rim and 2
+      // inside the wall. Folding 158 degrees from there drags the sheet
+      // straight through the carton, so the hinge rides up to the top edge of
+      // the wall as it goes and the tissue drapes over it instead.
+      pivot.userData = { sign: sgn, x0: px, y0: py, x1: sgn * (W / 2 - T / 2), y1: H + 1 };
       carton.add(pivot);
       return pivot;
     });
@@ -2267,7 +2272,13 @@
 
       // 3. the map comes off the top, then the tissue parts under it
       MAP_LIFT.rotation.x = -fold(0.465, 0.522, 104) * DEG;   // hinged on its back edge, rests on the wall
-      tissue.forEach((p) => { p.rotation.z = p.userData.sign * -fold(0.50, 0.545, 158) * DEG; });   // folded back over the walls
+      tissue.forEach((p) => {
+        const a = fold(0.50, 0.545, 158);
+        const k = clamp(a / 158);                       // the hinge climbs with the fold
+        const u = p.userData;
+        p.position.set(lerp(u.x0, u.x1, k), lerp(u.y0, u.y1, k), 0);
+        p.rotation.z = u.sign * -a * DEG;               // folded back over the walls
+      });
 
       // 4. tossed out: each thing leaves the box on its own arc and its own
       //    beat, tumbling, and settles in a loose spread; later it is tossed back in
