@@ -803,10 +803,18 @@
     // Late-afternoon sun from the left, warm and low enough for a long shadow;
     // a cool sky fill; the room env for reflections
     const sun = new THREE.DirectionalLight(0xffe2bd, 2.1);
-    sun.position.set(-900, 1250, 420);
+    // Same direction, three times further out. A directional light only uses
+    // its direction to light the scene, so this changes nothing about how the
+    // scene looks — but the shadow camera sits with it, and the balloons climb
+    // 2600 units on release. From 1250 they ended up above the light, outside
+    // the shadow camera altogether, and their shadows stopped dead.
+    sun.position.set(-2700, 3750, 1260);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(sun.shadow.camera, { left: -760, right: 760, top: 760, bottom: -760, near: 200, far: 3600 });
+    // Wide enough that the edge of the shadow map falls outside the floor you
+    // can see. At 760 it cut a straight line across the boards and clipped the
+    // balloon shadows in mid-air.
+    Object.assign(sun.shadow.camera, { left: -1500, right: 1500, top: 1500, bottom: -1500, near: 500, far: 9000 });
     sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.8;
     scene.add(sun, sun.target, new THREE.HemisphereLight(0xdfeaff, 0x6b4a2e, 0.32));
 
@@ -1712,7 +1720,7 @@
 
     // where each thing sits in the fill (x, y, z, yaw, tilt)
     const NEST = {
-      praline: [-108, 52, -58, 0.4, 0.05], candle: [-12, 50, -64, -0.3, -0.06], sauce: [104, 34, -60, 0.2, 0.1],
+      praline: [-108, 52, -58, 0.4, 0.05], candle: [-12, 50, -64, -0.3, -0.06], sauce: [104, 20, -60, 0.2, 0.1],
       grits: [100, 32, 55, -0.25, -0.1], coaster: [-100, 118, 56, 0, 0.16], map: [-10, 124, 36, 0.15, 0.1], guide: [10, 132, 4, -0.42, 0.06],
     };
     const goods = (ITEMS.length ? ITEMS : Object.keys(NEST).map((key) => ({ key }))).filter((it) => MAKERS[it.key] && NEST[it.key]).map((it, i) => {
@@ -1834,14 +1842,19 @@
 
     // the sheet itself: laid over the fill, lifted off at the back edge
     const MAP_LIFT = new THREE.Group();
-    MAP_LIFT.position.set(0, H + 2, -IN_D / 2);   // on the rim, clear of the tallest good
+    MAP_LIFT.position.set(0, H - 7, -IN_D / 2);   // clear of the flaps above and the fill below
     carton.add(MAP_LIFT);
     {
       const mg = new THREE.PlaneGeometry(IN_W - 6, IN_D - 6, 26, 20);
       const mp = mg.attributes.position;
+      const panel = (IN_W - 6) / 4;
       for (let i = 0; i < mp.count; i++) {       // the folds a map keeps
         const x = mp.getX(i), y = mp.getY(i);
-        mp.setZ(i, Math.abs(((x / ((IN_W - 6) / 4)) % 2) - 1) * 1.8 + Math.sin(y * 0.05) * 0.8);
+        // A real triangle wave. `x % 2` keeps x's sign in JS, so the naive
+        // version ramped to 4.5 across the left half instead of 1.5 and stood
+        // the sheet up into the flaps.
+        const u = (((x / panel) % 2) + 2) % 2;   // 0..2
+        mp.setZ(i, Math.abs(u - 1) * 1.5 + Math.sin(y * 0.05) * 0.8);
       }
       mg.computeVertexNormals();
       mg.translate(0, -(IN_D - 6) / 2, 0);       // hinge along the back edge, sheet lies forward
@@ -2414,7 +2427,7 @@
     }
     addEventListener("resize", size);
     size();
-    window.marlowbyOpen = { scene, cam, r, sun, carton, goods, cutter, snap: () => render(performance.now(), true) }; // testing hook
+    window.marlowbyOpen = { scene, cam, r, sun, carton, goods, cutter, map: MAP_LIFT, flaps, snap: () => render(performance.now(), true) }; // testing hook
     return { render, size, sec };
   }
 
