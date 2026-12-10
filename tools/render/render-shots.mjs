@@ -16,18 +16,26 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const saved = new Set();
 for (const path of ["index.html", "plans.html", "how-it-works.html", "about.html", "cities.html"]) {
   await page.goto(base + path, { waitUntil: "load" });
-  await page.waitForFunction(
-    () => [...document.querySelectorAll("img[data-shot]")].every((i) => i.src.startsWith("data:")),
-    null, { timeout: 60000 });
+  const filled = () => page.$$eval("img[data-shot]",
+    (is) => is.every((i) => i.src.startsWith("data:")));
+  let ready = false;
+  for (let i = 0; i < 120 && !ready; i++) {
+    ready = await filled();
+    if (!ready) await page.waitForTimeout(500);
+  }
+  if (!ready) throw new Error(`${path}: product shots never finished rendering`);
   // Re-encode each PNG as WebP in the page (Chrome can; keeps transparency, ~70% smaller).
   const shots = await page.evaluate(async () => {
     const res = {};
     for (const img of document.querySelectorAll("img[data-shot]")) {
       const key = img.dataset.shot === "city" ? `city-${img.dataset.num}` : img.dataset.shot;
       if (res[key]) continue;
-      const bmp = await createImageBitmap(await (await fetch(img.src)).blob());
-      const c = document.createElement("canvas"); c.width = bmp.width; c.height = bmp.height;
-      c.getContext("2d").drawImage(bmp, 0, 0);
+      const im = new Image();
+      im.src = img.src;
+      await im.decode();
+      const c = document.createElement("canvas");
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      c.getContext("2d").drawImage(im, 0, 0);
       res[key] = c.toDataURL("image/webp", 0.86);
     }
     return res;
