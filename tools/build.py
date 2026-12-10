@@ -122,7 +122,6 @@ DIAL_JS = """
   <script defer src="js/skylines.js?v={VER}"></script>
   <script defer src="js/citydial.js?v={VER}"></script>"""
 
-CAROUSEL_JS = '''\n  <script src="js/carousel.js?v={VER}" defer></script>'''
 
 THREE_JS = '''
   <script defer src="vendor/js/three.min.js"></script>
@@ -199,7 +198,7 @@ def page(filename, title, desc, body, extra_css="", three=False, seo="", robots=
   </main>
 {FOOTER}{MOTION_JS}
   <script src="js/main.js?v={VER}"></script>
-  <script src="js/motion.js?v={VER}"></script>{DEV_JS}{DIAL_JS if "data-dial" in body else ""}{CAROUSEL_JS if "data-belt" in body else ""}{THREE_JS if (three and any(m in body for m in ('class="gl-zone"', 'class="open-zone', 'data-shot='))) else ""}
+  <script src="js/motion.js?v={VER}"></script>{DEV_JS}{DIAL_JS if "data-dial" in body else ""}{THREE_JS if (three and any(m in body for m in ('class="gl-zone"', 'class="open-zone', 'data-shot='))) else ""}
 </body>
 </html>
 '''
@@ -449,19 +448,11 @@ def box_item(i, key, name, maker, cat, tier=0, h="h3", media="svg"):
             <p class="bx-maker">{maker}</p>
           </li>'''
 
-# The hero belt shows the six items we have studio renders for. It is a
-# showcase, not the box manifest, so it is labelled as such; the full lineup
-# lives in the plan selector below it.
-BELT_ITEMS = [it for it in BOX_ITEMS if it[0] in ("praline", "candle", "sauce", "grits", "coaster")] + [
- ("map", "Walking map", "Drawn for Marlowby", "In every box", 0),
-]
 PLAN_TABS = "\n".join(
     f'''            <button class="pp-tab{" is-on" if i == 0 else ""}" type="button" role="tab"
                     id="pp-tab-{i}" aria-controls="pp-panel" aria-selected="{"true" if i == 0 else "false"}"
                     data-pp-tab="{i}">{name}<span class="pp-tab-price">${price}</span></button>'''
     for i, (name, price, _extra) in enumerate(PLAN_TIERS))
-
-BOX_GRID = "\n".join(box_item(n, *it, media="photo") for n, it in enumerate(BELT_ITEMS))
 
 # The plan selector: every good, tagged with the smallest plan that includes it.
 PLAN_GRID = "\n".join(box_item(n, *it) for n, it in enumerate(BOX_ITEMS))
@@ -640,21 +631,6 @@ home = f'''{open_zone(CITIES[0], "", "", "This month&rsquo;s city is", hid="hero
       </div>
     </section>
 
-    <section class="section boxed" aria-labelledby="inside-title">
-      <div class="container">
-        <div class="inside-head">
-          <div>
-            <span class="pill pill--amber">Box No. 01 &middot; Savannah, Georgia</span>
-            <h2 id="inside-title" data-lines>{lines("What&rsquo;s <em>inside.</em>")}</h2>
-          </div>
-          <p class="lead" data-rise>Six of the twelve goods in Box No. 01, which together come from {maker_count(2)} independent Savannah businesses. Every maker is paid up front and named on a card. The field guide and the walking map are ours.</p>
-        </div>
-        <ul class="bx-grid" data-rise-group data-belt>
-{BOX_GRID}
-        </ul>
-        <p class="bx-note note-small">Six signature items shown. <a class="link" href="city-savannah.html">Meet the Savannah makers and open the box</a>. Makers and products shown are illustrative for this concept site; see <a class="link" href="credits.html">works cited</a>.</p>
-      </div>
-    </section>
     <section class="section section--tight" aria-labelledby="plan-pick-title">
       <div class="container">
         <div class="section-title">
