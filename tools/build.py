@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "86"  # bump to make browsers reload css/js
+VER = "87"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -426,13 +426,28 @@ def maker_count(t):
     return len({it[2] for it in tier_items(t)})
 
 def box_item(i, key, name, maker, cat, tier=0, h="h3", media="svg"):
-    """One item card. `media="photo"` uses the studio render from
-    tools/render-items.py; `svg` uses the flat drawing, which is what the small
-    cards on How it works still use."""
+    """One item card.
+
+    `media="photo"` is a studio render of the very object that is modelled
+    inside the box, so the plan selector and the unboxing show the same thing.
+    js/scene.js draws it on the live-shots build and tools/render-shots.sh
+    bakes the result to img/items/<key>.webp; visitors get the file. `svg` is
+    the flat line drawing, which the small How it works cards still use.
+    """
     if media == "photo":
-        art = f'''<img src="img/items/{key}.webp?v={{VER}}" width="768" height="1080"
+        if LIVE_SHOTS:
+            art = f'''<img data-good="{key}" src="img/mark.svg" width="768" height="1080"
+                   alt="{H.escape(name)} from {H.escape(maker)}">'''
+        elif (OUT / "img" / "items" / f"{key}.webp").exists():
+            art = f'''<img src="img/items/{key}.webp?v={{VER}}" width="768" height="1080"
                    loading="lazy" decoding="async"
                    alt="{H.escape(name)} from {H.escape(maker)}">'''
+        else:                      # not rendered yet: fall back to the drawing
+            art = f'''<svg viewBox="0 0 120 120" role="img" aria-label="{H.escape(name)}">
+                <g fill="none" stroke="#14234F" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+                  {ITEM_SVG[key]}
+                </g>
+              </svg>'''
     else:
         art = f'''<svg viewBox="0 0 120 120" role="img" aria-label="{H.escape(name)}">
                 <g fill="none" stroke="#14234F" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
@@ -455,7 +470,7 @@ PLAN_TABS = "\n".join(
     for i, (name, price, _extra) in enumerate(PLAN_TIERS))
 
 # The plan selector: every good, tagged with the smallest plan that includes it.
-PLAN_GRID = "\n".join(box_item(n, *it) for n, it in enumerate(BOX_ITEMS))
+PLAN_GRID = "\n".join(box_item(n, *it, media="photo") for n, it in enumerate(BOX_ITEMS))
 
 # How it works: Box No. 01 (Savannah) as the example under each part of the box
 def sav_example(items):
@@ -1892,7 +1907,7 @@ SELF = [
   "“Marlowby Logo.” Self-created digital design, redrawn as SVG. 2026.",
   "“Social Sharing Card.” Self-created digital image. 25 Nov. 2026.",
   "“What’s Inside Illustrations.” Self-created SVG illustrations, with AI assistance as cited. 15 Nov. 2026.",
-  "“What’s Inside Item Renders.” Self-created 3D models of the six Savannah items, modelled procedurally and rendered in Blender by <em>tools/render-items.py</em>, with AI assistance as cited. 7 Dec. 2026.",
+  "“Box No. 01 Item Renders.” Self-created 3D models of the twelve Savannah goods, modelled procedurally in three.js inside <em>js/scene.js</em> and rendered by <em>tools/render-shots.sh</em>, with AI assistance as cited. These are the same models the unboxing scene opens, so the plan selector and the box show one object. 9 Dec. 2026.",
   "“Savannah Box Item Illustrations, Second Set.” Self-created SVG illustrations of seven further Savannah goods, with AI assistance as cited. 8 Dec. 2026.",
 ]
 

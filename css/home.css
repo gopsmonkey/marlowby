@@ -224,6 +224,19 @@
   display: grid; place-items: center; overflow: hidden; margin-bottom: 14px;
 }
 .bx-art svg { width: 78%; height: 78%; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+/* The item renders are portrait (768x1080) and .bx-art is a square box with
+   overflow hidden, so without this they are cropped to a sliver. */
+.bx-art img {
+  width: 100%; height: 100%;
+  object-fit: contain;
+  object-position: 50% 54%;
+  padding: 5% 7% 7%;
+  box-sizing: border-box;
+  transition: transform .5s cubic-bezier(.2,.8,.2,1);
+}
+/* A portrait object needs a portrait card to be worth looking at. */
+.pp-panel .bx-art { aspect-ratio: 4 / 5; }
+.bx-item:hover .bx-art img { transform: translateY(-5px) scale(1.04); }
 .bx-item:nth-child(6n+1) .bx-art { background: var(--g-cream); }
 .bx-item:nth-child(6n+2) .bx-art { background: var(--g-sky); }
 .bx-item:nth-child(6n+3) .bx-art { background: var(--g-amber); }
@@ -236,7 +249,7 @@
 .bx-name { font-size: 1.05rem; line-height: 1.2; margin: 0 0 3px; min-height: 2.4em; text-wrap: balance; }
 .bx-maker { font-size: .9rem; color: var(--muted); margin: 0; }
 .bx-note { margin: 28px 0 0; }
-@media (prefers-reduced-motion: reduce) { .bx-art svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .bx-art svg, .bx-art img { transition: none; } }
 
 /* ---------- "Open it, and the city comes out" ---------- */
 .open-zone { padding: clamp(56px, 7vw, 96px) 0 clamp(24px, 3vw, 40px); }

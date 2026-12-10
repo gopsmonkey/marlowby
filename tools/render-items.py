@@ -1,4 +1,13 @@
-"""Studio renders of the six things in Box No. 01 (Savannah).
+"""SUPERSEDED, kept for reference. Nothing on the site uses what this makes.
+
+The goods are now modelled once, in three.js, inside the MAKERS map in
+js/scene.js, and rendered to img/items/ by tools/render-shots.sh. That way the
+object in the plan selector is literally the object the box opens to show,
+rather than a second model of the same thing drawn in a different tool that
+could drift from it. This file is the earlier Blender version of those six
+items and is no longer run.
+
+Studio renders of the six things in Box No. 01 (Savannah).
 
 One shared studio - the same curved sweep, the same four lights, the same lens -
 so all six read as a single product shoot rather than six separate experiments.
