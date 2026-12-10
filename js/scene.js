@@ -264,7 +264,7 @@
     g.beginPath(); g.arc(cx, cy, r * 0.75, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
     g.fillStyle = meta.ink; g.textAlign = "center"; g.textBaseline = "middle";
     g.font = `900 ${r * 0.62}px Nunito, sans-serif`; g.fillText(meta.num, cx, cy - r * 0.08);
-    spaced(g, `${meta.city.toUpperCase()}, ${meta.state}`, cx, cy + r * 0.43, r * 0.13, 800, 0.1);
+    spaced(g, meta.city ? `${meta.city.toUpperCase()}, ${meta.state}` : "LOCAL GOODS", cx, cy + r * 0.43, r * 0.13, 800, 0.1);
     const gl = g.createRadialGradient(cx - r * 0.4, cy - r * 0.45, 0, cx - r * 0.4, cy - r * 0.45, r * 1.1);
     gl.addColorStop(0, "rgba(255,255,255,.28)"); gl.addColorStop(1, "rgba(255,255,255,0)");
     g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
@@ -279,7 +279,7 @@
     const u = w / 100;
     g.fillStyle = "#1d1d1f"; g.textAlign = "left"; g.textBaseline = "alphabetic";
     spaced(g, "MARLOWBY", 6 * u, 11 * u, 7 * u, 900, 0.04, "Nunito");
-    spaced(g, `BOX NO. ${meta.num} · ${meta.city.toUpperCase()}, ${meta.state}`, 6 * u, 18 * u, 3.4 * u, 700, 0.08);
+    spaced(g, meta.city ? `BOX NO. ${meta.num} · ${meta.city.toUpperCase()}, ${meta.state}` : `BOX NO. ${meta.num}`, 6 * u, 18 * u, 3.4 * u, 700, 0.08);
     g.fillRect(6 * u, 21 * u, 88 * u, 0.6 * u);
     spaced(g, "SHIP TO", 6 * u, 27 * u, 2.8 * u, 700, 0.1);
     g.fillStyle = "rgba(29,29,31,.55)";
@@ -287,7 +287,7 @@
     g.fillStyle = "#1d1d1f";
     const R = rng(Number(meta.num) * 31 + 7);
     for (let bx = 6 * u; bx < 94 * u;) { const bw = (0.5 + R() * 1.6) * u; if (R() < 0.62) g.fillRect(bx, h - 20 * u, bw, 13 * u); bx += bw + 0.35 * u; }
-    spaced(g, `1Z ${meta.num}7 4MB ${meta.state} 0${meta.num}1`, 6 * u, h - 3.5 * u, 2.6 * u, 600, 0.12);
+    spaced(g, `1Z ${meta.num}7 4MB ${meta.state || "US"} 0${meta.num}1`, 6 * u, h - 3.5 * u, 2.6 * u, 600, 0.12);
     g.restore();
   }
 
@@ -910,6 +910,10 @@
       if (extra) extra(g, cw, ch);
     }));
 
+    // The outside of this carton says nothing about which city is in it: the
+    // whole scene is built around not knowing until the skyline comes up.
+    const ANON = { num: META.num, accent: META.accent, ink: META.ink, city: "", state: "" };
+
     const carton = new THREE.Group();
     carton.position.y = 16;
     scene.add(carton);
@@ -925,7 +929,7 @@
     const outSide = mat(tex("side", D, H, (g, w, h) => {
       kraft(g, w, h);
       const tw = W * 0.16 * PS; tape(g, w / 2 - tw / 2, -4, tw, h * 0.3, true);
-      sticker(g, w / 2, h * 0.62, Math.min(w, h) * 0.24, META);
+      sticker(g, w / 2, h * 0.62, Math.min(w, h) * 0.24, ANON);
     }));
     const inWall = (len, key) => inside(key, len, H, 0.32);
     const wallZ = (z, outer) => {                     // front / back walls
@@ -952,7 +956,7 @@
       kraft(g, w, h, KRAFT, { fluteDir: "h" });
       g.fillStyle = "rgba(60,36,14,.4)"; g.fillRect(0, h / 2 - 1, w, 2);
       const tw = W * 0.16 * PS; tape(g, -4, h / 2 - tw / 2, w + 8, tw, false);
-      shipLabel(g, w * 0.56, h * 0.62, w * 0.34, w * 0.34 * 0.62, META, -0.035);
+      shipLabel(g, w * 0.56, h * 0.62, w * 0.34, w * 0.34 * 0.62, ANON, -0.035);
       ink(g, w, h, (x) => { x.textAlign = "left"; spaced(x, "LOCAL GOODS · HANDLE WITH CARE", w * 0.06, h * 0.15, h * 0.045, 800, 0.18); }, 0.8);
     });
     const half = (top) => { const t = lid.clone(); t.needsUpdate = true; t.repeat.set(1, 0.5); t.offset.set(0, top ? 0.5 : 0); return mat(t); };
@@ -979,9 +983,8 @@
       flaps.push(pivot);
       return pivot;
     };
-    const name = META.city;
     const fFront = mkFlap(L, W, "z", 1, [0, D / 2 - T / 2], H + T * 1.5, half(false),
-      flapInner("fi-f", [`Hello from ${name}.`, `BOX NO. ${META.num} · ${META.state}`]));
+      flapInner("fi-f", ["Open me.", `BOX NO. ${META.num}`]));
     const fBack = mkFlap(L, W, "z", -1, [0, -D / 2 + T / 2], H + T * 1.5, half(true),
       flapInner("fi-b", ["Made by six local shops.", "EVERY MAKER IS NAMED INSIDE"]));
     const shortTop = inside("short", D, W / 2, 0);
@@ -2470,7 +2473,7 @@
       made.g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
       holder.add(made.g);
       // A flat thing read end-on is a line, so tip it up to be seen.
-      if (made.flat) holder.rotation.x = -78 * DEG;   // stand a sheet up, or it fills none of a portrait card
+      if (made.flat) holder.rotation.x = 78 * DEG;    // stand the printed face up toward the camera
       holder.rotation.y = 26 * DEG;
       s.add(holder);
 
