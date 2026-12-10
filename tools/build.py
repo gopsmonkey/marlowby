@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "105"  # bump to make browsers reload css/js
+VER = "106"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -18,7 +18,7 @@ def lines(*parts):
     return "".join(f'<span class="line"><span>{p}</span></span>' for p in parts)
 
 NAV = [("how-it-works.html", "How it works"), ("plans.html", "Plans"), ("cities.html", "Cities"),
-       ("makers.html", "Makers"), ("about.html", "About"), ("faq.html", "FAQ")]
+       ("about.html", "About"), ("faq.html", "FAQ")]
 CUR = ' aria-current="page"'
 
 TICKER_ITEMS = ["Free shipping in the lower 48", "Box No. 01 ships January 1 from Savannah, GA",
@@ -115,12 +115,6 @@ MOTION_JS = '''
 DEV = os.environ.get("MARLOWBY_DEV") == "1"
 DEV_JS = '\n  <script src="js/dev-reload.js?v={VER}" defer></script>' if DEV else ""
 
-DIAL_JS = """
-  <script defer src="vendor/js/three.min.js"></script>
-  <script defer src="vendor/js/RoundedBoxGeometry.js"></script>
-  <script defer src="js/skyline-kit.js?v={VER}"></script>
-  <script defer src="js/skylines.js?v={VER}"></script>
-  <script defer src="js/citydial.js?v={VER}"></script>"""
 
 
 THREE_JS = '''
@@ -198,7 +192,7 @@ def page(filename, title, desc, body, extra_css="", three=False, seo="", robots=
   </main>
 {FOOTER}{MOTION_JS}
   <script src="js/main.js?v={VER}"></script>
-  <script src="js/motion.js?v={VER}"></script>{DEV_JS}{DIAL_JS if "data-dial" in body else ""}{THREE_JS if (three and any(m in body for m in ('class="gl-zone"', 'class="open-zone', 'data-shot='))) else ""}
+  <script src="js/motion.js?v={VER}"></script>{DEV_JS}{THREE_JS if (three and any(m in body for m in ('class="gl-zone"', 'class="open-zone', 'data-shot='))) else ""}
 </body>
 </html>
 '''
@@ -910,32 +904,6 @@ page("how-it-works.html", "How It Works | Marlowby",
 # about the craft. Every other city reuses the three makers already written in
 # CITY_INFO. Each entry is a fictional business for a concept site.
 
-def maker_directory():
-    """Every maker on the 2027 route, newest city first."""
-    out = []
-    for key, x, y, city, mo, yr, status, desc in CITIES:
-        info = CITY_INFO.get(key, {})
-        name_city, state = city.split(", ")
-        if key == "sav":
-            # Savannah: one entry per business, with the goods it supplies.
-            by_biz = {}
-            for ikey, iname, imaker, icat, itier in BOX_ITEMS:
-                by_biz.setdefault(imaker, []).append((iname, icat, itier))
-            for biz, goods in by_biz.items():
-                hood, trade, story = SAV_MAKERS.get(biz, ("Savannah", "Maker", ""))
-                out.append(dict(maker=biz, city=name_city, state=state, key=key,
-                                hood=hood, trade=trade, story=story,
-                                goods=[g[0] for g in goods],
-                                cat=goods[0][1], tier=min(g[2] for g in goods),
-                                month=mo))
-        else:
-            for biz, product, hood in info.get("makers", []):
-                out.append(dict(maker=biz, city=name_city, state=state, key=key,
-                                hood=hood, trade="", story="",
-                                goods=[product], cat="", tier=None, month=mo))
-    return out
-
-
 # ================================================================== PLANS
 def plan_card(name, price, desc, items, tone, shot_name, goods, featured=False):
     lis = "".join(f"<li>{i}</li>" for i in items)
@@ -1543,146 +1511,6 @@ CITY_INFO = {
            ("Paradise Lane Quilters", "Quilt-block pot holder", "Paradise")]),
 }
 
-# Built here rather than beside maker_directory(), because it reads CITY_INFO.
-MAKERS_ALL = maker_directory()
-MAKER_CITIES = sorted({m["city"] for m in MAKERS_ALL})
-
-
-# ================================================================== MAKERS
-# Deliberately not a card grid. Savannah's ten businesses have a neighbourhood,
-# a trade and a paragraph; the other thirty have a name, a product and a
-# street. Giving both the same card pretends they carry the same weight, and
-# forty identical tiles is the clearest sign a page was generated rather than
-# designed. So the depth of the entry sets its treatment.
-
-def sav_entry(m, i):
-    """A Savannah business, set as an editorial entry rather than a card."""
-    goods = " and ".join(m["goods"]) if len(m["goods"]) == 2 else ", ".join(m["goods"])
-    plan = PLAN_TIERS[m["tier"]][0] if m["tier"] is not None else ""
-    note = f' <span class="mk-from">from {plan} up</span>' if plan else ""
-    return f'''        <li class="mk-entry">
-          <p class="mk-trade">{m["trade"]}</p>
-          <h3 class="mk-name">{m["maker"]}</h3>
-          <p class="mk-story">{m["story"]}</p>
-          <p class="mk-supplies"><span class="mk-supplies-k">Supplies</span> {goods}{note}</p>
-          <p class="mk-hood">{m["hood"]}</p>
-        </li>'''
-
-
-def city_group(key, name, state, month, rows):
-    """One city on the rest of the route: a heading and a plain list."""
-    items = "\n".join(
-        f'''            <li><strong>{r["maker"]}</strong><span>{r["goods"][0]}</span><span class="mk-hood-sm">{r["hood"]}</span></li>'''
-        for r in rows)
-    return f'''      <section class="mk-city" data-city="{H.escape(name)}">
-        <h3 class="mk-city-name">{name}<span class="mk-city-meta">{ABBR.get(state, state)} &middot; {month}</span></h3>
-        <ul class="mk-city-list">
-{items}
-          </ul>
-        <p class="mk-city-link"><a class="link" href="{city_url(name + ", " + state)}">Read the {name} guide</a></p>
-      </section>'''
-
-
-_sav = [m for m in MAKERS_ALL if m["key"] == "sav"]
-_rest = [m for m in MAKERS_ALL if m["key"] != "sav"]
-_by_city = {}
-for m in _rest:
-    _by_city.setdefault((m["key"], m["city"], m["state"], m["month"]), []).append(m)
-
-SAV_ENTRIES = "\n".join(sav_entry(m, i) for i, m in enumerate(_sav))
-CITY_GROUPS = "\n".join(city_group(k, n, st, mo, rows)
-                        for (k, n, st, mo), rows in _by_city.items())
-
-
-def _dial_count(shown, total):
-    """Say so when the rim shows fewer than the city actually has."""
-    if total and total > shown:
-        return f"{shown} of {total} makers"
-    return f"{shown} maker" if shown == 1 else f"{shown} makers"
-
-
-def dial_city(key, name, state, month, rows, first, total=None):
-    items = "\n".join(
-        f'''              <li class="dial-item" data-dial-item
-                  data-maker="{H.escape(r["maker"])}"
-                  data-good="{H.escape(r["goods"][0])}"
-                  data-trade="{H.escape(r["trade"] or r["goods"][0])}">
-                <a href="{city_url(name + ", " + state)}#makers-title"><span class="dial-item-name">{r["maker"]}</span><span class="dial-item-good">{r["goods"][0]}</span></a>
-              </li>'''
-        for r in rows)
-    return f'''            <ul class="dial-city" data-dial-city="{key}"
-                data-name="{H.escape(name)}" data-meta="{ABBR.get(state, state)} &middot; {month} &middot; {_dial_count(len(rows), total)}"
-                {"" if first else "hidden"}>
-{items}
-            </ul>'''
-
-
-_dial_src = {}
-for _m in MAKERS_ALL:
-    _dial_src.setdefault((_m["key"], _m["city"], _m["state"], _m["month"]), []).append(_m)
-DIAL_CITIES = "\n".join(
-    dial_city(k, n, st, mo, rows[:6], i == 0, total=len(rows))
-    for i, ((k, n, st, mo), rows) in enumerate(_dial_src.items()))
-
-makers_body = f'''    {page_head(["The people", "<em>behind the box.</em>"],
-      f"Every good in a Marlowby box comes from an independent business in that month's city. "
-      f"{len(MAKERS_ALL)} are on the 2027 route.")}
-
-    <section class="section section--tight" aria-labelledby="sav-makers">
-      <div class="container narrow-col">
-        <p class="mk-kicker">Box No. 01 &middot; Savannah, Georgia</p>
-        <h2 id="sav-makers" data-lines>{lines("Ten businesses,", "<em>one January box.</em>")}</h2>
-        <p class="lead" data-rise>These are the people whose work is in the box going out on
-          1 January. Each is paid before the box ships and named on a card inside it.</p>
-        <ol class="mk-list" data-rise-group>
-{SAV_ENTRIES}
-        </ol>
-      </div>
-    </section>
-
-    <section class="section section--tight alt" aria-labelledby="dial-title">
-      <div class="container">
-        <div class="section-title">
-          <h2 id="dial-title" data-lines>{lines("Twelve cities,", "<em>one at a time.</em>")}</h2>
-          <p class="lead" data-rise>The skyline in the middle is the one that rises out of that
-            month&rsquo;s box. Hover a name to hold it there.</p>
-        </div>
-
-        <div class="dial" data-dial>
-          <div class="dial-ring">
-            <canvas class="dial-canvas" data-dial-canvas aria-hidden="true"></canvas>
-            <div class="dial-core">
-              <p class="dial-meta" data-dial-meta></p>
-              <p class="dial-name" data-dial-name></p>
-            </div>
-{DIAL_CITIES}
-          </div>
-
-          <div class="dial-side">
-            <p class="dial-now-k">Now showing</p>
-            <p class="dial-now" data-dial-maker></p>
-            <p class="dial-now-sub" data-dial-trade></p>
-            <div class="dial-controls">
-              <button class="dial-btn" type="button" data-dial-prev aria-label="Previous city">&larr;</button>
-              <button class="dial-btn dial-btn--wide" type="button" data-dial-toggle aria-pressed="true">
-                <span data-dial-toggle-label>Pause</span>
-              </button>
-              <button class="dial-btn" type="button" data-dial-next aria-label="Next city">&rarr;</button>
-            </div>
-            <p class="visually-hidden" aria-live="polite" data-dial-live></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section--tight">
-      <div class="container narrow-col">
-        <p class="note-small">Marlowby is a concept site built for a competition entry. Every
-          business, product and neighbourhood story on this page is illustrative; see
-          <a class="link" href="credits.html">works cited</a>.</p>
-      </div>
-    </section>
-'''
 
 
 # In walking order out from the squares, which is how the printed guide runs.
@@ -1745,8 +1573,9 @@ guide_body = page_head(
         <ol class="fg-walkthrough" data-rise>
 %(walk)s
         </ol>
-        <p class="fg-more" data-rise>Each one has a longer entry on the
-          <a class="link" href="makers.html">makers page</a>.</p>
+        <p class="fg-more" data-rise>Open the January box on the
+          <a class="link" href="city-savannah.html">Savannah page</a> and select a thing in it to
+          read who made it.</p>
       </div>
     </section>
 
@@ -1779,10 +1608,6 @@ page("guide-savannah.html", "Savannah field guide | Marlowby",
      seo=crumbs(("Home", "index.html"), ("Savannah field guide", "guide-savannah.html")))
 
 
-page("makers.html", "Makers | Marlowby",
-     "The independent businesses behind every Marlowby box: who they are, what they make and the neighbourhood they work in.",
-     makers_body, f'\n  <link rel="stylesheet" href="css/pages.css?v={VER}">',
-     seo=crumbs(("Home", "index.html"), ("Makers", "makers.html")))
 _MONTH_NAME = dict(zip(_MONTHS, "January February March April May June July August September October November December".split()))
 
 CITY_PAGES = []
@@ -2070,10 +1895,10 @@ page("404.html", "Page not found | Marlowby",
 # A small search index built from the pages just written, so it can never
 # drift from the copy. Shipped as JSON and queried in the browser.
 import json as _json, re as _re
-_INDEX_PAGES = ["index.html", "how-it-works.html", "plans.html", "cities.html", "makers.html",
+_INDEX_PAGES = ["index.html", "how-it-works.html", "plans.html", "cities.html",
                 "guide-savannah.html", "about.html", "faq.html", "join.html", "credits.html",
                 "accessibility.html"]
-_LABEL = {"index.html": "Home", "how-it-works.html": "How it works", "plans.html": "Plans", "makers.html": "Makers",
+_LABEL = {"index.html": "Home", "how-it-works.html": "How it works", "plans.html": "Plans",
           "cities.html": "Cities", "about.html": "About", "faq.html": "FAQ",
           "guide-savannah.html": "Savannah field guide",
           "join.html": "Reserve a box", "credits.html": "Works cited", "accessibility.html": "Accessibility"}
@@ -2101,7 +1926,7 @@ for _fn in _INDEX_PAGES:
 (OUT / "search-index.json").write_text(_json.dumps(_records, separators=(",", ":")))
 print("search index:", len(_records), "records")
 
-PUBLIC = [("index.html", "1.0"), ("how-it-works.html", "0.8"), ("makers.html", "0.8"), ("plans.html", "0.9"),
+PUBLIC = [("index.html", "1.0"), ("how-it-works.html", "0.8"), ("plans.html", "0.9"),
           ("cities.html", "0.8"), ("about.html", "0.7"), ("faq.html", "0.7"),
           ("guide-savannah.html", "0.6"), ("join.html", "0.9"), ("search.html", "0.5"), ("credits.html", "0.3"), ("accessibility.html", "0.3")] + [(u, "0.7") for u, _ in CITY_PAGES]
 _today = __import__("datetime").date.today().isoformat()
