@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "103"  # bump to make browsers reload css/js
+VER = "104"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -469,12 +469,19 @@ PLAN_TABS = "\n".join(
                     data-pp-tab="{i}">{name}<span class="pp-tab-price">${price}</span></button>'''
     for i, (name, price, _extra) in enumerate(PLAN_TIERS))
 
+# Goods that are modelled but sit on no page that runs the unboxing. The bake
+# only sees what a page asks for, so the home page asks for these off-screen.
+EXTRA_SHOTS = ("" if not LIVE_SHOTS else
+  '    <ul hidden>' + "".join(
+      f'<li><img data-good="{k}" src="img/mark.svg" width="768" height="1080" alt=""></li>'
+      for k in ("map", "guide")) + '</ul>')
+
 # The plan selector: every good, tagged with the smallest plan that includes it.
 PLAN_GRID = "\n".join(box_item(n, *it, media="photo") for n, it in enumerate(BOX_ITEMS))
 
 # How it works: Box No. 01 (Savannah) as the example under each part of the box
 def sav_example(items):
-    cards = "\n".join(box_item(n, *it, h="h4") for n, it in enumerate(items))
+    cards = "\n".join(box_item(n, *it, h="h4", media="photo") for n, it in enumerate(items))
     return f'''<p class="ex-label">In the Savannah box</p>
           <ul class="bx-grid bx-grid--mini">
 {cards}
@@ -581,15 +588,23 @@ GUIDE_STORY = {
           "with the walk marked at 2.1 miles.",
 }
 
-def open_steps(c, labeled):
+def open_steps(c, labeled, anon=False):
+    """The cards beside the unboxing.
+
+    With anon the copy never names the city. The home page is built around not
+    knowing which city it is until the skyline comes up, and a caption that
+    says "five Savannah businesses" three steps earlier gives it away. A city
+    page names it freely: you are already on it.
+    """
     name = c[3].split(", ")[0]
     no = box_no(c)
     ships = f"Ships {_MONTH_FULL[c[4]]} 1, {c[5]}"
+    where = "local" if anon else name
     return [
         {"at": 0.0, "k": ships, "t": f"Box No. {no} is at your door.", "d": "Free shipping in the lower 48. Skip or pause any month."},
-        {"at": 0.11, "k": "Slit the tape", "t": "Every item is from a local shop.", "d": f"Independent {name} shops, bakers and makers fill every box. Keep the box: they stack."},
-        {"at": 0.29, "k": "Lift the flaps", "t": f"Five shops. One city.", "d": (f"Five things from five {name} businesses, plus the field guide." if labeled
-                                                                                   else f"Every item comes from an independent {name} shop, plus a field guide.")},
+        {"at": 0.11, "k": "Slit the tape", "t": "Every item is from a local shop.", "d": f"Independent {where} shops, bakers and makers fill every box. Keep the box: they stack."},
+        {"at": 0.29, "k": "Lift the flaps", "t": f"Five shops. One city.", "d": (f"Five things from five {where} businesses, plus the field guide." if labeled
+                                                                                   else f"Every item comes from an independent {where} shop, plus a field guide.")},
         {"at": 0.53, "k": "What&rsquo;s inside", "t": "Every maker, named.", "d": "Each maker is paid up front and named on a card in the box. Select an item to read what it is and whose it is."},
         {"at": 0.84, "k": "Next month", "t": "Then the city comes out.", "d": "Next month another city takes its place."},
     ]
@@ -615,7 +630,7 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
 
     items = ([_card(k, n, mk, cat) for k, n, mk, cat in base] if labeled
              else [{"key": k} for k, *_ in base])
-    steps = open_steps(c, labeled)
+    steps = open_steps(c, labeled, anon=bool(intro))
     if intro:   # the unboxing starts once the box has landed
         steps = [dict(x, at=round(DROP_END + x["at"] * (1 - DROP_END), 3)) for x in steps]
         steps[0]["at"] = round(DROP_END - 0.07, 3)
@@ -706,6 +721,7 @@ home = f'''{open_zone(CITIES[0], "", "", "This month&rsquo;s city is", hid="hero
       </div>
     </section>
 
+{EXTRA_SHOTS}
     <section class="section section--tight" aria-labelledby="plan-pick-title">
       <div class="container">
         <div class="section-title">
