@@ -33,10 +33,10 @@
   <link rel="preload" href="vendor/fonts/Figtree-latin-5.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="css/styles.css?v=85">
-  <link rel="stylesheet" href="css/pages.css?v=85">
-  <link rel="stylesheet" href="css/home.css?v=85">
-  <link rel="stylesheet" href="css/type.css?v=85">
+  <link rel="stylesheet" href="css/styles.css?v=86">
+  <link rel="stylesheet" href="css/pages.css?v=86">
+  <link rel="stylesheet" href="css/home.css?v=86">
+  <link rel="stylesheet" href="css/type.css?v=86">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -89,7 +89,7 @@
       </div>
     </section>
 
-    <section class="open-zone" aria-labelledby="open-title" data-city="msp" data-num="07" data-name="Minneapolis" data-state="MN" data-accent="#3F6FD1" data-ink="#ffffff" data-rain="[{&quot;city&quot;: &quot;Boise&quot;, &quot;state&quot;: &quot;ID&quot;, &quot;num&quot;: &quot;08&quot;, &quot;accent&quot;: &quot;#14234F&quot;, &quot;ink&quot;: &quot;#ffffff&quot;}, {&quot;city&quot;: &quot;Hood River&quot;, &quot;state&quot;: &quot;OR&quot;, &quot;num&quot;: &quot;10&quot;, &quot;accent&quot;: &quot;#3F6FD1&quot;, &quot;ink&quot;: &quot;#ffffff&quot;}, {&quot;city&quot;: &quot;Louisville&quot;, &quot;state&quot;: &quot;KY&quot;, &quot;num&quot;: &quot;11&quot;, &quot;accent&quot;: &quot;#F7B731&quot;, &quot;ink&quot;: &quot;#14234F&quot;}, {&quot;city&quot;: &quot;Lancaster&quot;, &quot;state&quot;: &quot;PA&quot;, &quot;num&quot;: &quot;12&quot;, &quot;accent&quot;: &quot;#AFCBF3&quot;, &quot;ink&quot;: &quot;#14234F&quot;}, {&quot;city&quot;: &quot;Savannah&quot;, &quot;state&quot;: &quot;GA&quot;, &quot;num&quot;: &quot;01&quot;, &quot;accent&quot;: &quot;#F7B731&quot;, &quot;ink&quot;: &quot;#14234F&quot;}]">
+    <section class="open-zone" aria-labelledby="open-title" data-city="msp" data-num="07" data-name="Minneapolis" data-state="MN" data-accent="#3F6FD1" data-ink="#ffffff" data-items="[{&quot;key&quot;: &quot;praline&quot;}, {&quot;key&quot;: &quot;candle&quot;}, {&quot;key&quot;: &quot;sauce&quot;}, {&quot;key&quot;: &quot;grits&quot;}, {&quot;key&quot;: &quot;coaster&quot;}, {&quot;key&quot;: &quot;guide&quot;}]" data-steps="[{&quot;at&quot;: 0.0}, {&quot;at&quot;: 0.11}, {&quot;at&quot;: 0.29}, {&quot;at&quot;: 0.53}, {&quot;at&quot;: 0.84}]" data-statename="Minnesota">
       <div class="container">
         <div class="open-head">
           <h2 id="open-title" data-lines><span class="line"><span>Open the box.</span></span><span class="line"><span><em>Minneapolis comes out.</em></span></span></h2>
@@ -97,16 +97,50 @@
         </div>
       </div>
       <div class="open-stage">
-        <canvas class="open-canvas" aria-hidden="true"></canvas>
-        <div class="open-caption">
-          <p class="open-reveal">
-            <span class="or-ask">Box No. 07 is<span class="or-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
-            <span class="or-city">Minneapolis, Minnesota</span>
-          </p>
-          <span class="open-turn" aria-hidden="true">Drag to turn</span>
+        <div class="open-sticky">
+          <canvas class="open-canvas" aria-hidden="true"></canvas>
+          <div class="open-grain" aria-hidden="true"></div>
+          <div class="open-labels" aria-hidden="true"></div>
+          <div class="open-steps" aria-live="polite">
+            <div class="os-card is-on" data-i="0">
+              <p class="os-k"><span class="os-n">01</span>Ships July 1, 2027</p>
+              <p class="os-t">Box No. 07 is at your door.</p>
+              <p class="os-d">Free shipping in the lower 48. Skip or pause any month.</p>
+            </div>
+            <div class="os-card" data-i="1">
+              <p class="os-k"><span class="os-n">02</span>Slit the tape</p>
+              <p class="os-t">Every item is from a local shop.</p>
+              <p class="os-d">Independent Minneapolis shops, bakers and makers fill every box. Keep the box: they stack.</p>
+            </div>
+            <div class="os-card" data-i="2">
+              <p class="os-k"><span class="os-n">03</span>Lift the flaps</p>
+              <p class="os-t">Five shops. One city.</p>
+              <p class="os-d">Every item comes from an independent Minneapolis shop, plus a field guide.</p>
+            </div>
+            <div class="os-card" data-i="3">
+              <p class="os-k"><span class="os-n">04</span>What&rsquo;s inside</p>
+              <p class="os-t">Every maker, named.</p>
+              <p class="os-d">Each maker is paid up front and named on a card in the box. Hover an item to look closer.</p>
+            </div>
+            <div class="os-card" data-i="4">
+              <p class="os-k"><span class="os-n">05</span>Next month</p>
+              <p class="os-t">Then the city comes out.</p>
+              <p class="os-d">Next month another city takes its place.</p>
+            </div>
+          </div>
+          <ol class="open-rail" aria-label="Unboxing steps"><li><button type="button" data-step="0" aria-label="Jump to: Ships July 1, 2027"><span>Ships July 1, 2027</span></button></li><li><button type="button" data-step="1" aria-label="Jump to: Slit the tape"><span>Slit the tape</span></button></li><li><button type="button" data-step="2" aria-label="Jump to: Lift the flaps"><span>Lift the flaps</span></button></li><li><button type="button" data-step="3" aria-label="Jump to: What&rsquo;s inside"><span>What&rsquo;s inside</span></button></li><li><button type="button" data-step="4" aria-label="Jump to: Next month"><span>Next month</span></button></li></ol>
+          <p class="open-hint" aria-hidden="true"><span class="oh-mouse"><i></i></span>Scroll to open the box</p>
+          <div class="open-caption">
+            <p class="open-reveal">
+              <span class="or-ask">Box No. 07 is<span class="or-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+              <span class="or-city">Minneapolis, Minnesota</span>
+            </p>
+          </div>
+          <a class="open-skip" href="#after-open-msp">Skip the unboxing</a>
         </div>
-        <p class="open-fallback">A Marlowby box opening, with the skyline of Minneapolis rising out of it and the next months&rsquo; boxes tumbling off the rooftops.</p>
+        <p class="open-fallback">A Marlowby box being opened: the paper tape is slit, the flaps fold back, the tissue parts, the goods inside come up one at a time, and then the skyline of Minneapolis rises out of the box.</p>
       </div>
+      <span id="after-open-msp" class="open-after" tabindex="-1"></span>
     </section>
 
     <section class="section" aria-labelledby="inbox-title">
@@ -209,12 +243,13 @@
   <script src="vendor/js/gsap.min.js"></script>
   <script src="vendor/js/ScrollTrigger.min.js"></script>
   <script src="vendor/js/lenis.min.js"></script>
-  <script src="js/main.js?v=85"></script>
+  <script src="js/main.js?v=86"></script>
+  <script src="js/motion.js?v=86"></script>
   <script defer src="vendor/js/three.min.js"></script>
   <script defer src="vendor/js/RoundedBoxGeometry.js"></script>
   <script defer src="vendor/js/RoomEnvironment.js"></script>
-  <script defer src="js/skyline-kit.js?v=85"></script>
-  <script defer src="js/skylines.js?v=85"></script>
-  <script defer src="js/scene.js?v=85"></script>
+  <script defer src="js/skyline-kit.js?v=86"></script>
+  <script defer src="js/skylines.js?v=86"></script>
+  <script defer src="js/scene.js?v=86"></script>
 </body>
 </html>

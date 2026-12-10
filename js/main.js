@@ -603,19 +603,71 @@
     onScroll();
   }
 
-  // Hero: the city name cycles through the 2027 route
+  // Hero: the city name cycles through the 2027 route on a spinning counter.
+  // Each letter is its own drum: it rolls through a few letters and lands on
+  // the next city's letter, later letters rolling a little longer.
   const rot = document.querySelector(".rotator");
   if (rot && !reduce) {
-    const words = [...rot.querySelectorAll(".rot-word")];
-    let i = 0;
-    setInterval(() => {
-      if (document.hidden) return;
-      const prev = words[i];
-      i = (i + 1) % words.length;
-      words.forEach((w) => w.classList.remove("was-on"));
-      prev.classList.replace("is-on", "was-on");
-      words[i].classList.add("is-on");
-    }, 2200);
+    const words = [...rot.querySelectorAll(".rot-word")].map((w) => w.textContent);
+    const FILL = "ABCDEFGHJKLMNOPRSTUVWabcdeghiklmnoprstuvwy";
+    const drum = document.createElement("span");
+    const meas = document.createElement("span");
+    drum.className = "rot-drum"; meas.className = "rot-measure";
+    rot.append(drum, meas);
+    const widths = {};
+    const em = (ch) => {
+      if (!ch) return "0em";
+      if (!(ch in widths)) {
+        meas.textContent = ch === " " ? " " : ch;
+        widths[ch] = meas.getBoundingClientRect().width / parseFloat(getComputedStyle(rot).fontSize);
+      }
+      return widths[ch].toFixed(3) + "em";
+    };
+    const glyph = (ch) => `<span>${ch === " " ? "&nbsp;" : ch}</span>`;
+    const cells = [];
+    const cell = (k) => {
+      while (cells.length <= k) {
+        const c = document.createElement("span"), reel = document.createElement("span");
+        c.className = "rot-cell"; reel.className = "rot-reel";
+        c.append(reel); drum.append(c); cells.push(c);
+      }
+      return cells[k];
+    };
+    let cur = "";
+    const set = (word, animate) => {
+      const from = cur, L = Math.max(from.length, word.length);
+      for (let k = 0; k < L; k++) {
+        const c = cell(k), reel = c.firstChild, a = from[k] || "", b = word[k] || "";
+        reel.style.transition = "none"; reel.style.transform = "none";
+        if (!animate || a === b) {
+          reel.innerHTML = glyph(b); c.style.transition = "none"; c.style.width = em(b);
+          continue;
+        }
+        const seq = [a];
+        for (let j = 0, spins = 3 + k; j < spins; j++) seq.push(FILL[(Math.random() * FILL.length) | 0]);
+        seq.push(b, FILL[(Math.random() * FILL.length) | 0]);   // one spare below for the overshoot
+        reel.innerHTML = seq.map(glyph).join("");
+        void reel.offsetWidth;
+        const dur = 640 + k * 55;
+        reel.style.transition = `transform ${dur}ms cubic-bezier(.34, 1.25, .64, 1)`;
+        reel.style.transform = `translateY(${-(seq.length - 2) * 1.15}em)`;
+        c.style.transition = `width ${Math.round(dur * 0.55)}ms cubic-bezier(.22, 1, .36, 1) ${Math.round(dur * 0.35)}ms`;
+        c.style.width = em(b);
+        c.classList.add("is-spinning");
+        setTimeout(() => c.classList.remove("is-spinning"), dur * 0.75);
+      }
+      cur = word;
+    };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => {
+      set(words[0], false);
+      rot.classList.add("has-drum");
+      let i = 0;
+      setInterval(() => {
+        if (document.hidden) return;
+        i = (i + 1) % words.length;
+        set(words[i], true);
+      }, 2600);
+    });
   }
 
   // Route carousel: arrows, progress line, and "+" buttons that open each card
