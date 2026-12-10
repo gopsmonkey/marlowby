@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "92"  # bump to make browsers reload css/js
+VER = "97"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -652,7 +652,7 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
             </button>
             <p class="ol-card-cat" data-card-cat></p>
-            <h3 class="ol-card-name" data-card-name></h3>
+            <p class="ol-card-name" data-card-name></p>
             <p class="ol-card-story" data-card-story></p>
             <p class="ol-card-note" data-card-note></p>
             <p class="ol-card-src" data-card-src></p>
@@ -1900,6 +1900,7 @@ WORKS = [
   "“Make a rotating circle that highlights one maker at a time, with the city’s skyline and name in the middle” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
   "“Build the city discovery map and the interactive box opening from the site overhaul brief” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
   "“Build the digital city field guide from the site overhaul brief” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
+  "“Open a card on each thing in the box, make the top layer a real map of Savannah, use the realistic box everywhere and model the rest of the goods” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
   "“Use the transitions.dev library, rebuild the scroll animation as one continuous first-person unboxing, and make the box and products look realistic” prompt. " + CC.format(v="Claude Opus 5.5", d="6 Dec. 2026"),
   # design and market research
   "<em>MotionSites</em>, motionsites.ai. Studied for scroll-animation ideas only. Accessed 6 Dec. 2026.",
