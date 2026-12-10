@@ -1728,6 +1728,131 @@
       return holder;
     });
 
+    /* ---- the top layer: a map of Savannah laid over the fill ----------
+       The real historic district, not a decorative grid: Oglethorpe's plan as
+       it stands, with all twenty-two surviving squares in their own wards, on
+       the streets they are actually on, the river along the north and Forsyth
+       Park at the foot of Bull Street. */
+    const SAV_COLS = {                       // north-south streets, west to east
+      Montgomery: 158, Barnard: 312, Whitaker: 400, Bull: 492, Drayton: 580,
+      Abercorn: 668, Lincoln: 756, Habersham: 848, Price: 934, Houston: 1022,
+    };
+    const SAV_ROWS = {                       // the five rows of wards, north to south
+      r1: 180, r2: 300, r3: 420, r4: 540, r5: 660,
+    };
+    // Every square that is still there, in its ward. Elbert and Liberty are not
+    // here: they were built over, which is why the count is twenty-two.
+    const SAV_SQUARES = [
+      ["Franklin", "Montgomery", "r1"], ["Ellis", "Barnard", "r1"], ["Johnson", "Bull", "r1"],
+      ["Reynolds", "Abercorn", "r1"], ["Warren", "Habersham", "r1"], ["Washington", "Houston", "r1"],
+      ["Telfair", "Barnard", "r2"], ["Wright", "Bull", "r2"], ["Oglethorpe", "Abercorn", "r2"],
+      ["Columbia", "Habersham", "r2"], ["Greene", "Houston", "r2"],
+      ["Orleans", "Barnard", "r3"], ["Chippewa", "Bull", "r3"], ["Crawford", "Houston", "r3"],
+      ["Pulaski", "Barnard", "r4"], ["Madison", "Bull", "r4"], ["Lafayette", "Abercorn", "r4"],
+      ["Troup", "Habersham", "r4"],
+      ["Chatham", "Barnard", "r5"], ["Monterey", "Bull", "r5"], ["Calhoun", "Abercorn", "r5"],
+      ["Whitefield", "Habersham", "r5"],
+    ];
+    const SAV_EW = [                          // east-west streets, with the label we print
+      [118, "BAY"], [150, ""], [210, ""], [258, "BROUGHTON"], [270, ""], [330, ""],
+      [390, "OGLETHORPE AVE"], [450, ""], [510, "LIBERTY"], [570, ""], [630, ""],
+      [690, "GASTON"],
+    ];
+
+    const mapTex = canvasTexture("sav-street-map", 1240, 900, (c, w, h) => {
+      paper(c, w, h, "#F3EDDF");
+      const BLOCK = "#D9CDB0", STREET = "#FCFAF3", GREEN = "#8CA875", INK = "#22293A";
+
+      // the river, running along the north and bending south-east as it does
+      c.fillStyle = "#AFC9E3";
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(w, 0); c.lineTo(w, 62);
+      c.bezierCurveTo(w * 0.72, 96, w * 0.34, 58, 0, 88); c.closePath(); c.fill();
+      c.fillStyle = "#6E8CA8"; c.font = `italic 400 30px ${SERIF}`; c.textAlign = "center";
+      c.fillText("Savannah River", w * 0.5, 48);
+
+      // the blocks: everything between the streets
+      c.fillStyle = BLOCK;
+      c.fillRect(96, 108, w - 192, 596);
+
+      // streets cut back through the blocks
+      c.fillStyle = STREET;
+      Object.values(SAV_COLS).forEach((x) => c.fillRect(x - 13, 104, 26, 604));
+      SAV_EW.forEach(([y]) => c.fillRect(92, y - 11, w - 184, 22));
+      // the lanes every Savannah block is split by
+      c.fillStyle = "rgba(251,247,236,.55)";
+      Object.values(SAV_COLS).forEach((x) => c.fillRect(x + 31, 104, 7, 604));
+
+      c.strokeStyle = "rgba(90,83,68,.22)"; c.lineWidth = 1;
+      c.strokeRect(96, 108, w - 192, 596);
+
+      // the squares
+      SAV_SQUARES.forEach(([name, col, row]) => {
+        const x = SAV_COLS[col], y = SAV_ROWS[row];
+        c.fillStyle = GREEN; c.fillRect(x - 40, y - 30, 80, 60);
+        c.fillStyle = "#6F8C5A";
+        for (let k = 0; k < 5; k++) {                       // the trees in it
+          c.beginPath(); c.arc(x - 26 + (k % 3) * 26, y - 14 + Math.floor(k / 3) * 26, 7, 0, 7); c.fill();
+        }
+        c.fillStyle = INK; c.font = "700 15px Figtree, sans-serif"; c.textAlign = "center";
+        c.fillText(name, x, y + 48);
+      });
+
+      // Forsyth Park, at the foot of Bull Street
+      c.fillStyle = GREEN; c.fillRect(380, 716, 232, 150);
+      c.fillStyle = "#6F8C5A";
+      for (let i = 0; i < 26; i++) { c.beginPath(); c.arc(396 + (i % 7) * 32, 736 + Math.floor(i / 7) * 34, 8, 0, 7); c.fill(); }
+      c.strokeStyle = "#FBF7EC"; c.lineWidth = 7;           // the walks, crossing at the fountain
+      c.beginPath(); c.moveTo(496, 716); c.lineTo(496, 866); c.moveTo(380, 790); c.lineTo(612, 790); c.stroke();
+      c.fillStyle = "#FBF7EC"; c.beginPath(); c.arc(496, 762, 13, 0, 7); c.fill();
+      c.fillStyle = "#3D5235"; c.font = `italic 400 25px ${SERIF}`;
+      c.fillText("Forsyth Park", 496, 894);
+
+      // street names, set along the streets the way a map sets them
+      c.fillStyle = "#5A5344"; c.font = "700 14px Figtree, sans-serif";
+      SAV_EW.forEach(([y, nm]) => { if (nm) { c.textAlign = "left"; c.fillText(nm, 104, y + 4); } });
+      c.textAlign = "center";
+      Object.keys(SAV_COLS).forEach((nm) => {
+        const x = SAV_COLS[nm];
+        c.save(); c.translate(x + 4, 700); c.rotate(-Math.PI / 2);
+        c.fillText(nm.toUpperCase(), 0, 0); c.restore();
+      });
+
+      // title block
+      c.fillStyle = "#FBF8F1"; c.fillRect(w - 356, h - 176, 320, 140);
+      c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(w - 356, h - 176, 320, 140);
+      serif(c, "Savannah", w - 196, h - 118, 52, INK, true);
+      small(c, "GEORGIA · THE HISTORIC DISTRICT", w - 196, h - 86, 15, INK, 0.18, 600);
+      small(c, "TWENTY-TWO SQUARES, LAID OUT 1733", w - 196, h - 58, 13, "#6D6655", 0.12, 600);
+      // north arrow and a scale bar
+      c.fillStyle = INK; c.beginPath(); c.moveTo(70, h - 150); c.lineTo(84, h - 92); c.lineTo(70, h - 106); c.lineTo(56, h - 92); c.closePath(); c.fill();
+      c.font = "800 17px Figtree, sans-serif"; c.fillText("N", 70, h - 162);
+      c.fillRect(132, h - 100, 150, 5);
+      c.fillStyle = "#F3EDDF"; c.fillRect(207, h - 99, 75, 3);
+      c.fillStyle = "#6D6655"; c.font = "600 12px Figtree, sans-serif";
+      c.textAlign = "center"; c.fillText("½ MILE", 207, h - 112);
+    });
+
+    // the sheet itself: laid over the fill, lifted off at the back edge
+    const MAP_LIFT = new THREE.Group();
+    MAP_LIFT.position.set(0, H + 2, -IN_D / 2);   // on the rim, clear of the tallest good
+    carton.add(MAP_LIFT);
+    {
+      const mg = new THREE.PlaneGeometry(IN_W - 6, IN_D - 6, 26, 20);
+      const mp = mg.attributes.position;
+      for (let i = 0; i < mp.count; i++) {       // the folds a map keeps
+        const x = mp.getX(i), y = mp.getY(i);
+        mp.setZ(i, Math.abs(((x / ((IN_W - 6) / 4)) % 2) - 1) * 1.8 + Math.sin(y * 0.05) * 0.8);
+      }
+      mg.computeVertexNormals();
+      mg.translate(0, -(IN_D - 6) / 2, 0);       // hinge along the back edge, sheet lies forward
+      const sheet = new THREE.Mesh(mg, std({
+        map: mapTex, roughness: 0.8, bumpMap: grain("savmap", 256, 256, 0.3),
+        bumpScale: 0.12, side: THREE.DoubleSide }));
+      sheet.rotation.x = -Math.PI / 2;
+      sheet.castShadow = true; sheet.receiveShadow = true;
+      MAP_LIFT.add(sheet);
+    }
+
     /* ---- the month's skyline, rising out of the open box at the end ---- */
     const RIM = H - 2;
     const rimClip = new THREE.Plane(new THREE.Vector3(0, 1, 0), -RIM);
@@ -2124,8 +2249,9 @@
       fLeft.rotation.z = fold(0.37, 0.45, 200) * DEG;
       fRight.rotation.z = -fold(0.38, 0.46, 200) * DEG;
 
-      // 3. the tissue parts
-      tissue.forEach((p) => { p.rotation.z = p.userData.sign * -fold(0.46, 0.54, 158) * DEG; });   // folded back over the walls
+      // 3. the map comes off the top, then the tissue parts under it
+      MAP_LIFT.rotation.x = -fold(0.465, 0.522, 104) * DEG;   // hinged on its back edge, rests on the wall
+      tissue.forEach((p) => { p.rotation.z = p.userData.sign * -fold(0.50, 0.545, 158) * DEG; });   // folded back over the walls
 
       // 4. tossed out: each thing leaves the box on its own arc and its own
       //    beat, tumbling, and settles in a loose spread; later it is tossed back in
