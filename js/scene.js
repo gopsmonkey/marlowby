@@ -1424,7 +1424,292 @@
         ribbon.rotation.x = -Math.PI / 2 + 0.25; ribbon.position.set(18, 4.5, 88); g.add(ribbon);
         return { g, h: 11, flat: true };
       },
+
+      // Oyster-shell dish: a shallow thrown bowl, glaze pooling in the well,
+      // unglazed foot where it stood on the kiln shelf
+      dish() {
+        const g = new THREE.Group();
+        const crazeTex = canvasTexture("dish-craze", 512, 512, (c, w, h) => {
+          c.fillStyle = "#BAC4B0"; c.fillRect(0, 0, w, h);
+          const R = rng(23);
+          // pooled glaze: a little darker toward the centre of the well
+          const gr = c.createLinearGradient(0, 0, 0, h);
+          gr.addColorStop(0, "rgba(140,156,142,.00)"); gr.addColorStop(1, "rgba(74,96,84,.62)");
+          c.fillStyle = gr; c.fillRect(0, 0, w, h);
+          c.strokeStyle = "rgba(92,86,72,.46)"; c.lineWidth = 1.3;   // crazing
+          for (let i = 0; i < 70; i++) {
+            c.beginPath(); let x = R() * w, y = R() * h; c.moveTo(x, y);
+            for (let k = 0; k < 4; k++) { x += (R() - 0.5) * 90; y += (R() - 0.5) * 90; c.lineTo(x, y); }
+            c.stroke();
+          }
+          for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(90,84,74,${R() * 0.16})`; c.fillRect(R() * w, R() * h, 2, 2); }
+        });
+        const glaze = new THREE.MeshPhysicalMaterial({
+          map: crazeTex, bumpMap: crazeTex, bumpScale: 0.16, color: srgb("#C7D0C0"),
+          roughness: 0.34, clearcoat: 0.3, clearcoatRoughness: 0.4, envMapIntensity: 0.55, side: THREE.DoubleSide });
+        // profile: foot ring, wall flaring out, rolled lip, back down the inside
+        const prof = [[16, 0], [18, 1.6], [18, 6], [24, 8], [38, 15], [50, 27], [55, 38], [56, 44],
+                      [54, 45], [48, 33], [36, 21], [23, 13], [16, 11], [15, 8]];
+        g.add(new THREE.Mesh(lathe(prof, 64), glaze));
+        const clayMat = std({ color: srgb("#A98B6B"), roughness: 0.96 });
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(55.2, 1.5, 8, 64), clayMat);
+        rim.rotation.x = Math.PI / 2; rim.position.y = 43.6; g.add(rim);
+        g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(18, 16, 2.2, 48), clayMat), 0, 1.1, 0));  // raw foot
+        return { g, h: 45 };
+      },
+
+      // Chicory coffee: a block-bottom kraft bag, rolled and tin-tied, with the
+      // one-way valve a fresh roast needs
+      coffee() {
+        const g = new THREE.Group();
+        const W2 = 86, H2 = 128, D2 = 44;
+        const bagTex = label("coffee", 620, 900, (c, w, h) => {
+          kraft(c, w, h, "#A8855C");
+          c.fillStyle = "#13233F"; c.fillRect(0, h * 0.30, w, h * 0.33);
+          small(c, "BULL STREET ROASTERS", w / 2, h * 0.17, 25, "#2A2016", 0.3);
+          rule(c, w * 0.22, w * 0.78, h * 0.22, "#2A2016", 2);
+          serif(c, "Chicory", w / 2, h * 0.44, 118, "#F5EEDF", true);
+          small(c, "NEW ORLEANS STYLE", w / 2, h * 0.52, 20, "#F7B731", 0.28);
+          small(c, "DARK ROAST · GROUND · 12 OZ", w / 2, h * 0.585, 17, "#F5EEDF", 0.18, 600);
+          small(c, "ROASTED ON BULL ST, SAVANNAH GA", w / 2, h * 0.72, 15, "#2A2016", 0.16, 600);
+          small(c, "CHICORY STRETCHED THE RATION IN THE", w / 2, h * 0.79, 13, "#4A3A28", 0.1, 500);
+          small(c, "BLOCKADE YEARS AND STAYED FOR THE TASTE", w / 2, h * 0.825, 13, "#4A3A28", 0.1, 500);
+        });
+        const side = kraftMat(canvasTexture("coffee-side", 128, 256, (c, w, h) => kraft(c, w, h, "#A8855C")));
+        const face = kraftMat(bagTex);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(W2, H2, D2), [side, side, side, side, face, side]);
+        body.position.y = H2 / 2; g.add(body);
+        // rolled top: two folds pressed over
+        const rollMat = kraftMat(canvasTexture("coffee-roll", 128, 64, (c, w, h) => kraft(c, w, h, "#9B7A54")));
+        const roll = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, W2 + 1.5, 20, 1, false, 0, Math.PI), rollMat);
+        roll.rotation.z = Math.PI / 2; roll.position.set(0, H2 + 4, 0); g.add(roll);
+        // tin tie: a flat metal strip across the roll, bent down at both ends
+        const tieMat = std({ color: srgb("#9AA0A6"), roughness: 0.35, metalness: 0.75 });
+        const tie = new THREE.Mesh(new THREE.BoxGeometry(W2 + 10, 5, 2.4), tieMat);
+        tie.position.set(0, H2 + 6.5, 0); g.add(tie);
+        [-1, 1].forEach((s) => {
+          const end = new THREE.Mesh(new THREE.BoxGeometry(2.4, 11, 2.4), tieMat);
+          end.position.set(s * (W2 / 2 + 3), H2 + 2, 0); end.rotation.z = s * 0.6; g.add(end);
+        });
+        // degassing valve
+        const valve = new THREE.Mesh(new THREE.CylinderGeometry(7.5, 7.5, 1.4, 24),
+          std({ color: srgb("#2B2B2B"), roughness: 0.55 }));
+        valve.rotation.x = Math.PI / 2; valve.position.set(-W2 * 0.26, H2 * 0.74, D2 / 2 + 0.4); g.add(valve);
+        return { g, h: H2 + 14 };
+      },
+
+      // Spanish moss soap: a cold-pressed bar, bevelled edges, paper belly band
+      soap() {
+        const g = new THREE.Group();
+        const W2 = 76, H2 = 34, D2 = 50;
+        const barTex = canvasTexture("soap-bar", 256, 256, (c, w, h) => {
+          c.fillStyle = "#AFBE9E"; c.fillRect(0, 0, w, h);
+          const R = rng(31);
+          // flecks of dried moss through the bar
+          for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${70 + R() * 40},${78 + R() * 36},${54 + R() * 26},${0.3 + R() * 0.5})`; c.beginPath(); c.ellipse(R() * w, R() * h, 1 + R() * 3.4, 0.8 + R() * 1.6, R() * 3, 0, 7); c.fill(); }
+          for (let i = 0; i < 1400; i++) { c.fillStyle = `rgba(255,255,255,${R() * 0.3})`; c.fillRect(R() * w, R() * h, 1.6, 1.6); }
+        });
+        const bar = new THREE.Mesh(new THREE.RoundedBoxGeometry(W2, H2, D2, 3, 4),
+          new THREE.MeshPhysicalMaterial({ map: barTex, bumpMap: barTex, bumpScale: 0.35, roughness: 0.62, clearcoat: 0.2, clearcoatRoughness: 0.7 }));
+        bar.position.y = H2 / 2; g.add(bar);
+        const bandTex = label("soap", 760, 300, (c, w, h) => {
+          paper(c, w, h, "#F7F3E8");
+          c.fillStyle = "#5C6B4A"; c.fillRect(0, 0, w, 10); c.fillRect(0, h - 10, w, 10);
+          small(c, "ISLE OF HOPE SOAPERY", w / 2, h * 0.26, 21, "#3C4733", 0.3);
+          serif(c, "Spanish Moss", w / 2, h * 0.60, 84, "#3C4733", true);
+          small(c, "COLD-PRESSED · CURED SIX WEEKS · 4.5 OZ", w / 2, h * 0.80, 15, "#5C6B4A", 0.16, 600);
+        });
+        // the band wraps the short way round, open at the ends
+        // open at the top and bottom, like a band slid over the bar
+        const bandFace = printed(bandTex, "soap", 0.86);
+        const bandEdge = std({ color: srgb("#F7F3E8"), roughness: 0.9 });
+        const band = new THREE.Mesh(new THREE.BoxGeometry(W2 * 0.52, H2 + 1.6, D2 + 1.6),
+          [bandFace, bandFace, bandEdge, bandEdge, bandFace, bandFace]);
+        band.position.y = H2 / 2; g.add(band);
+        return { g, h: H2 };
+      },
+
+      // Peach preserve: a squat mason jar, two-piece lid, cloth topper under
+      // the ring the way a small kitchen finishes a jar
+      preserve() {
+        const g = new THREE.Group();
+        const jar = [[0, 0.6], [30, 0], [35, 1.5], [36.5, 6], [36.5, 62], [35, 70], [27, 78], [25, 82], [25, 92]];
+        g.add(new THREE.Mesh(lathe(jar, 52), glass("#EFF3EC", 0.26)));
+        // the preserve itself, sitting just below the shoulder
+        const jam = [[0, 3], [34, 3], [34, 60], [32.6, 68], [26, 74], [0, 74]];
+        g.add(new THREE.Mesh(lathe(jam, 52), new THREE.MeshPhysicalMaterial({
+          color: srgb("#D2762A"), roughness: 0.34, clearcoat: 0.5, clearcoatRoughness: 0.35,
+          transparent: true, opacity: 0.97, envMapIntensity: 0.8 })));
+        const lidG = new THREE.Group(); g.add(lidG);
+        // gingham topper, pinked at the edge, bulging a little over the mouth
+        const clothTex = canvasTexture("preserve-cloth", 256, 256, (c, w, h) => {
+          c.fillStyle = "#F6EFE2"; c.fillRect(0, 0, w, h);
+          c.fillStyle = "rgba(170,60,42,.45)";
+          for (let x = 0; x < w; x += 32) c.fillRect(x, 0, 16, h);
+          for (let y = 0; y < h; y += 32) c.fillRect(0, y, w, 16);
+        });
+        const cloth = new THREE.Mesh(lathe([[0, 2.4], [18, 2.2], [27, 1.2], [31, -2], [32.5, -7]], 44),
+          std({ map: clothTex, roughness: 0.95, side: THREE.DoubleSide }));
+        cloth.position.y = 92; lidG.add(cloth);
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(27.5, 27.5, 11, 48, 1, true),
+          std({ color: srgb("#C9CDD2"), roughness: 0.38, metalness: 0.7 }));
+        ring.position.y = 88; lidG.add(ring);
+        const tex = label("preserve", 560, 360, (c, w, h) => {
+          paper(c, w, h, "#FBF4E6");
+          frame(c, w, h, 14, "#8A4A1C", 2, true);
+          small(c, "WORMSLOE PRESERVES", w / 2, h * 0.19, 20, "#8A4A1C", 0.28);
+          serif(c, "Peach", w / 2, h * 0.52, 104, "#6B3A14", true);
+          small(c, "SET WITH SORGHUM, NOT PECTIN", w / 2, h * 0.655, 16, "#6B3A14", 0.16, 600);
+          rule(c, w * 0.3, w * 0.7, h * 0.72, "#8A4A1C", 1.5);
+          small(c, "PUT UP IN SAVANNAH, GA · 9 OZ", w / 2, h * 0.84, 14, "#6B3A14", 0.14, 600);
+        });
+        g.add(at(wrapLabel(36.8, 42, 2.4, printed(tex, "preserve", 0.84)), 0, 32, 0));
+        return { g, h: 99, lift: [[lidG, 24]] };
+      },
+
+      // Live oak linocut: a pulled print on cotton rag, signed in pencil, the
+      // ink sitting proud of the paper the way a hand-pulled print does
+      print() {
+        const g = new THREE.Group();
+        const W2 = 132, H2 = 100;
+        const inkTex = canvasTexture("print-sheet", 900, 680, (c, w, h) => {
+          paper(c, w, h, "#F6F1E4");
+          c.save();
+          c.translate(w / 2, h * 0.56);
+          // trunk
+          c.fillStyle = "#1B2A24";
+          c.beginPath(); c.moveTo(-40, 160); c.bezierCurveTo(-22, 40, -46, -10, -30, -66);
+          c.lineTo(34, -68); c.bezierCurveTo(50, -6, 26, 48, 46, 160); c.closePath(); c.fill();
+          // limbs reaching sideways, the way a live oak does
+          const limb = (sx, sy, ex, ey, cx, cy, wdt) => {
+            c.lineWidth = wdt; c.lineCap = "round"; c.strokeStyle = "#1B2A24";
+            c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo(cx, cy, ex, ey); c.stroke();
+          };
+          limb(-20, -40, -330, 10, -180, -130, 40);
+          limb(20, -46, 330, 4, 180, -136, 40);
+          limb(-10, -70, -210, -160, -120, -164, 26);
+          limb(14, -74, 220, -164, 130, -168, 26);
+          limb(-6, -100, -60, -210, -56, -170, 18);
+          limb(10, -104, 70, -208, 62, -172, 18);
+          // canopy: overlapping cut marks rather than a solid blob
+          const R = rng(41);
+          for (let i = 0; i < 330; i++) {
+            const a = R() * Math.PI * 2, rr = Math.pow(R(), 0.62);
+            const x = Math.cos(a) * rr * 360, y = -186 + Math.sin(a) * rr * 112;
+            c.fillStyle = "#1B2A24";
+            c.save(); c.translate(x, y); c.rotate(a);
+            c.fillRect(-10 - R() * 16, -2.4, 20 + R() * 32, 5); c.restore();
+          }
+          // spanish moss hanging off the limbs
+          for (let i = 0; i < 70; i++) {
+            const x = -320 + R() * 640, y = -120 + R() * 60;
+            c.strokeStyle = "#1B2A24"; c.lineWidth = 3;
+            c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 5, y + 30, x - 3, y + 54 + R() * 40); c.stroke();
+          }
+          c.fillRect(-340, 150, 680, 9);
+          c.restore();
+          // pencil hand: edition, title, signature, below the image
+          c.fillStyle = "#6B6457"; c.font = "400 20px Figtree, sans-serif";
+          c.textAlign = "left";  c.fillText("12/40", w * 0.13, h * 0.935);
+          c.textAlign = "center"; c.font = `italic 400 24px ${SERIF}`; c.fillText("Live Oak, Bonaventure", w / 2, h * 0.935);
+          c.textAlign = "right"; c.font = `italic 400 22px ${SERIF}`; c.fillText("Starland Print Shop", w * 0.87, h * 0.935);
+          c.textAlign = "center";
+        });
+        const sheet = new THREE.Mesh(new THREE.PlaneGeometry(W2, H2, 24, 18),
+          std({ map: inkTex, roughness: 0.88, bumpMap: grain("print", 256, 256, 0.4), bumpScale: 0.12, side: THREE.DoubleSide }));
+        sheet.rotation.x = -Math.PI / 2;
+        // paper never lies perfectly flat
+        const pp = sheet.geometry.attributes.position;
+        for (let i = 0; i < pp.count; i++) pp.setZ(i, Math.sin(pp.getX(i) * 0.05) * 1.1 + Math.cos(pp.getY(i) * 0.07) * 0.9);
+        sheet.geometry.computeVertexNormals();
+        sheet.position.y = 2; g.add(sheet);
+        return { g, h: 4, flat: true };
+      },
+
+      // Pecan brittle: shards in a clear bag, folded kraft header stapled on
+      brittle() {
+        const g = new THREE.Group();
+        const W2 = 84, H2 = 104, D2 = 30;
+        const shardTex = canvasTexture("brittle-skin", 256, 256, (c, w, h) => {
+          c.fillStyle = "#C98B33"; c.fillRect(0, 0, w, h);
+          const R = rng(17);
+          for (let i = 0; i < 70; i++) { c.fillStyle = `rgba(${96 + R() * 40},${58 + R() * 22},${20},${0.4 + R() * 0.4})`; c.beginPath(); c.ellipse(R() * w, R() * h, 7 + R() * 13, 4 + R() * 6, R() * 3, 0, 7); c.fill(); }
+          for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(255,236,196,${R() * 0.45})`; c.beginPath(); c.arc(R() * w, R() * h, 1 + R() * 2.4, 0, 7); c.fill(); }   // the aerated bubbles
+        });
+        const shardMat = new THREE.MeshPhysicalMaterial({ map: shardTex, bumpMap: shardTex, bumpScale: 1.1, roughness: 0.3, clearcoat: 0.6, clearcoatRoughness: 0.3 });
+        const R = rng(7);
+        for (let i = 0; i < 9; i++) {
+          const sh = new THREE.Mesh(new THREE.BoxGeometry(14 + R() * 22, 3 + R() * 2.4, 12 + R() * 18), shardMat);
+          sh.position.set((R() - 0.5) * W2 * 0.62, 9 + R() * 54, (R() - 0.5) * D2 * 0.5);
+          sh.rotation.set(R() * 3, R() * 3, R() * 3);
+          g.add(sh);
+        }
+        // the bag: a clear sleeve, barely there
+        const bag = new THREE.Mesh(new THREE.CylinderGeometry(W2 * 0.62, W2 * 0.5, H2, 4, 1, true, Math.PI / 4),
+          new THREE.MeshPhysicalMaterial({ color: srgb("#F2F4F0"), roughness: 0.3, transparent: true, opacity: 0.3, clearcoat: 1, clearcoatRoughness: 0.25, side: THREE.DoubleSide, depthWrite: false }));
+        bag.position.y = H2 / 2; bag.scale.z = D2 / W2 * 1.1; g.add(bag);
+        const headTex = label("brittle", 560, 300, (c, w, h) => {
+          kraft(c, w, h, "#C7A878");
+          frame(c, w, h, 12, "#2A2016", 2);
+          small(c, "TYBEE SUGARWORKS", w / 2, h * 0.26, 21, "#2A2016", 0.3);
+          serif(c, "Pecan Brittle", w / 2, h * 0.62, 78, "#2A2016", true);
+          small(c, "SNAPPED BY HAND · 6 OZ", w / 2, h * 0.82, 15, "#2A2016", 0.18, 600);
+        });
+        const head = new THREE.Mesh(new THREE.BoxGeometry(W2 + 2, 32, 3.2), printed(headTex, "brittle", 0.9));
+        head.position.y = H2 + 11; g.add(head);
+        // the bag's crimped top, gathered under the card
+        const crimp = new THREE.Mesh(new THREE.BoxGeometry(W2 + 1, 9, 5),
+          new THREE.MeshPhysicalMaterial({ color: srgb("#EDEFEA"), roughness: 0.4, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+        crimp.position.y = H2 - 1.5; g.add(crimp);
+        [-1, 1].forEach((s) => {
+          const st = new THREE.Mesh(new THREE.BoxGeometry(5, 1.2, 3.4), std({ color: srgb("#A8ADB4"), roughness: 0.3, metalness: 0.8 }));
+          st.position.set(s * 16, H2 - 1, 2.2); g.add(st);
+        });
+        return { g, h: H2 + 26 };
+      },
+
+      // Marsh salt: a small cork-stoppered jar of flake salt
+      salt() {
+        const g = new THREE.Group();
+        const jar = [[0, 0.5], [19, 0], [22, 1.2], [22.6, 5], [22.6, 44], [21, 50], [15, 55], [14, 58], [14, 64]];
+        g.add(new THREE.Mesh(lathe(jar, 44), glass("#F0F4F1", 0.22)));
+        // flakes: thin pyramids, piled, not a powder
+        const flakeMat = new THREE.MeshPhysicalMaterial({ color: srgb("#E8EDEF"), roughness: 0.46, clearcoat: 0.35 });
+        const R = rng(13);
+        for (let i = 0; i < 64; i++) {
+          const fl = new THREE.Mesh(new THREE.ConeGeometry(3.2 + R() * 3.4, 2 + R() * 2.2, 4), flakeMat);
+          const a = R() * Math.PI * 2, rr = Math.pow(R(), 0.5) * 17;
+          fl.position.set(Math.cos(a) * rr, 3 + R() * 38, Math.sin(a) * rr);
+          fl.rotation.set(R() * 3, R() * 3, R() * 3);
+          g.add(fl);
+        }
+        const corkG = new THREE.Group(); g.add(corkG);
+        const corkTex = canvasTexture("cork", 256, 256, (c, w, h) => {
+          c.fillStyle = "#C9A374"; c.fillRect(0, 0, w, h);
+          const Q = rng(29);
+          for (let i = 0; i < 700; i++) { c.fillStyle = `rgba(${120 + Q() * 60},${88 + Q() * 44},${48 + Q() * 30},${0.25 + Q() * 0.45})`; c.beginPath(); c.ellipse(Q() * w, Q() * h, 2 + Q() * 6, 1.5 + Q() * 4, Q() * 3, 0, 7); c.fill(); }
+        });
+        const cork = new THREE.Mesh(lathe([[0, 0], [13.6, 0], [13.6, 9], [15.5, 10], [15.5, 15], [0, 15]], 32),
+          std({ map: corkTex, bumpMap: corkTex, bumpScale: 0.3, roughness: 0.94 }));
+        cork.position.y = 58; corkG.add(cork);
+        const tex = label("salt", 480, 300, (c, w, h) => {
+          paper(c, w, h, "#F4F6F2");
+          c.fillStyle = "#3E6277"; c.fillRect(0, 0, w, h * 0.1);
+          small(c, "OGEECHEE PEPPER CO.", w / 2, h * 0.075, 17, "#F4F6F2", 0.26);
+          serif(c, "Marsh Salt", w / 2, h * 0.52, 76, "#2A3E49", true);
+          small(c, "FLAKE · FINISHING · 3 OZ", w / 2, h * 0.70, 15, "#3E6277", 0.2, 600);
+          rule(c, w * 0.32, w * 0.68, h * 0.80, "#3E6277", 1.4);
+          small(c, "RAKED ON THE OGEECHEE", w / 2, h * 0.90, 13, "#2A3E49", 0.14, 600);
+        });
+        g.add(at(wrapLabel(22.8, 23, 2.4, printed(tex, "salt", 0.8)), 0, 17, 0));
+        return { g, h: 73, lift: [[corkG, 18]] };
+      },
     };
+    // The home-page belt shows these same objects. Rather than model them a
+    // second time, the live-shots build photographs them here, where they are
+    // already defined, and tools/render/render-shots.mjs saves the results.
+    if (document.querySelector("img[data-good]")) shootGoods(MAKERS);
+
     // where each thing sits in the fill (x, y, z, yaw, tilt)
     const NEST = {
       praline: [-108, 52, -58, 0.4, 0.05], candle: [-12, 50, -64, -0.3, -0.06], sauce: [104, 34, -60, 0.2, 0.1],
@@ -1956,6 +2241,64 @@
      Product photos for the grid (rendered once, then the
      temporary renderer is thrown away)
      ========================================================== */
+  /* ==========================================================
+     Studio renders of the goods, for the home-page belt. Only runs on the
+     live-shots build; visitors get the saved WebP files.
+     ========================================================== */
+  function shootGoods(MAKERS) {
+    const imgs = [...document.querySelectorAll("img[data-good]")].filter((i) => MAKERS[i.dataset.good]);
+    if (!imgs.length) return;
+    const W = 768, H = 1080;                      // portrait, same as the old renders
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const r = makeRenderer(c, { preserveDrawingBuffer: true });
+    r.setPixelRatio(1); r.setSize(W, H, false);
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const s = new THREE.Scene();
+    s.environment = makeEnvironment(r);
+    const cam = new THREE.PerspectiveCamera(24, W / H, 1, 3000);
+    const key = keyLight(1.25);
+    key.position.copy(KEY_DIR).multiplyScalar(600); key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    Object.assign(key.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 5, far: 2000 });
+    key.shadow.bias = -0.0005; key.shadow.radius = 5;
+    s.add(key);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.ShadowMaterial({ opacity: 0.15 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; s.add(ground);
+    const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
+      new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: 0.45, depthWrite: false }));
+    blob.rotation.x = -Math.PI / 2; blob.position.y = 0.4; s.add(blob);
+
+    imgs.forEach((img) => {
+      const made = MAKERS[img.dataset.good]();
+      const holder = new THREE.Group();
+      made.g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      holder.add(made.g);
+      // A flat thing read end-on is a line, so tip it up to be seen.
+      if (made.flat) holder.rotation.x = -78 * DEG;   // stand a sheet up, or it fills none of a portrait card
+      holder.rotation.y = 26 * DEG;
+      s.add(holder);
+
+      // Frame it from what was actually built, so every good fills its card
+      // the same amount whatever its size.
+      const box = new THREE.Box3().setFromObject(holder);
+      const size = box.getSize(new THREE.Vector3());
+      const mid = box.getCenter(new THREE.Vector3());
+      holder.position.sub(new THREE.Vector3(mid.x, box.min.y, mid.z));   // stand it on the ground
+      const tan = Math.tan((cam.fov * Math.PI / 180) / 2);
+      const dist = Math.max(size.y / 2 / tan, size.x / 2 / (tan * cam.aspect)) * 1.14;
+      cam.position.set(0, size.y * 0.58 + dist * 0.17, dist);
+      cam.lookAt(0, size.y * 0.46, 0);
+      cam.updateProjectionMatrix();
+      blob.scale.set(Math.max(size.x, size.z) * 1.5, Math.max(size.x, size.z) * 1.5, 1);
+
+      r.render(s, cam);
+      img.src = c.toDataURL("image/png");
+      s.remove(holder);
+    });
+    r.dispose();
+  }
+
   function renderProducts() {
     const imgs = document.querySelectorAll("img[data-shot]");
     if (!imgs.length) return;
