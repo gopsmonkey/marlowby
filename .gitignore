@@ -7,3 +7,4 @@ tools/render/package-lock.json
 .swarm/
 ruvector.db
 .build-id
+.claude/

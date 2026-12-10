@@ -38,7 +38,7 @@
   // Box labels use the brand fonts, so wait for them (max 3s) before drawing anything.
   const fontsReady = document.fonts
     ? Promise.race([
-        Promise.all([document.fonts.load("900 80px Nunito"), document.fonts.load("700 30px Figtree")]),
+        Promise.all([document.fonts.load("900 80px Nunito"), document.fonts.load("700 30px Figtree"), document.fonts.load("400 40px 'Instrument Serif'"), document.fonts.load("italic 400 40px 'Instrument Serif'")]),
         new Promise((r) => setTimeout(r, 3000))])
     : Promise.resolve();
   fontsReady.then(start).catch((err) => { console.error(err); root.classList.add("no-gl"); });
@@ -146,115 +146,280 @@
     if ("letterSpacing" in g) g.letterSpacing = "0px";
   }
 
-  function lidLine(g, w, h) {
-    const y = h * 0.14;
-    g.fillStyle = "rgba(255,255,255,.14)"; g.fillRect(0, 0, w, y);
-    g.fillStyle = "rgba(20,35,79,.16)"; g.fillRect(0, y, w, Math.max(2, S * 0.5));
-    const gr = g.createLinearGradient(0, y, 0, y + S * 3);
-    gr.addColorStop(0, "rgba(20,35,79,.08)"); gr.addColorStop(1, "rgba(20,35,79,0)");
-    g.fillStyle = gr; g.fillRect(0, y, w, S * 3);
+  /* ---------- Real corrugated kraft board ----------
+     Every box face is drawn the way a printed shipping carton looks up close:
+     uneven brown liner, the flutes faintly showing through, fibres and specks,
+     scuffed edges, and one-colour navy ink that soaks into the board. */
+  const KRAFT = "#B98B59", KRAFT_IN = "#C9A374";
+  const rng = (seed) => { let s = (seed * 2654435761) >>> 0 || 1; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
+
+  function kraft(g, w, h, base = KRAFT, o = {}) {
+    const R = rng(o.seed || Math.round(w * 7 + h * 13));
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 22; i++) {                       // paper is never one flat colour
+      const x = R() * w, y = R() * h, r = (0.15 + R() * 0.45) * Math.max(w, h);
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      const dark = R() < 0.55;
+      gr.addColorStop(0, dark ? "rgba(92,56,24,.075)" : "rgba(255,236,204,.07)");
+      gr.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    }
+    const fl = o.flute === undefined ? Math.max(9, Math.min(w, h) / 34) : o.flute;
+    if (fl) {                                            // the corrugation showing through the liner
+      const vert = o.fluteDir !== "h", len = vert ? w : h;
+      for (let p = 0; p < len; p += fl) {
+        const gr = vert ? g.createLinearGradient(p, 0, p + fl, 0) : g.createLinearGradient(0, p, 0, p + fl);
+        gr.addColorStop(0, "rgba(255,240,214,.045)"); gr.addColorStop(0.5, "rgba(84,52,22,.05)"); gr.addColorStop(1, "rgba(255,240,214,.045)");
+        g.fillStyle = gr;
+        if (vert) g.fillRect(p, 0, fl, h); else g.fillRect(0, p, w, fl);
+      }
+    }
+    const n = Math.min(60000, (w * h) / 60);             // fibres
+    for (let i = 0; i < n; i++) {
+      const a = R();
+      g.fillStyle = a < 0.62 ? `rgba(96,60,28,${0.04 + a * 0.1})` : `rgba(255,240,214,${(a - 0.62) * 0.2})`;
+      const ang = R() * Math.PI, c = Math.cos(ang), s = Math.sin(ang);
+      g.setTransform(c, s, -s, c, R() * w, R() * h);
+      g.fillRect(0, 0, 2 + R() * 8, 1);
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    for (let i = 0; i < n / 14; i++) {                    // specks
+      g.fillStyle = `rgba(58,34,14,${0.12 + R() * 0.3})`;
+      g.fillRect(R() * w, R() * h, 1 + R() * 1.6, 1 + R() * 1.6);
+    }
+    if (o.edges !== false) {                             // handled edges go darker
+      const e = Math.min(w, h) * 0.07;
+      [[0, 0, w, e, 0, 0, 0, e], [0, h - e, w, e, 0, h, 0, h - e], [0, 0, e, h, 0, 0, e, 0], [w - e, 0, e, h, w, 0, w - e, 0]]
+        .forEach(([x, y, ww, hh, x0, y0, x1, y1]) => {
+          const gr = g.createLinearGradient(x0, y0, x1, y1);
+          gr.addColorStop(0, "rgba(72,44,18,.17)"); gr.addColorStop(1, "rgba(72,44,18,0)");
+          g.fillStyle = gr; g.fillRect(x, y, ww, hh);
+        });
+    }
+    if (o.ao) {                                          // inside the box: darker toward the floor
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, "rgba(40,24,10,0)"); gr.addColorStop(1, `rgba(40,24,10,${o.ao})`);
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    }
+  }
+
+  // One-colour flexo print: drawn on its own layer, worn a little, then
+  // multiplied into the board so the brown shows through the ink.
+  function ink(g, w, h, draw, alpha = 0.92) {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const x = c.getContext("2d");
+    x.fillStyle = C.navy; x.strokeStyle = C.navy;
+    draw(x, w, h);
+    x.globalCompositeOperation = "destination-out";
+    const R = rng(w * 3 + h);
+    for (let i = 0; i < (w * h) / 70; i++) {
+      x.fillStyle = `rgba(0,0,0,${R() * 0.55})`;
+      x.fillRect(R() * w, R() * h, 1 + R() * 2.2, 1 + R() * 2.2);
+    }
+    g.save(); g.globalAlpha = alpha; g.globalCompositeOperation = "multiply"; g.drawImage(c, 0, 0); g.restore();
+  }
+
+  function spaced(g, text, x, y, size, weight = 800, track = 0.16, font = "Figtree") {
+    g.font = `${weight} ${size}px ${font}, sans-serif`;
+    if ("letterSpacing" in g) g.letterSpacing = `${size * track}px`;
+    g.fillText(text, x, y);
+    if ("letterSpacing" in g) g.letterSpacing = "0px";
+  }
+
+  // Navy paper tape printed with the wordmark, a little translucent at the edges
+  function tape(g, x, y, w, h, vertical) {
+    g.save();
+    g.beginPath(); g.rect(x, y, w, h); g.clip();
+    g.fillStyle = "#1A2A5C"; g.fillRect(x, y, w, h);
+    const R = rng(Math.round(x + y * 3 + w));
+    for (let i = 0; i < (w * h) / 40; i++) {
+      g.fillStyle = R() < 0.5 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.08)";
+      g.fillRect(x + R() * w, y + R() * h, vertical ? 1 : 3 + R() * 6, vertical ? 3 + R() * 6 : 1);
+    }
+    const across = vertical ? w : h, size = across * 0.34;
+    g.translate(x + w / 2, y + h / 2);
+    if (vertical) g.rotate(Math.PI / 2);
+    const len = vertical ? h : w;
+    g.fillStyle = "rgba(252,234,214,.82)"; g.textAlign = "center"; g.textBaseline = "middle";
+    for (let p = -len / 2 + size * 3; p < len / 2; p += size * 7.2) spaced(g, "MARLOWBY", p, size * 0.06, size, 900, 0.12, "Nunito");
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    // edge sheen and the slightly lifted border
+    const gr = vertical ? g.createLinearGradient(x, 0, x + w, 0) : g.createLinearGradient(0, y, 0, y + h);
+    gr.addColorStop(0, "rgba(255,255,255,.16)"); gr.addColorStop(0.12, "rgba(255,255,255,0)");
+    gr.addColorStop(0.88, "rgba(0,0,0,0)"); gr.addColorStop(1, "rgba(0,0,0,.22)");
+    g.fillStyle = gr; g.fillRect(x, y, w, h);
+    g.restore();
+  }
+
+  // The city sticker: printed paper, white border, a soft gloss
+  function sticker(g, cx, cy, r, meta) {
+    g.save();
+    g.shadowColor = "rgba(50,30,10,.28)"; g.shadowBlur = r * 0.06; g.shadowOffsetY = r * 0.025;
+    g.fillStyle = "#FBF7F0"; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+    g.restore();
+    g.fillStyle = meta.accent; g.beginPath(); g.arc(cx, cy, r * 0.87, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = meta.ink === "#ffffff" ? "rgba(255,255,255,.6)" : "rgba(20,35,79,.35)";
+    g.lineWidth = r * 0.03; g.setLineDash([r * 0.07, r * 0.05]);
+    g.beginPath(); g.arc(cx, cy, r * 0.75, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+    g.fillStyle = meta.ink; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = `900 ${r * 0.62}px Nunito, sans-serif`; g.fillText(meta.num, cx, cy - r * 0.08);
+    spaced(g, `${meta.city.toUpperCase()}, ${meta.state}`, cx, cy + r * 0.43, r * 0.13, 800, 0.1);
+    const gl = g.createRadialGradient(cx - r * 0.4, cy - r * 0.45, 0, cx - r * 0.4, cy - r * 0.45, r * 1.1);
+    gl.addColorStop(0, "rgba(255,255,255,.28)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = gl; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
+  }
+
+  // A thermal shipping label with a barcode
+  function shipLabel(g, x, y, w, h, meta, rot) {
+    g.save(); g.translate(x + w / 2, y + h / 2); g.rotate(rot || 0); g.translate(-w / 2, -h / 2);
+    g.shadowColor = "rgba(50,30,10,.25)"; g.shadowBlur = w * 0.02; g.shadowOffsetY = w * 0.008;
+    g.fillStyle = "#FAF8F3"; g.fillRect(0, 0, w, h);
+    g.shadowColor = "transparent";
+    const u = w / 100;
+    g.fillStyle = "#1d1d1f"; g.textAlign = "left"; g.textBaseline = "alphabetic";
+    spaced(g, "MARLOWBY", 6 * u, 11 * u, 7 * u, 900, 0.04, "Nunito");
+    spaced(g, `BOX NO. ${meta.num} · ${meta.city.toUpperCase()}, ${meta.state}`, 6 * u, 18 * u, 3.4 * u, 700, 0.08);
+    g.fillRect(6 * u, 21 * u, 88 * u, 0.6 * u);
+    spaced(g, "SHIP TO", 6 * u, 27 * u, 2.8 * u, 700, 0.1);
+    g.fillStyle = "rgba(29,29,31,.55)";
+    [[30, 52], [35, 40], [40, 46]].forEach(([yy, ww]) => g.fillRect(6 * u, yy * u, ww * u, 2.2 * u));
+    g.fillStyle = "#1d1d1f";
+    const R = rng(Number(meta.num) * 31 + 7);
+    for (let bx = 6 * u; bx < 94 * u;) { const bw = (0.5 + R() * 1.6) * u; if (R() < 0.62) g.fillRect(bx, h - 20 * u, bw, 13 * u); bx += bw + 0.35 * u; }
+    spaced(g, `1Z ${meta.num}7 4MB ${meta.state} 0${meta.num}1`, 6 * u, h - 3.5 * u, 2.6 * u, 600, 0.12);
+    g.restore();
   }
 
   function frontTex(meta, dims) {
     return canvasTexture(`front-${meta.num}-${dims.w}x${dims.h}`, dims.w * S, dims.h * S, (g, w, h) => {
-      paper(g, w, h, C.cream); lidLine(g, w, h);
-      const size = Math.min(w * 0.17, h * 0.27);
-      wordmark(g, w / 2, h * 0.52, size, C.navy, C.cream);
-      // the label from the logo's box: a pin and two lines
-      const s = size * 0.62, by = h * 0.83;
-      pin(g, w * 0.13, by, s, C.navy, C.cream);
-      g.strokeStyle = C.slate; g.lineCap = "round"; g.lineWidth = S * 1.9;
-      g.beginPath(); g.moveTo(w * 0.2, by - s * 0.42); g.lineTo(w * 0.36, by - s * 0.42); g.stroke();
-      g.beginPath(); g.moveTo(w * 0.2, by - s * 0.12); g.lineTo(w * 0.31, by - s * 0.12); g.stroke();
-      g.fillStyle = C.navy; g.font = `700 ${size * 0.3}px Figtree, sans-serif`; g.textAlign = "right";
-      if ("letterSpacing" in g) g.letterSpacing = `${size * 0.03}px`;
-      g.fillText(`No. ${meta.num}`, w * 0.92, by - s * 0.1);
+      kraft(g, w, h);
+      ink(g, w, h, (x) => {
+        const size = Math.min(w * 0.17, h * 0.27);
+        wordmark(x, w / 2, h * 0.5, size, C.navy, "#ffffff");
+        x.textAlign = "center"; x.textBaseline = "alphabetic";
+        spaced(x, "A NEW U.S. CITY, EVERY MONTH", w / 2, h * 0.5 + size * 0.48, size * 0.15, 800, 0.2);
+        // handling marks, bottom left
+        const a = size * 0.32, bx = w * 0.08, by = h * 0.9;
+        x.lineWidth = a * 0.16; x.lineCap = "square";
+        [0, a * 0.75].forEach((dx) => {
+          x.beginPath(); x.moveTo(bx + dx + a * 0.25, by); x.lineTo(bx + dx + a * 0.25, by - a); x.stroke();
+          x.beginPath(); x.moveTo(bx + dx, by - a * 0.7); x.lineTo(bx + dx + a * 0.25, by - a); x.lineTo(bx + dx + a * 0.5, by - a * 0.7); x.stroke();
+        });
+        x.fillRect(bx - a * 0.1, by + a * 0.12, a * 1.45, a * 0.12);
+        x.textAlign = "right";
+        spaced(x, `NO. ${meta.num}`, w * 0.92, h * 0.9, size * 0.24, 900, 0.1);
+      });
     });
   }
 
   function sideTex(meta, dims) {
     return canvasTexture(`side-${meta.num}-${dims.d}x${dims.h}`, dims.d * S, dims.h * S, (g, w, h) => {
-      paper(g, w, h, C.cream); lidLine(g, w, h);
-      const r = Math.min(w, h) * 0.2, cx = w / 2, cy = h * 0.5;
-      g.fillStyle = meta.accent; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = "rgba(255,255,255,.75)"; g.lineWidth = S * 0.9; g.setLineDash([S * 1.6, S * 1.2]);
-      g.beginPath(); g.arc(cx, cy, r * 0.82, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
-      g.fillStyle = meta.ink; g.textAlign = "center"; g.textBaseline = "middle";
-      g.font = `900 ${r * 0.78}px Nunito, sans-serif`; g.fillText(meta.num, cx, cy + r * 0.05);
-      g.fillStyle = C.navy; g.font = `700 ${r * 0.32}px Figtree, sans-serif`;
-      if ("letterSpacing" in g) g.letterSpacing = `${r * 0.06}px`;
-      g.fillText(`${meta.city.toUpperCase()}, ${meta.state}`, cx, h * 0.84);
-      if ("letterSpacing" in g) g.letterSpacing = "0px";
+      kraft(g, w, h);
+      const tw = dims.w * 0.16 * S;                       // the tape coming down from the top
+      tape(g, w / 2 - tw / 2, -4, tw, h * 0.3, true);
+      sticker(g, w / 2, h * 0.62, Math.min(w, h) * 0.24, meta);
     });
   }
 
-  function topTex(dims) {
-    return canvasTexture(`top-${dims.w}x${dims.d}`, dims.w * S, dims.d * S, (g, w, h) => {
-      paper(g, w, h, "#FAECD9");
-      g.fillStyle = "rgba(20,35,79,.14)"; g.fillRect(0, h * 0.86, w, Math.max(2, S * 0.5)); // tuck flap
-      // skyline print from the logo, in light blue
-      const u = Math.min(w, h) / 90, x0 = w / 2 - 34 * u, base = h * 0.66;
-      g.fillStyle = "rgba(175,203,243,.95)"; g.strokeStyle = "rgba(175,203,243,.95)"; g.lineWidth = u * 1.6; g.lineCap = "round";
-      g.fillRect(x0, base - 18 * u, 9 * u, 18 * u);
-      g.fillRect(x0 + 10 * u, base - 30 * u, 10 * u, 30 * u);
-      g.fillRect(x0 + 21 * u, base - 44 * u, 9 * u, 44 * u);
-      g.beginPath(); g.moveTo(x0 + 25.5 * u, base - 44 * u); g.lineTo(x0 + 25.5 * u, base - 54 * u); g.stroke();
-      g.fillRect(x0 + 32 * u, base - 24 * u, 18 * u, 24 * u);
-      g.beginPath(); g.arc(x0 + 41 * u, base - 24 * u, 9 * u, Math.PI, 0); g.fill();
-      g.beginPath(); g.arc(x0 + 60 * u, base - 13 * u, 11 * u, 0, Math.PI * 2); g.stroke();
-      for (let i = 0; i < 4; i++) {
-        const a = (i * Math.PI) / 4;
-        g.beginPath(); g.moveTo(x0 + 60 * u + Math.cos(a) * 11 * u, base - 13 * u + Math.sin(a) * 11 * u);
-        g.lineTo(x0 + 60 * u - Math.cos(a) * 11 * u, base - 13 * u - Math.sin(a) * 11 * u); g.stroke();
-      }
-      g.fillRect(x0 - 6 * u, base, 80 * u, u * 1.4);
+  function backTex(meta, dims) {
+    return canvasTexture(`back-${meta.num}-${dims.w}x${dims.h}`, dims.w * S, dims.h * S, (g, w, h) => {
+      kraft(g, w, h);
+      ink(g, w, h, (x) => {
+        x.textAlign = "center"; x.textBaseline = "middle";
+        const s = Math.min(w, h) * 0.06;
+        spaced(x, "KEEP IT. THEY STACK.", w / 2, h * 0.46, s * 1.25, 900, 0.14, "Nunito");
+        spaced(x, `BOX NO. ${meta.num} · ${meta.city.toUpperCase()}, ${meta.state}`, w / 2, h * 0.6, s * 0.7, 700, 0.2);
+      }, 0.85);
+    });
+  }
+
+  function topTex(meta, dims) {
+    return canvasTexture(`top-${meta.num}-${dims.w}x${dims.d}`, dims.w * S, dims.d * S, (g, w, h) => {
+      kraft(g, w, h, KRAFT, { fluteDir: "h" });
+      g.fillStyle = "rgba(60,36,14,.35)"; g.fillRect(0, h / 2 - 1, w, 2);   // the seam where the flaps meet
+      const tw = dims.w * 0.16 * S;
+      tape(g, -4, h / 2 - tw / 2, w + 8, tw, false);
+      const lw = w * 0.34;
+      shipLabel(g, w * 0.58, h * 0.6, lw, lw * 0.62, meta, -0.04);
+      ink(g, w, h, (x) => {
+        x.textAlign = "left"; x.textBaseline = "alphabetic";
+        spaced(x, "LOCAL GOODS · HANDLE WITH CARE", w * 0.06, h * 0.16, Math.min(w, h) * 0.045, 800, 0.18);
+      }, 0.8);
     });
   }
 
   const plainTex = (dims, base) => canvasTexture(`plain-${base}-${dims.w}x${dims.h}`, dims.w * S * 0.5, dims.h * S * 0.5,
-    (g, w, h) => { paper(g, w, h, base); });
+    (g, w, h) => { kraft(g, w, h, base); });
 
   const boxGeoCache = new Map();
   function boxGeometry(dims) {
     const k = `${dims.w}x${dims.h}x${dims.d}`;
-    if (!boxGeoCache.has(k)) boxGeoCache.set(k, new THREE.RoundedBoxGeometry(dims.w, dims.h, dims.d, 4, 4.5));
+    if (!boxGeoCache.has(k)) boxGeoCache.set(k, new THREE.RoundedBoxGeometry(dims.w, dims.h, dims.d, 2, Math.min(dims.w, dims.h) * 0.012));
     return boxGeoCache.get(k);
   }
+  function kraftMat(map, extra) {
+    return new THREE.MeshStandardMaterial(Object.assign({ map, bumpMap: map, bumpScale: 0.55, roughness: 0.92, metalness: 0, envMapIntensity: 0.55 }, extra));
+  }
   function makeBox(meta, dims = BOX) {
-    const m = (map) => new THREE.MeshStandardMaterial({ map, roughness: 0.84, metalness: 0, envMapIntensity: 0.9 });
-    const side = m(sideTex(meta, dims));
     // face order: +x (right), -x (left), +y (top), -y (bottom), +z (front), -z (back)
-    const mats = [side, side, m(topTex(dims)), m(plainTex(dims, "#EAD6BC")), m(frontTex(meta, dims)), m(plainTex(dims, C.cream))];
+    const side = kraftMat(sideTex(meta, dims));
+    const mats = [side, side, kraftMat(topTex(meta, dims)), kraftMat(plainTex(dims, "#B88F60")), kraftMat(frontTex(meta, dims)), kraftMat(backTex(meta, dims))];
     const mesh = new THREE.Mesh(boxGeometry(dims), mats);
     mesh.castShadow = true; mesh.receiveShadow = true;
     return mesh;
   }
 
+  /* ---------- Latex balloons ----------
+     Real balloons are teardrops, not spheres: narrower at the knot, with a
+     tied neck, a soft satin sheen, and curled ribbon instead of straight wire. */
+  function balloonGeometry() {
+    const pts = [];
+    for (let i = 0; i <= 40; i++) {
+      const a = (i / 40) * Math.PI;
+      const r = Math.sin(a) * (0.86 + 0.16 * -Math.cos(a)) * (1 - 0.06 * Math.pow(Math.sin(a * 0.5), 8));
+      pts.push(new THREE.Vector2(Math.max(0.0001, r), -Math.cos(a) * 1.14));
+    }
+    return new THREE.LatheGeometry(pts, 56);
+  }
   function makeBalloons() {
     const group = new THREE.Group();
-    const sphere = new THREE.SphereGeometry(1, 48, 32);
-    const knot = new THREE.ConeGeometry(5, 9, 16);
+    const shape = balloonGeometry();
+    const neck = new THREE.CylinderGeometry(2.2, 4.2, 7, 14);
+    const knot = new THREE.TorusGeometry(3.4, 1.9, 8, 18);
     const tie = new THREE.Vector3(0, 58, 0);
     const mats = [];
+    const ribbonMat = new THREE.MeshStandardMaterial({ color: 0xfbf7f0, roughness: 0.38, metalness: 0, transparent: true, side: THREE.DoubleSide });
+    mats.push(ribbonMat);
+    group.userData.sway = [];
     [ // six balloons: x, y, radius, color, depth
       [-96, 200, 34, C.amber, 8], [-40, 252, 37, "#7FA6EC", -20], [26, 286, 40, C.blue, -34],
-      [90, 238, 36, "#F9CF6A", -6], [-2, 196, 33, "#FFFFFF", 24], [66, 170, 31, C.sky, 30],
-    ].forEach(([x, y, r, hex, z]) => {
-      const mat = new THREE.MeshStandardMaterial({ color: srgb(hex), roughness: 0.28, metalness: 0, envMapIntensity: 1.15, transparent: true });
+      [90, 238, 36, "#F9CF6A", -6], [-2, 196, 33, "#F4F1EA", 24], [66, 170, 31, C.sky, 30],
+    ].forEach(([x, y, r, hex, z], i) => {
+      const mat = new THREE.MeshPhysicalMaterial({
+        color: srgb(hex), roughness: 0.34, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.22,
+        envMapIntensity: 1.25, transparent: true,
+      });
       mats.push(mat);
-      const b = new THREE.Mesh(sphere, mat);
-      b.scale.set(r, r * 1.16, r * 0.96); b.position.set(x, y, z);
-      const k = new THREE.Mesh(knot, mat);
-      k.position.set(x, y - r * 1.16 - 2, z); k.rotation.z = Math.PI;
-      const lineMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
-      mats.push(lineMat);
-      const pts = [], start = new THREE.Vector3(x, y - r * 1.16 - 6, z);
-      for (let i = 0; i <= 20; i++) {
-        const t = i / 20, q = start.clone().lerp(tie, t);
-        q.x += Math.sin(t * Math.PI) * x * 0.06;
+      const one = new THREE.Group();
+      const b = new THREE.Mesh(shape, mat);
+      b.scale.set(r, r, r * 0.97);
+      const n = new THREE.Mesh(neck, mat); n.position.y = -r * 1.14 - 2.5;
+      const k = new THREE.Mesh(knot, mat); k.position.y = -r * 1.14 - 6.5; k.rotation.x = Math.PI / 2;
+      one.add(b, n, k);
+      one.position.set(x, y, z);
+      // curled ribbon from the knot to the tie point
+      const start = new THREE.Vector3(x, y - r * 1.14 - 8, z), pts = [];
+      for (let j = 0; j <= 60; j++) {
+        const t = j / 60, q = start.clone().lerp(tie, t);
+        const curl = Math.max(0, (t - 0.55) / 0.45);
+        q.x += Math.sin(t * Math.PI) * x * 0.06 + Math.sin(t * 40 + i) * 3.2 * curl;
+        q.z += Math.cos(t * 40 + i) * 3.2 * curl;
         pts.push(q);
       }
-      group.add(b, k, new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
+      const ribbon = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, 0.75, 5), ribbonMat);
+      group.add(one, ribbon);
+      group.userData.sway.push({ obj: one, base: one.position.clone(), ph: i * 1.7 });
     });
     group.userData.mats = mats;
     return group;
@@ -531,6 +696,11 @@
     balloons.position.y = release * 1100;
     balloons.rotation.z = (Math.sin(t * 0.9) * 3 + roll * 0.4) * -DEG * (1 - release);
     balloons.visible = release < 1;
+    if (!reduce) balloons.userData.sway.forEach((b) => {
+      b.obj.position.y = b.base.y + Math.sin(t * 1.1 + b.ph) * 3.5;
+      b.obj.rotation.z = Math.sin(t * 0.8 + b.ph) * 0.07;
+      b.obj.rotation.x = Math.sin(t * 0.6 + b.ph * 1.3) * 0.05;
+    });
     balloons.userData.mats.forEach((m) => { m.opacity = 1 - release * release; });
 
     // Promo card box: turns slowly, a little faster when you scroll
@@ -605,233 +775,1182 @@
     const sec = document.querySelector(".open-zone");
     const canvas = sec && sec.querySelector(".open-canvas");
     const stage = sec && sec.querySelector(".open-stage");
-    if (!canvas || !stage) return null;
+    const sticky = sec && sec.querySelector(".open-sticky");
+    if (!canvas || !stage || !sticky) return null;
     // The page says which city's box this is (data-city etc. on .open-zone), so
     // the same scene serves the home page and every city page.
     const ds = sec.dataset;
-    const META = ds.num ? { city: ds.name, state: ds.state, num: ds.num, accent: ds.accent, ink: ds.ink } : SAVANNAH;
+    const META = ds.num ? { city: ds.name, state: ds.state, stateName: ds.statename, num: ds.num, accent: ds.accent, ink: ds.ink } : SAVANNAH;
     const SKYLINE = (window.MarlowbySkylines || {})[ds.city || "sav"];
     if (!SKYLINE) throw new Error("no skyline for " + (ds.city || "sav"));
+    let ITEMS = [], STEPS = [];
+    try { ITEMS = JSON.parse(ds.items || "[]"); STEPS = JSON.parse(ds.steps || "[]"); } catch (e) { /* plain scene */ }
 
-    const r = makeRenderer(canvas);
+    // Home page: the box first comes down from the sky (scroll 0..DROP), then is opened.
+    const DROP = Number(ds.drop) || 0;
+    const r = makeRenderer(canvas, { alpha: false });
     r.localClippingEnabled = true;
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.toneMappingExposure = 0.92;
     const scene = new THREE.Scene();
-    const env = makeEnvironment(r);
-    scene.environment = env;
-    const cam = new THREE.PerspectiveCamera(34, 1, 10, 4000);
-    const AIM = new THREE.Vector3(0, 78, 0);
-    cam.position.set(0, 170, 930);
-    cam.lookAt(AIM);
+    const BG = srgb("#F3ECE1");
+    scene.background = BG;
+    scene.fog = new THREE.Fog(BG, 1700, 4200);       // the porch melts into the page
+    scene.environment = makeEnvironment(r);
+    const cam = new THREE.PerspectiveCamera(36, 1, 20, 12000);
 
-    const key = keyLight(1.35);
-    key.position.copy(KEY_DIR).multiplyScalar(900);
-    scene.add(key, new THREE.AmbientLight(0xdfe8f8, 0.55));
+    // Late-afternoon sun from the left, warm and low enough for a long shadow;
+    // a cool sky fill; the room env for reflections
+    const sun = new THREE.DirectionalLight(0xffe2bd, 2.1);
+    sun.position.set(-900, 1250, 420);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -760, right: 760, top: 760, bottom: -760, near: 200, far: 3600 });
+    sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.8;
+    scene.add(sun, sun.target, new THREE.HemisphereLight(0xdfeaff, 0x6b4a2e, 0.32));
 
-    const root = new THREE.Group();
-    scene.add(root);
+    // Sky: a gradient dome, plus a few soft clouds (only seen on the way down)
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: { top: { value: srgb("#9DBDEE") }, mid: { value: srgb("#D3E2F7") }, low: { value: BG } },
+      vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+      fragmentShader: "uniform vec3 top; uniform vec3 mid; uniform vec3 low; varying vec3 vP; void main(){ float h = vP.y; vec3 c = mix(low, mid, smoothstep(0.0, 0.18, h)); c = mix(c, top, smoothstep(0.18, 0.75, h)); gl_FragColor = vec4(c, 1.0); }",
+    });
+    const sky = new THREE.Mesh(new THREE.SphereGeometry(9000, 32, 16), skyMat);
+    scene.add(sky);
+    const cloudTex = canvasTexture("cloud-soft", 256, 128, (g, w, h) => {
+      [[0.3, 0.62, 0.26], [0.5, 0.5, 0.34], [0.7, 0.62, 0.24], [0.42, 0.68, 0.22], [0.6, 0.7, 0.2]].forEach(([x, y, rr]) => {
+        const gr = g.createRadialGradient(x * w, y * h, 0, x * w, y * h, rr * w);
+        gr.addColorStop(0, "rgba(255,255,255,.95)"); gr.addColorStop(0.6, "rgba(255,255,255,.45)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      });
+    });
+    if (DROP) [[-1500, 1900, -2600, 1300], [1400, 2300, -3000, 1600], [300, 1500, -2200, 900], [-600, 2700, -3400, 1800]].forEach(([x, y, z, w]) => {
+      const c = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, fog: false, depthWrite: false, transparent: true, opacity: 0.9 }));
+      c.position.set(x, y, z); c.scale.set(w, w / 2, 1); scene.add(c);
+    });
 
-    // ---- the open carton: four walls, a base, four hinged flaps ----
-    const W = 230, H = 150, D = 185, T = 7;
-    const paperMat = (hex) => std({ color: srgb(hex), roughness: 0.86, envMapIntensity: 0.85 });
-    const wallMat = paperMat("#F2DEC2");
-    const inner = paperMat("#E3CBA9");
+    /* ---- the table: oiled oak planks ---- */
+    const oak = canvasTexture("table-oak", 1024, 1024, (g, w, h) => {
+      const R = rng(42), planks = 5, pw = w / planks;
+      for (let p = 0; p < planks; p++) {
+        const tone = ["#8E7058", "#977A61", "#86684F", "#9B7F66", "#8A6B52"][p];   // weathered porch boards
+        g.fillStyle = tone; g.fillRect(p * pw, 0, pw, h);
+        for (let i = 0; i < 70; i++) {                 // grain
+          const x0 = p * pw + R() * pw, a = 0.04 + R() * 0.1;
+          g.strokeStyle = R() < 0.6 ? `rgba(60,40,24,${a * 1.3})` : `rgba(225,205,180,${a})`;
+          g.lineWidth = 0.6 + R() * 2.2;
+          g.beginPath(); g.moveTo(x0, 0);
+          for (let y = 0; y <= h; y += 32) g.lineTo(x0 + Math.sin(y / (90 + i) + i) * (3 + R() * 2), y);
+          g.stroke();
+        }
+        if (R() < 0.7) {                               // a knot or two
+          const kx = p * pw + pw * (0.25 + R() * 0.5), ky = R() * h;
+          for (let k = 0; k < 7; k++) {
+            g.strokeStyle = `rgba(96,58,26,${0.16 - k * 0.018})`; g.lineWidth = 1.4;
+            g.beginPath(); g.ellipse(kx, ky, 5 + k * 4, 14 + k * 9, 0, 0, Math.PI * 2); g.stroke();
+          }
+        }
+        g.fillStyle = "rgba(28,18,10,.75)"; g.fillRect(p * pw, 0, 4, h);   // the gap between boards
+        if (R() < 0.8) g.fillRect(p * pw, R() * h, pw, 2);                  // a butt joint
+      }
+    });
+    oak.wrapS = oak.wrapT = THREE.RepeatWrapping;
+    oak.repeat.set(6, 6);
+    oak.repeat.set(7, 7);
+    const table = new THREE.Mesh(new THREE.PlaneGeometry(7000, 7000),
+      new THREE.MeshStandardMaterial({ map: oak, bumpMap: oak, bumpScale: 1.2, roughness: 0.78, envMapIntensity: 0.35 }));
+    table.rotation.x = -Math.PI / 2; table.rotation.z = Math.PI / 2; table.receiveShadow = true;
+    scene.add(table);
+    // a coir doormat: the box is delivered to your door
+    const coir = canvasTexture("coir", 1024, 640, (g, w, h) => {
+      const R = rng(77);
+      g.fillStyle = "#8C6236"; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 26000; i++) {
+        const a = R();
+        g.strokeStyle = a < 0.5 ? `rgba(60,36,14,${0.25 + a * 0.4})` : `rgba(214,170,110,${(a - 0.5) * 0.7})`;
+        g.lineWidth = 1 + R() * 1.4; const x = R() * w, y = R() * h, l = 4 + R() * 9, ang = R() * Math.PI;
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ang) * l, y + Math.sin(ang) * l); g.stroke();
+      }
+      g.strokeStyle = "rgba(36,22,10,.55)"; g.lineWidth = 26; g.strokeRect(34, 34, w - 68, h - 68);
+    });
+    const mat0 = new THREE.MeshStandardMaterial({ color: srgb("#5E4126"), roughness: 1 });
+    const doormat = new THREE.Mesh(new THREE.BoxGeometry(860, 16, 540),
+      [mat0, mat0, new THREE.MeshStandardMaterial({ map: coir, bumpMap: coir, bumpScale: 2.2, roughness: 1, envMapIntensity: 0.2 }), mat0, mat0, mat0]);
+    doormat.position.set(0, 8, 30); doormat.receiveShadow = true; doormat.castShadow = true;
+    scene.add(doormat);
+    const MAT = 16;                                     // the box stands on the mat
+
+    /* ---- the carton (mm): an ordinary regular slotted container ---- */
+    const W = 340, D = 250, H = 200, T = 4;
+    const PS = 3;                                       // texture px per mm
+    const dims = { w: W, h: H, d: D };
+    const flute = canvasTexture("flute-edge", 256, 32, (g, w, h) => {
+      g.fillStyle = "#7E5A36"; g.fillRect(0, 0, w, h);
+      g.fillStyle = "#A9804F"; g.fillRect(0, 0, w, 6); g.fillRect(0, h - 6, w, 6);
+      g.strokeStyle = "#97704A"; g.lineWidth = 2.4; g.beginPath();
+      for (let x = 0; x <= w; x += 2) { const y = h / 2 + Math.sin((x / w) * Math.PI * 8) * (h / 2 - 7); if (x) g.lineTo(x, y); else g.moveTo(x, y); }
+      g.stroke();
+    });
+    flute.wrapS = THREE.RepeatWrapping;
+    const edge = (len) => { const t = flute.clone(); t.needsUpdate = true; t.wrapS = THREE.RepeatWrapping; t.repeat.set(Math.max(1, len / 30), 1); return std({ map: t, roughness: 0.95 }); };
+    const tex = (key, w, h, draw) => canvasTexture(`open-${META.num}-${key}`, w * PS, h * PS, draw);
+    const mat = (t) => kraftMat(t);
+    const inside = (key, w, h, ao, extra) => mat(tex(key, w, h, (g, cw, ch) => {
+      kraft(g, cw, ch, KRAFT_IN, { ao, edges: false });
+      if (extra) extra(g, cw, ch);
+    }));
 
     const carton = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.RoundedBoxGeometry(W, T, D, 2, 2), inner);
-    base.position.y = -H / 2;
-    carton.add(base);
-    const wallGeoX = new THREE.RoundedBoxGeometry(T, H, D, 2, 2);
-    const wallGeoZ = new THREE.RoundedBoxGeometry(W, H, T, 2, 2);
-    [[-W / 2, 0, 0, wallGeoX], [W / 2, 0, 0, wallGeoX],
-     [0, 0, -D / 2, wallGeoZ], [0, 0, D / 2, wallGeoZ]].forEach(([x, y, z, g]) => {
-      const m = new THREE.Mesh(g, wallMat);
-      m.position.set(x, y, z);
-      carton.add(m);
-    });
-    // front wall gets the wordmark so the carton still reads as a Marlowby box
-    const face = new THREE.Mesh(
-      new THREE.PlaneGeometry(W * 0.92, H * 0.78),
-      new THREE.MeshStandardMaterial({ map: frontTex(META, { w: W, h: H, d: D }), roughness: 0.85, transparent: true }));
-    face.position.set(0, -4, D / 2 + T / 2 + 0.6);
-    carton.add(face);
+    carton.position.y = 16;
+    scene.add(carton);
+    const outFront = mat(tex("front", W, H, (g, w, h) => { kraft(g, w, h); ink(g, w, h, (x) => {
+      const size = Math.min(w * 0.17, h * 0.27);
+      wordmark(x, w / 2, h * 0.52, size, C.navy, "#ffffff");
+      x.textAlign = "center"; spaced(x, "A NEW U.S. CITY, EVERY MONTH", w / 2, h * 0.52 + size * 0.5, size * 0.15, 800, 0.2);
+      x.textAlign = "right"; spaced(x, `NO. ${META.num}`, w * 0.93, h * 0.9, size * 0.24, 900, 0.1);
+    }); }));
+    const outBack = mat(tex("back", W, H, (g, w, h) => { kraft(g, w, h); ink(g, w, h, (x) => {
+      x.textAlign = "center"; spaced(x, "KEEP IT. THEY STACK.", w / 2, h * 0.5, h * 0.08, 900, 0.14, "Nunito");
+    }, 0.85); }));
+    const outSide = mat(tex("side", D, H, (g, w, h) => {
+      kraft(g, w, h);
+      const tw = W * 0.16 * PS; tape(g, w / 2 - tw / 2, -4, tw, h * 0.3, true);
+      sticker(g, w / 2, h * 0.62, Math.min(w, h) * 0.24, META);
+    }));
+    const inWall = (len, key) => inside(key, len, H, 0.32);
+    const wallZ = (z, outer) => {                     // front / back walls
+      const m = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), [edge(H), edge(H), edge(W), edge(W),
+        z > 0 ? outer : inWall(W, "in-b"), z > 0 ? inWall(W, "in-f") : outer]);
+      m.position.set(0, H / 2, z); m.castShadow = m.receiveShadow = true; carton.add(m);
+    };
+    const wallX = (x, outer) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(T, H, D - 2 * T), [x > 0 ? outer : inWall(D, "in-r"), x > 0 ? inWall(D, "in-l") : outer,
+        edge(D), edge(D), edge(H), edge(H)]);
+      m.position.set(x, H / 2, 0); m.castShadow = m.receiveShadow = true; carton.add(m);
+    };
+    wallZ(D / 2 - T / 2, outFront); wallZ(-D / 2 + T / 2, outBack);
+    wallX(W / 2 - T / 2, outSide); wallX(-W / 2 + T / 2, outSide);
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(W - 2 * T, T, D - 2 * T), inside("floor", W, D, 0.25));
+    floor.position.y = T / 2; floor.receiveShadow = true; carton.add(floor);
+    // soft contact shadow under the carton
+    const cs = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.5, D * 1.6), new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: 0.55, depthWrite: false }));
+    cs.rotation.x = -Math.PI / 2; cs.position.y = MAT + 0.6; scene.add(cs);
 
-    // four flaps, each hinged on its own pivot at the carton's rim
+    // Top: two long flaps over two short ones. The tape and the label are
+    // drawn once across the whole lid; each long flap shows its own half.
+    const lid = tex("lid", W, D, (g, w, h) => {
+      kraft(g, w, h, KRAFT, { fluteDir: "h" });
+      g.fillStyle = "rgba(60,36,14,.4)"; g.fillRect(0, h / 2 - 1, w, 2);
+      const tw = W * 0.16 * PS; tape(g, -4, h / 2 - tw / 2, w + 8, tw, false);
+      shipLabel(g, w * 0.56, h * 0.62, w * 0.34, w * 0.34 * 0.62, META, -0.035);
+      ink(g, w, h, (x) => { x.textAlign = "left"; spaced(x, "LOCAL GOODS · HANDLE WITH CARE", w * 0.06, h * 0.15, h * 0.045, 800, 0.18); }, 0.8);
+    });
+    const half = (top) => { const t = lid.clone(); t.needsUpdate = true; t.repeat.set(1, 0.5); t.offset.set(0, top ? 0.5 : 0); return mat(t); };
+    const L = D / 2 - 1;                                // long flap reach
+    const flapInner = (key, msg) => inside(key, W, L, 0, msg && ((g, w, h) => ink(g, w, h, (x) => {
+      x.textAlign = "center"; x.textBaseline = "middle";
+      x.font = `900 ${h * 0.2}px Nunito, sans-serif`; if ("letterSpacing" in x) x.letterSpacing = `${-h * 0.006}px`;
+      x.fillText(msg[0], w / 2, h * 0.44);
+      spaced(x, msg[1], w / 2, h * 0.7, h * 0.07, 800, 0.2);
+    }, 0.9)));
     const flaps = [];
-    const mkFlap = (w, d, axis, sign, pos) => {
+    const mkFlap = (len, wid, axis, sign, pos, y, topMat, botMat) => {
       const pivot = new THREE.Group();
-      pivot.position.set(pos[0], H / 2, pos[1]);
-      const panel = new THREE.Mesh(new THREE.RoundedBoxGeometry(w, T, d, 2, 2), wallMat);
-      // the panel reaches INWARD from its hinge, so at rest the four flaps meet
-      // over the opening and the carton reads as closed
-      panel.position.set(axis === "x" ? (-sign * w) / 2 : 0, 0, axis === "z" ? (-sign * d) / 2 : 0);
+      pivot.position.set(pos[0], y, pos[1]);
+      const geo = axis === "z" ? new THREE.BoxGeometry(wid, T, len) : new THREE.BoxGeometry(len, T, wid);
+      const mats = axis === "z" ? [edge(len), edge(len), topMat, botMat, edge(wid), edge(wid)] : [edge(wid), edge(wid), topMat, botMat, edge(len), edge(len)];
+      const panel = new THREE.Mesh(geo, mats);
+      panel.castShadow = panel.receiveShadow = true;
+      // each flap reaches INWARD from its hinge, so at rest they close the box
+      panel.position.set(axis === "x" ? (-sign * len) / 2 : 0, 0, axis === "z" ? (-sign * len) / 2 : 0);
       pivot.add(panel);
       pivot.userData = { axis, sign };
       carton.add(pivot);
       flaps.push(pivot);
+      return pivot;
     };
-    mkFlap(W, D * 0.46, "z", -1, [0, -D / 2]);
-    mkFlap(W, D * 0.46, "z", 1, [0, D / 2]);
-    mkFlap(W * 0.46, D, "x", -1, [-W / 2, 0]);
-    mkFlap(W * 0.46, D, "x", 1, [W / 2, 0]);
-    root.add(carton);
+    const name = META.city;
+    const fFront = mkFlap(L, W, "z", 1, [0, D / 2 - T / 2], H + T * 1.5, half(false),
+      flapInner("fi-f", [`Hello from ${name}.`, `BOX NO. ${META.num} · ${META.state}`]));
+    const fBack = mkFlap(L, W, "z", -1, [0, -D / 2 + T / 2], H + T * 1.5, half(true),
+      flapInner("fi-b", ["Made by six local shops.", "EVERY MAKER IS NAMED INSIDE"]));
+    const shortTop = inside("short", D, W / 2, 0);
+    const fLeft = mkFlap(W / 2 - 2, D - 2 * T, "x", -1, [-W / 2 + T / 2, 0], H + T / 2, shortTop, shortTop);
+    const fRight = mkFlap(W / 2 - 2, D - 2 * T, "x", 1, [W / 2 - T / 2, 0], H + T / 2, shortTop, shortTop);
 
-    // ---- the month's real skyline, rising out of the carton ----
-    // Clipped at the carton rim, so while it is down it is genuinely hidden
-    // inside the box rather than hanging below it.
-    const RIM = H / 2 - 6;
+    /* ---- the box cutter and the slit it leaves in the tape ---- */
+    const cutter = new THREE.Group();
+    const handle = new THREE.Mesh(new THREE.RoundedBoxGeometry(96, 15, 24, 3, 6), new THREE.MeshPhysicalMaterial({ color: srgb(C.amber), roughness: 0.42, clearcoat: 0.4 }));
+    const grip = new THREE.Mesh(new THREE.RoundedBoxGeometry(58, 16, 25, 2, 5), std({ color: srgb("#2A2D35"), roughness: 0.85 }));
+    grip.position.x = -14;
+    const bladeShape = new THREE.Shape([new THREE.Vector2(0, 0), new THREE.Vector2(26, 0), new THREE.Vector2(16, -12), new THREE.Vector2(0, -12)]);
+    const blade = new THREE.Mesh(new THREE.ExtrudeGeometry(bladeShape, { depth: 0.8, bevelEnabled: false }), std({ color: srgb("#C9CED6"), metalness: 1, roughness: 0.22 }));
+    blade.position.set(46, 4, -0.4);
+    [handle, grip, blade].forEach((m) => { m.castShadow = true; cutter.add(m); });
+    cutter.rotation.set(0, 0, -0.5);
+    carton.add(cutter);
+    const slit = new THREE.Mesh(new THREE.PlaneGeometry(1, 1.6), new THREE.MeshBasicMaterial({ color: 0x24180e }));
+    slit.rotation.x = -Math.PI / 2; slit.position.set(-W / 2, H + T * 2 + 0.25, 0);
+    carton.add(slit);
+
+    /* ---- inside: crinkle-paper fill, two sheets of tissue, a seal ---- */
+    const IN_W = W - 2 * T, IN_D = D - 2 * T;
+    const crinkleGeo = new THREE.PlaneGeometry(30, 2.6, 10, 1);
+    { const p = crinkleGeo.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 0.9) * 1.6); crinkleGeo.computeVertexNormals(); }
+    const CRINKLE = 1300;
+    const crinkle = new THREE.InstancedMesh(crinkleGeo, std({ roughness: 0.78, side: THREE.DoubleSide }), CRINKLE);
+    { const R = rng(9), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), col = new THREE.Color();
+      const tones = ["#E8CFA6", "#D9B98A", "#F1E4CC", "#CFA877", "#E8CFA6", "#F7B731"];
+      for (let i = 0; i < CRINKLE; i++) {
+        const y = T + 8 + Math.pow(R(), 0.45) * 118;
+        e.set(R() * Math.PI, R() * Math.PI, R() * Math.PI); q.setFromEuler(e);
+        m4.compose(new THREE.Vector3((R() - 0.5) * (IN_W - 16), y, (R() - 0.5) * (IN_D - 16)), q, new THREE.Vector3(1, 1, 1));
+        crinkle.setMatrixAt(i, m4);
+        crinkle.setColorAt(i, col.set(tones[Math.floor(R() * tones.length)]).convertSRGBToLinear());
+      }
+    }
+    crinkle.castShadow = true; crinkle.receiveShadow = true;
+    carton.add(crinkle);
+
+    const tissueTex = canvasTexture("tissue", 512, 512, (g, w, h) => {
+      g.fillStyle = "#F6F1E8"; g.fillRect(0, 0, w, h);
+      const R = rng(5);
+      for (let i = 0; i < 900; i++) { g.strokeStyle = `rgba(160,140,110,${R() * 0.07})`; g.lineWidth = 0.6 + R(); g.beginPath(); const x = R() * w, y = R() * h; g.moveTo(x, y); g.lineTo(x + (R() - 0.5) * 120, y + (R() - 0.5) * 120); g.stroke(); }
+    });
+    const tissueMat = new THREE.MeshStandardMaterial({ map: tissueTex, roughness: 0.9, side: THREE.DoubleSide, transparent: true, opacity: 0.94 });
+    const TY = H - 14;                                  // tissue level, just under the flaps
+    const tissue = [-1, 1].map((sgn) => {
+      const tw = IN_W / 2 + 14, td = IN_D + 26;
+      const g = new THREE.PlaneGeometry(tw, td, 28, 28);
+      const p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) {               // crumple
+        const x = p.getX(i), y = p.getY(i);
+        const z = Math.sin(x * 0.07 + y * 0.03) * 2.4 + Math.sin(x * 0.19 - y * 0.11 + sgn) * 1.3 + Math.sin(y * 0.23) * 0.9
+          + Math.max(0, Math.abs(y) - IN_D / 2) * 0.8;   // the overhang creases up the walls
+        p.setZ(i, z);
+      }
+      g.computeVertexNormals();
+      const sheet = new THREE.Mesh(g, tissueMat);
+      sheet.rotation.x = -Math.PI / 2;
+      sheet.position.x = (-sgn * tw) / 2;               // reaches inward from its wall
+      sheet.receiveShadow = true; sheet.castShadow = true;
+      const pivot = new THREE.Group();
+      pivot.position.set(sgn * (IN_W / 2 - 2), TY + (sgn > 0 ? 1.2 : 0), 0);
+      pivot.add(sheet);
+      pivot.userData.sign = sgn;
+      carton.add(pivot);
+      return pivot;
+    });
+    const seal = new THREE.Mesh(new THREE.CircleGeometry(19, 40), new THREE.MeshPhysicalMaterial({
+      map: canvasTexture(`seal-${META.num}`, 256, 256, (g, w, h) => {
+        g.fillStyle = C.amber; g.beginPath(); g.arc(w / 2, h / 2, w / 2, 0, Math.PI * 2); g.fill();
+        pin(g, w / 2, h * 0.66, w * 0.62, C.navy, C.amber);
+      }), roughness: 0.35, clearcoat: 0.5 }));
+    // sits where the two sheets meet; it stays on the right-hand sheet when they part
+    seal.rotation.x = -Math.PI / 2; seal.position.set(-(IN_W / 2 - 2), 4.2, 0);
+    tissue[1].add(seal);
+
+    /* ---- the goods ----
+       Each one is modelled on the real object: glass has a wall and a base,
+       contents sit inside it, paper has grain and folds, and every label is a
+       small printed design with the details a real maker would print. */
+    const SERIF = "'Instrument Serif', Georgia, serif";
+    const label = (key, w, h, draw) => canvasTexture(`lbl-${key}`, w, h, draw);
+    const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
+    const lathe = (pts, seg = 48) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
+    // grain for bump maps: fine speckle, a few fibres
+    const grain = (key, w, h, amt = 0.5, streak = false) => canvasTexture(`grain-${key}`, w, h, (g, cw, ch) => {
+      g.fillStyle = "#808080"; g.fillRect(0, 0, cw, ch);
+      const R = rng(cw * 7 + ch);
+      for (let i = 0; i < (cw * ch) / 6; i++) {
+        const v = 128 + (R() - 0.5) * 255 * amt;
+        g.fillStyle = `rgb(${v},${v},${v})`;
+        g.fillRect(R() * cw, R() * ch, streak ? 2 + R() * 14 : 1.5, streak ? 1 : 1.5);
+      }
+    });
+    const glass = (hex, op = 0.3, extra) => new THREE.MeshPhysicalMaterial(Object.assign({
+      color: srgb(hex), roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03, reflectivity: 0.6,
+      transparent: true, opacity: op, envMapIntensity: 1.8, depthWrite: false }, extra));
+    // printed paper label material (uncoated stock: matte, slight grain)
+    const printed = (map, key, rough = 0.82) => std({ map, roughness: rough, bumpMap: grain(key, 256, 256, 0.35), bumpScale: 0.15, envMapIntensity: 0.6 });
+    // a thin border, inset, like a letterpress label
+    const frame = (g, w, h, inset, color, lw = 2, double = false) => {
+      g.strokeStyle = color; g.lineWidth = lw;
+      g.strokeRect(inset, inset, w - inset * 2, h - inset * 2);
+      if (double) { g.lineWidth = lw * 0.5; g.strokeRect(inset + lw * 3, inset + lw * 3, w - (inset + lw * 3) * 2, h - (inset + lw * 3) * 2); }
+    };
+    const serif = (g, text, x, y, size, color, italic = false) => {
+      g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "alphabetic";
+      g.font = `${italic ? "italic " : ""}400 ${size}px ${SERIF}`; g.fillText(text, x, y);
+    };
+    const small = (g, text, x, y, size, color, track = 0.18, weight = 700) => {
+      g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "alphabetic";
+      spaced(g, text, x, y, size, weight, track);
+    };
+    const rule = (g, x0, x1, y, color, lw = 1.5) => { g.strokeStyle = color; g.lineWidth = lw; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); };
+    // a curved label wrapped on part of a cylinder (theta: arc it covers)
+    const wrapLabel = (r, h, theta, mat) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 48, 1, true, -theta / 2, theta), mat);
+    // lumpy, noise-displaced shape (candy, pecans)
+    const lumpy = (rad, sy, seed, amt = 0.16) => {
+      const geo = new THREE.SphereGeometry(rad, 20, 14);
+      const p = geo.attributes.position, R = rng(seed), v = new THREE.Vector3();
+      const k = [R() * 6, R() * 6, R() * 6];
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i);
+        const n = Math.sin(v.x * 0.35 + k[0]) * Math.sin(v.z * 0.4 + k[1]) + Math.sin(v.y * 0.6 + v.x * 0.2 + k[2]) * 0.6;
+        v.multiplyScalar(1 + n * amt + (R() - 0.5) * amt * 0.5);
+        v.y *= sy;
+        if (v.y < -rad * sy * 0.55) v.y = -rad * sy * 0.55 - (v.y + rad * sy * 0.55) * 0.15;  // flat bottom where it set on the tray
+        p.setXYZ(i, v.x, v.y, v.z);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    };
+
+    const MAKERS = {
+      // Benne praline jar: a squat glass jar of pecan pralines, gold screw lid
+      // under a pinked kraft topper tied with twine
+      praline() {
+        const g = new THREE.Group();
+        const jar = [[0, 0.6], [26, 0], [32, 1.2], [35, 5], [36, 12], [36, 60], [35, 66], [31, 71], [29, 73], [29, 80]];
+        g.add(new THREE.Mesh(lathe(jar), glass("#EEF2EE", 0.28)));
+        g.add(new THREE.Mesh(lathe([[0, 3.2], [28, 3.2], [33, 6], [33.6, 12], [33.6, 60], [32, 66], [27, 71], [27, 80]]), glass("#E3EBE6", 0.16, { side: THREE.BackSide })));
+        // pralines: caramel discs studded with pecans, sugar-crusted
+        const candyTex = canvasTexture("praline-skin", 256, 256, (c, w, h) => {
+          c.fillStyle = "#B87A3A"; c.fillRect(0, 0, w, h);
+          const R = rng(11);
+          for (let i = 0; i < 90; i++) { c.fillStyle = `rgba(${90 + R() * 40},${45 + R() * 20},${15},${0.35 + R() * 0.4})`; c.beginPath(); c.ellipse(R() * w, R() * h, 6 + R() * 12, 3 + R() * 5, R() * 3, 0, 7); c.fill(); }  // pecan bits
+          for (let i = 0; i < 1600; i++) { c.fillStyle = `rgba(250,226,180,${R() * 0.5})`; c.fillRect(R() * w, R() * h, 1.5, 1.5); }  // sugar
+        });
+        const candy = new THREE.MeshPhysicalMaterial({ map: candyTex, bumpMap: candyTex, bumpScale: 1.4, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.5 });
+        const R = rng(5), topG = new THREE.Group(), lidG = new THREE.Group();
+        g.add(topG, lidG);
+        const spots = [[0, 0], [17, 6], [-15, 10], [5, -17], [-8, 16], [16, -12], [-17, -8]];
+        for (let layer = 0; layer < 4; layer++) {
+          spots.forEach(([x, z], j) => {
+            if (layer === 3 && j > 3) return;
+            const m = new THREE.Mesh(lumpy(13 + R() * 2, 0.42, layer * 17 + j + 3), candy);
+            const a = layer * 0.9;
+            m.position.set(x * Math.cos(a) - z * Math.sin(a), 9 + layer * 13 + R() * 2, x * Math.sin(a) + z * Math.cos(a));
+            m.rotation.set((R() - 0.5) * 0.5, R() * 6, (R() - 0.5) * 0.5);
+            (layer === 3 ? topG : g).add(m);
+          });
+        }
+        // ribbed gold lid
+        const lid = [[0, 90], [27, 90], [30, 89], [31, 87.5]];
+        for (let y = 87; y > 77; y -= 1.25) lid.push([31.6, y], [31, y - 0.62]);
+        lid.push([31.2, 76.5], [29, 76.5]);
+        lidG.add(new THREE.Mesh(lathe(lid, 64), new THREE.MeshPhysicalMaterial({ color: srgb("#C79A4B"), metalness: 0.9, roughness: 0.32, clearcoat: 0.4, envMapIntensity: 1.2 })));
+        // kraft topper with pinked edge, draped over the lid
+        const top = [[0, 90.8], [26, 90.8], [31.5, 89], [33.4, 85], [34.4, 80], [35.6, 76]];
+        const topper = new THREE.Mesh(lathe(top, 72), kraftMat(canvasTexture("topper", 256, 256, (c, w, h) => kraft(c, w, h, "#C69C6A", { flute: 0 })), { side: THREE.DoubleSide }));
+        const p = topper.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) if (p.getY(i) < 77) { const a = Math.atan2(p.getZ(i), p.getX(i)); p.setY(i, p.getY(i) + (Math.abs(((a * 24 / Math.PI) % 2 + 2) % 2 - 1)) * 2.2); }
+        lidG.add(topper);
+        const twine = new THREE.Mesh(new THREE.TorusGeometry(33.9, 0.8, 6, 72), std({ color: srgb("#D8C7A4"), roughness: 1 }));
+        twine.rotation.x = Math.PI / 2; twine.position.y = 82; lidG.add(twine);
+        // label
+        const tex = label("praline", 760, 300, (c, w, h) => {
+          paper(c, w, h, "#F7F0E2");
+          frame(c, w, h, 14, "#1F2D52", 3, true);
+          small(c, "TYBEE SUGARWORKS", w / 2, h * 0.22, 22, "#9A5B2A", 0.32);
+          serif(c, "Benne Pralines", w / 2, h * 0.56, 96, "#1F2D52", true);
+          rule(c, w * 0.28, w * 0.72, h * 0.66, "#9A5B2A", 2);
+          small(c, "PECAN · BENNE SEED · CANE SUGAR", w / 2, h * 0.77, 17, "#1F2D52", 0.2);
+          small(c, "SAVANNAH, GA        NET WT 8 OZ (227 g)", w / 2, h * 0.88, 14, "#1F2D52", 0.14, 600);
+        });
+        g.add(at(wrapLabel(36.25, 36, 2.6, printed(tex, "praline")), 0, 36, 0));
+        return { g, h: 92, lift: [[lidG, 30], [topG, 14]] };
+      },
+
+      // Saltmarsh candle: amber glass tumbler, poured soy wax, cotton wick
+      candle() {
+        const g = new THREE.Group();
+        const outer = [[0, 0.5], [30, 0], [35, 1.5], [37, 5], [37.4, 84], [36.6, 86.2], [35.2, 86.2], [34.6, 84], [34.4, 9], [30, 7.6], [0, 7.6]];
+        g.add(new THREE.Mesh(lathe(outer, 56), glass("#5A2808", 0.84, { depthWrite: true })));
+        const wax = [[0, 7.6], [34.3, 7.6], [34.3, 72], [33.5, 72.4], [20, 71.4], [0, 70.8]];   // the top dips slightly toward the wick
+        g.add(new THREE.Mesh(lathe(wax, 56), new THREE.MeshPhysicalMaterial({ color: srgb("#EFE3CB"), roughness: 0.55, clearcoat: 0.15, clearcoatRoughness: 0.6 })));
+        const wick = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 11, 8), std({ color: srgb("#E8DFCC"), roughness: 1 }));
+        wick.position.set(0, 76, 0); wick.rotation.z = 0.12; g.add(wick);
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(1.3, 8, 6), std({ color: srgb("#1C1714"), roughness: 1 }));
+        tip.position.set(-0.6, 81.5, 0); tip.scale.y = 1.6; g.add(tip);
+        const tex = label("candle", 700, 340, (c, w, h) => {
+          kraft(c, w, h, "#CDB089", { flute: 0 });
+          c.fillStyle = "rgba(255,250,240,.12)"; c.fillRect(0, 0, w, h);
+          frame(c, w, h, 16, "#2A2016", 2);
+          small(c, "BROUGHTON CANDLE CO.", w / 2, h * 0.2, 20, "#2A2016", 0.3);
+          serif(c, "Saltmarsh", w / 2, h * 0.52, 104, "#2A2016", true);
+          small(c, "SEA SALT · VETIVER · LOW-TIDE GRASS", w / 2, h * 0.68, 17, "#2A2016", 0.18, 600);
+          rule(c, w * 0.36, w * 0.64, h * 0.76, "#2A2016", 1.5);
+          small(c, "HAND-POURED SOY WAX · 9 OZ · SAVANNAH, GA", w / 2, h * 0.86, 13, "#2A2016", 0.14, 600);
+        });
+        g.add(at(wrapLabel(37.7, 44, 2.3, printed(tex, "candle", 0.9)), 0, 42, 0));
+        return { g, h: 87 };
+      },
+
+      // Pepper sauce: a woozy bottle of red sauce, knurled cap, shrink band
+      sauce() {
+        const g = new THREE.Group();
+        const bottle = [[0, 0.6], [19, 0], [23.5, 1.6], [24.8, 6], [24.8, 82], [24, 90], [19.5, 98], [13, 106], [9.6, 113], [9.2, 118], [9.2, 141], [10.3, 142], [10.3, 145], [9, 146]];
+        const juice = [[0, 2.8], [21.5, 2.8], [22.6, 6.5], [22.6, 82], [21.8, 89], [17.6, 97], [11.4, 105], [7.8, 112], [7.4, 118], [7.4, 126], [0, 126]];
+        g.add(new THREE.Mesh(lathe(juice, 48), new THREE.MeshPhysicalMaterial({ color: srgb("#8A170A"), roughness: 0.18, clearcoat: 0.6, transparent: true, opacity: 0.96, envMapIntensity: 0.9 })));
+        g.add(new THREE.Mesh(lathe(bottle, 48), glass("#FFFFFF", 0.13)));
+        // knurled cap
+        const capG = new THREE.Group(); g.add(capG);
+        const knurl = canvasTexture("knurl", 128, 16, (c, w, h) => { for (let x = 0; x < w; x += 4) { c.fillStyle = "#3a3a3a"; c.fillRect(x, 0, 2, h); c.fillStyle = "#151515"; c.fillRect(x + 2, 0, 2, h); } });
+        knurl.wrapS = THREE.RepeatWrapping; knurl.repeat.set(6, 1);
+        capG.add(at(new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 17, 48), [new THREE.MeshPhysicalMaterial({ map: knurl, bumpMap: knurl, bumpScale: 0.6, roughness: 0.42, clearcoat: 0.3 }), std({ color: srgb("#1A1A1A"), roughness: 0.4 }), std({ color: srgb("#1A1A1A") })]), 0, 154, 0));
+        // clear shrink band over cap and neck, with a perforation line
+        const band = canvasTexture("band", 256, 64, (c, w, h) => { c.fillStyle = "rgba(255,255,255,.55)"; c.fillRect(0, 0, w, h); c.fillStyle = "rgba(255,255,255,.95)"; for (let x = 0; x < w; x += 8) c.fillRect(x, h * 0.5, 4, 2); });
+        capG.add(at(new THREE.Mesh(new THREE.CylinderGeometry(11.5, 10.2, 20, 48, 1, true), new THREE.MeshPhysicalMaterial({ map: band, transparent: true, opacity: 0.5, roughness: 0.15, clearcoat: 1, depthWrite: false })), 0, 147, 0));
+        const tex = label("sauce", 620, 420, (c, w, h) => {
+          paper(c, w, h, "#F5EEDF");
+          c.fillStyle = "#A3200F"; c.fillRect(0, 0, w, h * 0.12); c.fillRect(0, h * 0.88, w, h * 0.12);
+          small(c, "OGEECHEE PEPPER CO.", w / 2, h * 0.08, 22, "#F5EEDF", 0.3);
+          // a drawn pepper, stem and all
+          c.save(); c.translate(w / 2, h * 0.36); c.rotate(-0.35);
+          c.fillStyle = "#A3200F"; c.beginPath(); c.moveTo(-70, -8); c.bezierCurveTo(-20, -34, 50, -24, 82, 14); c.bezierCurveTo(40, 4, -20, 20, -70, 14); c.closePath(); c.fill();
+          c.fillStyle = "rgba(255,255,255,.35)"; c.beginPath(); c.moveTo(-50, -10); c.bezierCurveTo(-10, -22, 30, -18, 55, -4); c.lineTo(50, -1); c.bezierCurveTo(20, -12, -10, -14, -48, -6); c.fill();
+          c.strokeStyle = "#3D5A2A"; c.lineWidth = 7; c.lineCap = "round"; c.beginPath(); c.moveTo(-70, 3); c.quadraticCurveTo(-88, 0, -92, -16); c.stroke();
+          c.restore();
+          serif(c, "Pepper Sauce", w / 2, h * 0.64, 84, "#1F1A17", true);
+          small(c, "DATIL · CAYENNE · CIDER VINEGAR", w / 2, h * 0.74, 17, "#1F1A17", 0.18, 600);
+          small(c, "SMALL BATCH · HOT", w / 2, h * 0.81, 16, "#A3200F", 0.3);
+          small(c, "5 FL OZ (148 mL) · SAVANNAH, GA", w / 2, h * 0.955, 14, "#F5EEDF", 0.16, 600);
+        });
+        g.add(at(wrapLabel(25.1, 56, 2.5, printed(tex, "sauce", 0.7)), 0, 46, 0));
+        return { g, h: 163, lift: [[capG, 22]] };
+      },
+
+      // Stone-ground grits: a stand-up kraft bag, gusseted, heat-sealed top
+      grits() {
+        const g = new THREE.Group();
+        const W2 = 112, H2 = 150, D2 = 46;
+        const geo = new THREE.BoxGeometry(W2, H2, D2, 24, 36, 6);
+        const p = geo.attributes.position, R = rng(21);
+        for (let i = 0; i < p.count; i++) {
+          let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+          const t = (y + H2 / 2) / H2;                                          // 0 bottom .. 1 top
+          const flat = smooth(0.62, 0.97, t);                                   // bag pinches flat toward the seal
+          const belly = 1 - Math.pow(Math.abs(x) / (W2 / 2), 4) * 0.35;         // softer at the sides
+          z *= lerp(belly, 0.06, flat);
+          x *= 1 + Math.sin(t * Math.PI) * 0.03 * (1 - flat);
+          // creases: grain-free noise that grows where the bag flattens
+          const n = Math.sin(x * 0.21 + y * 0.07) * Math.sin(y * 0.33 - x * 0.05) + Math.sin(x * 0.5 + y * 0.42) * 0.4;
+          z += Math.sign(z) * n * (0.6 + flat * 2.2) + (R() - 0.5) * 0.3;
+          p.setXYZ(i, x, y, z);
+        }
+        geo.computeVertexNormals();
+        const bagSide = kraftMat(canvasTexture("bag-side", 256, 512, (c, w, h) => kraft(c, w, h, "#C9A16F", { flute: 0 })), { roughness: 0.95 });
+        const front = canvasTexture("bag-grits", 448, 600, (c, w, h) => {
+          kraft(c, w, h, "#C9A16F", { flute: 0 });
+          const sh = c.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, "rgba(60,35,10,.18)"); sh.addColorStop(0.3, "rgba(0,0,0,0)"); c.fillStyle = sh; c.fillRect(0, 0, w, h);
+          // white sticker label
+          const lx = w * 0.13, ly = h * 0.36, lw = w * 0.74, lh = h * 0.42;
+          c.fillStyle = "rgba(0,0,0,.12)"; c.fillRect(lx + 3, ly + 4, lw, lh);
+          c.fillStyle = "#FAF6EE"; c.fillRect(lx, ly, lw, lh);
+          c.save(); c.translate(lx, ly);
+          c.strokeStyle = "#1F2D52"; c.lineWidth = 2; c.strokeRect(10, 10, lw - 20, lh - 20);
+          small(c, "RED MILL STONEGROUND", lw / 2, lh * 0.17, 17, "#7A4E1E", 0.28);
+          // ear of corn
+          c.save(); c.translate(lw / 2, lh * 0.36);
+          c.fillStyle = "#E2B23B"; c.beginPath(); c.ellipse(0, 0, 40, 12, 0, 0, 7); c.fill();
+          c.fillStyle = "rgba(150,100,20,.5)"; for (let k = -34; k < 36; k += 8) for (let j = -1; j <= 1; j++) c.fillRect(k, j * 6 - 1, 5, 2);
+          c.fillStyle = "#6F8A45"; c.beginPath(); c.moveTo(-40, 0); c.quadraticCurveTo(-10, 22, 30, 14); c.quadraticCurveTo(-10, 12, -40, 0); c.fill();
+          c.restore();
+          serif(c, "Stone-Ground", lw / 2, lh * 0.66, 54, "#1F2D52", true);
+          small(c, "YELLOW CORN GRITS", lw / 2, lh * 0.78, 20, "#1F2D52", 0.22, 800);
+          small(c, "NET WT 2 LB (907 g) · SAVANNAH, GA", lw / 2, lh * 0.9, 12, "#1F2D52", 0.14, 600);
+          c.restore();
+          // heat seal ribs along the top
+          c.fillStyle = "rgba(70,40,10,.22)"; for (let x = 0; x < w; x += 6) c.fillRect(x, h * 0.015, 3, h * 0.07);
+        });
+        const bag = new THREE.Mesh(geo, [bagSide, bagSide, bagSide, bagSide, kraftMat(front, { roughness: 0.93 }), bagSide]);
+        bag.position.y = H2 / 2; g.add(bag);
+        // the seal strip, slightly wider than the bag, with its tear notch
+        const seal = new THREE.Mesh(new THREE.BoxGeometry(W2 + 1.5, 11, 3.4, 1, 1, 1), kraftMat(canvasTexture("seal-strip", 256, 32, (c, w, h) => { kraft(c, w, h, "#BB915F", { flute: 0 }); c.fillStyle = "rgba(60,35,10,.35)"; for (let x = 0; x < w; x += 5) c.fillRect(x, 0, 2, h); })));
+        seal.position.y = H2 + 1; g.add(seal);
+        return { g, h: 157 };
+      },
+
+      // Sweetgrass coaster: one long coil of sweetgrass bound with palmetto
+      // strips, with a ring of darker bulrush, as Gullah Geechee makers sew them
+      coaster() {
+        const g = new THREE.Group();
+        const pitch = 6.3, r0 = 2.5, rMax = 54, tube = 3.25;
+        const turns = (rMax - r0) / pitch;
+        class Spiral extends THREE.Curve {
+          constructor(a, b) { super(); this.a = a; this.b = b; }
+          getPoint(t, o = new THREE.Vector3()) {
+            const th = lerp(this.a, this.b, t) * Math.PI * 2;   // a, b in turns
+            const r = r0 + (th / (Math.PI * 2)) * pitch;
+            return o.set(Math.cos(th) * r, tube, Math.sin(th) * r);
+          }
+        }
+        const grass = (key, base, dark) => {
+          const t = canvasTexture(`grass-${key}`, 512, 64, (c, w, h) => {
+            c.fillStyle = base; c.fillRect(0, 0, w, h);
+            const R = rng(key.length * 9);
+            for (let i = 0; i < 160; i++) { c.fillStyle = `rgba(${R() < 0.5 ? "255,240,200" : "70,50,20"},${0.08 + R() * 0.2})`; c.fillRect(0, R() * h, w, 1 + R() * 2); }   // blades along the coil
+            // palmetto binding: pale wraps crossing the coil
+            for (const x of [60, 300]) { c.fillStyle = "#E6D7AE"; c.save(); c.translate(x, 0); c.transform(1, 0, -0.35, 1, 0, 0); c.fillRect(0, 0, 22, h); c.fillStyle = "rgba(0,0,0,.15)"; c.fillRect(20, 0, 2, h); c.restore(); }
+            c.fillStyle = dark; c.globalAlpha = 0.18; c.fillRect(0, 0, w, h * 0.12); c.fillRect(0, h * 0.88, w, h * 0.12);
+          });
+          t.wrapS = t.wrapT = THREE.RepeatWrapping;
+          return t;
+        };
+        const part = (a, b, key, base, dark) => {
+          const curve = new Spiral(a, b);
+          const len = curve.getLength();
+          const tex = grass(key, base, dark); tex.repeat.set(len / 46, 1);
+          const m = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(40, Math.round(len / 2.2)), tube, 10, false),
+            std({ map: tex, bumpMap: tex, bumpScale: 0.8, roughness: 0.88, envMapIntensity: 0.5 }));
+          g.add(m);
+        };
+        const split1 = turns * 0.42, split2 = turns * 0.6;
+        part(0, split1, "light", "#C2AA6A", "#6E5A2A");
+        part(split1, split2, "rush", "#7A5632", "#3E2A14");
+        part(split2, turns, "light2", "#C6AE6E", "#6E5A2A");
+        // tucked end
+        const end = new THREE.Mesh(new THREE.SphereGeometry(tube, 10, 8), std({ color: srgb("#B49C5E"), roughness: 0.9 }));
+        end.position.set(Math.cos(turns * Math.PI * 2) * rMax, tube, Math.sin(turns * Math.PI * 2) * rMax); g.add(end);
+        g.rotation.x = -0.05;
+        return { g, h: 8, flat: true };
+      },
+
+      // Walking map: accordion-folded, printed on both sides
+      map() {
+        const g = new THREE.Group();
+        const W = 150, H = 100, panels = 3;
+        const mapTex = canvasTexture(`fold-map-${META.num}`, 900, 600, (c, w, h) => {
+          paper(c, w, h, "#F4EFE4");
+          // river along the top
+          c.fillStyle = "#A9C6E6"; c.beginPath(); c.moveTo(0, 0); c.lineTo(w, 0); c.lineTo(w, 52); c.bezierCurveTo(w * 0.7, 74, w * 0.35, 40, 0, 70); c.fill();
+          c.fillStyle = "#4D6E99"; c.font = `italic 400 26px ${SERIF}`; c.textAlign = "center"; c.fillText("Savannah River", w * 0.55, 34);
+          // blocks: the grid of wards, each with its square
+          const bx = 34, by = 96, cw = 96, ch = 84, gap = 12;
+          for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) {
+            const x = bx + i * cw, y = by + j * ch;
+            c.fillStyle = "#E7DCC7"; c.fillRect(x, y, cw - gap, ch - gap);
+            c.fillStyle = "#DCCFB6"; for (let k = 0; k < 4; k++) c.fillRect(x + 4 + k * 21, y + 4, 17, 14);
+            if ((i + j) % 2 === 0 && j < 4) {
+              c.fillStyle = "#A9C08F"; c.fillRect(x + cw / 2 - 20, y + ch / 2 - 18, 34, 30);
+              c.fillStyle = "#7E9C68"; for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(x + cw / 2 - 12 + (k % 2) * 18, y + ch / 2 - 10 + Math.floor(k / 2) * 14, 5, 0, 7); c.fill(); }
+            }
+          }
+          // the park
+          c.fillStyle = "#A9C08F"; c.fillRect(bx + cw * 3, by + ch * 4, cw * 2 - gap, ch - gap);
+          c.fillStyle = "#4D6B3D"; c.font = `italic 400 20px ${SERIF}`; c.fillText("Forsyth Park", bx + cw * 4 - gap / 2, by + ch * 4 + 44);
+          // walking route: dashed line with numbered stops
+          const stops = [[130, 130], [320, 210], [500, 130], [690, 300], [500, 390], [320, 470]];
+          c.strokeStyle = "#C2412D"; c.lineWidth = 5; c.setLineDash([12, 9]); c.beginPath();
+          stops.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.setLineDash([]);
+          stops.forEach(([x, y], k) => { c.fillStyle = "#C2412D"; c.beginPath(); c.arc(x, y, 15, 0, 7); c.fill(); c.fillStyle = "#fff"; c.font = "800 17px Figtree, sans-serif"; c.textBaseline = "middle"; c.fillText(String(k + 1), x, y + 1); c.textBaseline = "alphabetic"; });
+          // title block, compass, scale bar
+          c.fillStyle = "#FBF8F1"; c.fillRect(w - 290, h - 128, 262, 104); c.strokeStyle = "#1F2D52"; c.lineWidth = 2; c.strokeRect(w - 290, h - 128, 262, 104);
+          serif(c, "The Squares", w - 159, h - 76, 40, "#1F2D52", true);
+          small(c, "A WALKING MAP · 2.1 MI", w - 159, h - 46, 14, "#1F2D52", 0.2);
+          c.fillStyle = "#1F2D52"; c.beginPath(); c.moveTo(60, h - 80); c.lineTo(70, h - 40); c.lineTo(60, h - 48); c.lineTo(50, h - 40); c.fill();
+          c.font = "800 16px Figtree"; c.fillText("N", 60, h - 88);
+          c.fillRect(100, h - 44, 120, 4); c.fillStyle = "#F4EFE4"; c.fillRect(160, h - 43, 60, 2);
+          // fold shading: each panel catches the light a little differently
+          for (let k = 0; k < panels; k++) { const gr = c.createLinearGradient(k * w / panels, 0, (k + 1) * w / panels, 0); gr.addColorStop(0, k % 2 ? "rgba(0,0,0,.07)" : "rgba(255,255,255,.06)"); gr.addColorStop(1, k % 2 ? "rgba(255,255,255,.03)" : "rgba(0,0,0,.08)"); c.fillStyle = gr; c.fillRect(k * w / panels, 0, w / panels, h); }
+        });
+        const backTex = canvasTexture(`fold-map-back-${META.num}`, 900, 600, (c, w, h) => {
+          paper(c, w, h, "#1F2D52");
+          c.fillStyle = "rgba(255,255,255,.04)"; c.fillRect(0, 0, w, h);
+          serif(c, "Savannah", w * 5 / 6, h * 0.48, 64, "#F4E9D6", true);
+          small(c, "WALKING MAP OF THE SQUARES", w * 5 / 6, h * 0.58, 16, "#F7B731", 0.24);
+        });
+        // a plane folded like an accordion (zig-zag along x)
+        const geo = new THREE.PlaneGeometry(W, H, panels * 8, 1);
+        geo.rotateX(-Math.PI / 2);
+        const pp = geo.attributes.position;
+        for (let i = 0; i < pp.count; i++) {
+          const u = (pp.getX(i) + W / 2) / (W / panels);
+          pp.setY(i, Math.abs((u % 2) - 1) * 7 + 1);   // zig-zag: ridges and valleys at the folds
+        }
+        geo.computeVertexNormals();
+        const paperBump = grain("map", 256, 256, 0.3);
+        g.add(new THREE.Mesh(geo, std({ map: mapTex, roughness: 0.78, bumpMap: paperBump, bumpScale: 0.1, side: THREE.FrontSide })));
+        g.add(new THREE.Mesh(geo, std({ map: backTex, roughness: 0.78, side: THREE.BackSide })));
+        return { g, h: 8, flat: true };
+      },
+
+      // Field guide: a paperback with a matte cover, page block and a ribbon
+      guide() {
+        const g = new THREE.Group();
+        const cover = canvasTexture(`guide-${META.num}`, 440, 640, (c, w, h) => {
+          paper(c, w, h, "#1D2B55");
+          const gr = c.createLinearGradient(0, 0, w, h); gr.addColorStop(0, "rgba(255,255,255,.07)"); gr.addColorStop(1, "rgba(0,0,0,.14)");
+          c.fillStyle = gr; c.fillRect(0, 0, w, h);
+          frame(c, w, h, 22, "rgba(247,183,49,.85)", 2);
+          small(c, `MARLOWBY FIELD GUIDES · NO. ${META.num}`, w / 2, h * 0.1, 14, "#F7B731", 0.26);
+          serif(c, META.city, w / 2, h * 0.27, 84, "#F4E9D6", true);
+          small(c, "A FIELD GUIDE TO THE CITY", w / 2, h * 0.34, 16, "#F4E9D6", 0.24, 600);
+          // a live oak with moss, drawn in two inks
+          c.save(); c.translate(w / 2, h * 0.72);
+          c.strokeStyle = "#F4E9D6"; c.lineCap = "round";
+          const branch = (x, y, a, len, wdt, d) => {
+            if (d === 0 || len < 6) return;
+            const x2 = x + Math.cos(a) * len, y2 = y + Math.sin(a) * len;
+            c.lineWidth = wdt; c.beginPath(); c.moveTo(x, y); c.lineTo(x2, y2); c.stroke();
+            if (d < 3) { c.strokeStyle = "rgba(175,200,150,.55)"; c.lineWidth = 1.5; for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(x2 - 4 + k * 4, y2); c.lineTo(x2 - 5 + k * 4, y2 + 14 + k * 5); c.stroke(); } c.strokeStyle = "#F4E9D6"; }
+            branch(x2, y2, a - 0.42, len * 0.74, wdt * 0.66, d - 1);
+            branch(x2, y2, a + 0.38, len * 0.7, wdt * 0.66, d - 1);
+          };
+          c.lineWidth = 14; c.beginPath(); c.moveTo(0, 80); c.lineTo(0, 10); c.stroke();
+          branch(0, 10, -Math.PI / 2 - 0.9, 70, 10, 6); branch(0, 10, -Math.PI / 2 + 0.9, 70, 10, 6); branch(0, 10, -Math.PI / 2, 46, 9, 5);
+          c.restore();
+          small(c, "PLACES · MAKERS · SQUARES · FOOD", w / 2, h * 0.93, 13, "#F4E9D6", 0.2, 600);
+        });
+        const edge = canvasTexture("page-edge", 256, 32, (c, w, h) => { c.fillStyle = "#F1EBDD"; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 1.6) { c.fillStyle = `rgba(120,100,70,${0.08 + Math.random() * 0.1})`; c.fillRect(0, y, w, 0.6); } });
+        const pages = std({ map: edge, roughness: 0.95 });
+        const coverMat = std({ map: cover, roughness: 0.7, bumpMap: grain("cover", 256, 256, 0.25), bumpScale: 0.12 });
+        const navy = std({ color: srgb("#1D2B55"), roughness: 0.7 });
+        // page block, slightly smaller than the covers
+        const block = new THREE.Mesh(new THREE.BoxGeometry(106, 8.4, 156), [pages, navy, pages, pages, pages, pages]);
+        block.position.set(1, 5.2, 0); g.add(block);
+        const sheet = (y, mat) => { const m = new THREE.Mesh(new THREE.RoundedBoxGeometry(110, 1.1, 160, 2, 0.5), mat); m.position.y = y; g.add(m); };
+        sheet(10, [navy, navy, coverMat, navy, navy, navy]);
+        sheet(0.55, navy);
+        // rounded spine
+        const spine = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.2, 160, 16, 1, true, Math.PI, Math.PI), navy);
+        spine.rotation.x = Math.PI / 2; spine.position.set(-55, 5.3, 0); spine.scale.set(0.5, 1, 1); g.add(spine);
+        // ribbon marker poking out of the bottom
+        const ribbon = new THREE.Mesh(new THREE.PlaneGeometry(5, 26), std({ color: srgb("#F7B731"), roughness: 0.45, side: THREE.DoubleSide }));
+        ribbon.rotation.x = -Math.PI / 2 + 0.25; ribbon.position.set(18, 4.5, 88); g.add(ribbon);
+        return { g, h: 11, flat: true };
+      },
+    };
+    // where each thing sits in the fill (x, y, z, yaw, tilt)
+    const NEST = {
+      praline: [-108, 52, -58, 0.4, 0.05], candle: [-12, 50, -64, -0.3, -0.06], sauce: [104, 34, -60, 0.2, 0.1],
+      grits: [100, 32, 55, -0.25, -0.1], coaster: [-100, 118, 56, 0, 0.16], map: [-10, 124, 36, 0.15, 0.1], guide: [10, 132, 4, -0.42, 0.06],
+    };
+    const goods = (ITEMS.length ? ITEMS : Object.keys(NEST).map((key) => ({ key }))).filter((it) => MAKERS[it.key] && NEST[it.key]).map((it, i) => {
+      const made = MAKERS[it.key]();
+      made.g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      const holder = new THREE.Group();
+      holder.add(made.g);
+      made.g.position.y = -made.h / 2;                // spin about the middle
+      const [x, y, z, yaw, tilt] = NEST[it.key];
+      holder.userData = { it, i, h: made.h, vh: made.flat ? ({ guide: 160, map: 100, coaster: 110 }[it.key] || 100) : made.h, flat: !!made.flat, lift: (made.lift || []).map(([ob, dy]) => ({ ob, dy, y0: ob.position.y })), nest: new THREE.Vector3(x, y + made.h / 2, z), yaw, tilt, hot: 0 };
+      holder.position.copy(holder.userData.nest);
+      carton.add(holder);
+      return holder;
+    });
+
+    /* ---- the month's skyline, rising out of the open box at the end ---- */
+    const RIM = H - 2;
     const rimClip = new THREE.Plane(new THREE.Vector3(0, 1, 0), -RIM);
-    const cityMat = (hex, rough = 0.82) =>
-      std({ color: srgb(hex), roughness: rough, envMapIntensity: 0.9, clippingPlanes: [rimClip] });
-
+    const cityMat = (hex, rough = 0.82) => std({ color: srgb(hex), roughness: rough, envMapIntensity: 0.9, clippingPlanes: [rimClip] });
     const matCache = new Map();
-    const mat = (hex, rough = 0.82) => {
-      const k = hex + rough;
-      if (!matCache.has(k)) matCache.set(k, cityMat(hex, rough));
-      return matCache.get(k);
-    };
+    const cmat = (hex, rough = 0.82) => { const k = hex + rough; if (!matCache.has(k)) matCache.set(k, cityMat(hex, rough)); return matCache.get(k); };
     const city = new THREE.Group();
     const geoCache = new Map();
     const geo = (key, make) => { if (!geoCache.has(key)) geoCache.set(key, make()); return geoCache.get(key); };
-
-    // The kit every skyline in js/skylines.js is built from. Everything is clipped
-    // at the carton rim, so a skyline is only ever seen rising out of the box.
-    const K = window.makeSkylineKit({ THREE, parent: city, mat, geo, DEG });
-
+    const K = {
+      THREE, DEG, mat: cmat,
+      // printed card stock, like a pop-up book: matte, warm, a little uneven
+      M: {
+        STONE: cmat("#F1E9DA", 0.95), WHITE: cmat("#FBF8F1", 0.92), BRICK: cmat("#D8BE98", 0.95), DEEP: cmat("#3F6FD1", 0.9),
+        GLASS: cmat("#8FB3EA", 0.85), NAVY: cmat("#1F3272", 0.9), GOLD: cmat("#F2B035", 0.8), INK: cmat("#14234F", 0.92),
+        LEAF: cmat("#8FAE7C", 0.95), TRUNK: cmat("#8A6A4A", 0.95), SKY: cmat("#AFCBF3", 0.92), SNOW: cmat("#FFFFFF", 0.9),
+        ADOBE: cmat("#E2BF97", 0.97), CLAY: cmat("#CF946B", 0.97), BARN: cmat("#B9573F", 0.92), ROCK: cmat("#CFC4B2", 0.97),
+      },
+      add(mesh, x, y, z = 0) { mesh.position.set(x, y, z); mesh.castShadow = true; city.add(mesh); return mesh; },
+      box(w, h, d, m) { return new THREE.Mesh(geo(`b${w}|${h}|${d}`, () => Math.min(w, h, d) < 8 ? new THREE.BoxGeometry(w, h, d) : new THREE.RoundedBoxGeometry(w, h, d, 2, 1.6)), m); },
+      cyl(rt, rb, h, m, seg = 24) { return new THREE.Mesh(geo(`c${rt}|${rb}|${h}|${seg}`, () => new THREE.CylinderGeometry(rt, rb, h, seg)), m); },
+      cone(r, h, m, seg = 4) { return new THREE.Mesh(geo(`k${r}|${h}|${seg}`, () => new THREE.ConeGeometry(r, h, seg)), m); },
+      sphere(r, m, seg = 20) { return new THREE.Mesh(geo(`s${r}|${seg}`, () => new THREE.SphereGeometry(r, seg, Math.round(seg * 0.7))), m); },
+      dome(r, m) { return new THREE.Mesh(geo(`d${r}`, () => new THREE.SphereGeometry(r, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2)), m); },
+      prism(pts, depth, m) {
+        return new THREE.Mesh(geo(`p${pts.join()}|${depth}`, () => {
+          const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
+          const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false });
+          g.translate(0, 0, -depth / 2); return g;
+        }), m);
+      },
+      windows(x, w, h, z, { from = 14, step = 22, m = null } = {}) {
+        for (let y = from; y < h - 8; y += step) K.add(K.box(Math.max(4, w * 0.5), 6, 1.6, m || K.M.INK), x, y, z);
+      },
+    };
+    K.tree = (x, s = 1, z = 6) => { K.add(K.box(8 * s, 40 * s, 8 * s, K.M.TRUNK), x, 20 * s, z); K.add(K.sphere(Math.round(22 * s), K.M.LEAF), x, 52 * s, z).scale.y = 0.85; };
+    K.pine = (x, s = 1, z = 0) => { K.add(K.box(6 * s, 18 * s, 6 * s, K.M.TRUNK), x, 9 * s, z); K.add(K.cone(Math.round(17 * s), Math.round(58 * s), K.M.LEAF, 7), x, 46 * s, z); };
+    K.mountain = (x, w, h, z, m, seg = 5, snow = 0) => {
+      const mt = K.add(K.cone(Math.round(w / 2), h, m, seg), x, h / 2, z); mt.rotation.y = 0.3;
+      if (snow) K.add(K.cone(Math.round((w / 2) * snow), Math.round(h * snow), K.M.SNOW, seg), x, h - (h * snow) / 2 + 0.5, z).rotation.y = 0.3;
+      return mt;
+    };
+    K.gable = (x, w, h, d, wall, roof, z = 0, pitch = 0.55) => {
+      K.add(K.box(w, h, d, wall), x, h / 2, z);
+      const rr = (w / 2) * pitch * 2;
+      K.add(K.prism([[-w / 2 - 2, 0], [w / 2 + 2, 0], [0, rr]], d + 4, roof), x, h, z);
+    };
     SKYLINE(K);
-
-    // the three amber sparks from the logo, above the rooftops
     const sparks = [];
     [[-96, 252, -24], [-6, 268, 0], [84, 252, 24]].forEach(([x, y, rot]) => {
-      const sp = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 20, 10),
-        std({ color: srgb(C.amber), roughness: 0.4, clippingPlanes: [rimClip] }));
-      sp.position.set(x, y, 10);
-      sp.rotation.z = rot * DEG;
+      const sp = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 20, 10), std({ color: srgb(C.amber), roughness: 0.4, clippingPlanes: [rimClip] }));
+      sp.position.set(x, y, 10); sp.rotation.z = rot * DEG; sp.userData.baseY = y;
       city.add(sp); sparks.push(sp);
-      sp.userData.baseY = y;
     });
-
-    const CITY_DOWN = -H * 1.45;       // fully below the rim, and clipped besides
-    const CITY_UP = H / 2 - 8;         // seated in the mouth, rooftops clear
+    const CITY_SCALE = 1.2;
+    const CITY_UP = RIM - 10, CITY_DOWN = RIM - 420;
+    city.scale.setScalar(CITY_SCALE);
     city.position.y = CITY_DOWN;
-    root.add(city);
+    city.visible = false;   // the skyline stays built for the product shots; the box now holds a toaster
 
-    // ---- the boxes that fall off the skyline ----
-    let rainMeta = [SHELF[0].meta, SHELF[1].meta, SHELF[2].meta, SHELF[3].meta, SAVANNAH];
-    try { if (ds.rain) rainMeta = JSON.parse(ds.rain); } catch (e) { /* keep the default */ }
-    const RAIN = [
-      { x: -150, z: 40, delay: 0.00, spin: 1.0 }, { x: 140, z: -20, delay: 0.14, spin: -0.8 },
-      { x: -96, z: -60, delay: 0.28, spin: 0.7 }, { x: 186, z: 60, delay: 0.42, spin: -1.1 },
-      { x: -196, z: -34, delay: 0.56, spin: 0.9 },
-    ].map((c, i) => ({ ...c, meta: rainMeta[i % rainMeta.length] }));
-    const rain = RAIN.map((cfg) => {
-      const b = makeBox(cfg.meta, { w: 58, h: 40, d: 44 });
-      b.visible = false;
-      root.add(b);
-      return { mesh: b, cfg };
+    /* ---- the toaster: sits in the box under the fill, comes up at the end and
+       pops out a photo card of the month's city ---- */
+    const clipMat = (Ctor, o) => new Ctor(Object.assign({ clippingPlanes: [rimClip] }, o));
+    const enamel = clipMat(THREE.MeshPhysicalMaterial, { color: srgb("#DCC9A4"), roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.06, bumpMap: grain("enamel", 256, 256, 0.18), bumpScale: 0.04, envMapIntensity: 1.1 });
+    const chrome = clipMat(THREE.MeshStandardMaterial, { color: srgb("#F2F3F5"), metalness: 1, roughness: 0.1, envMapIntensity: 2.2, roughnessMap: grain("brush", 256, 256, 0.25, true) });
+    const blackPlastic = clipMat(THREE.MeshStandardMaterial, { color: srgb("#17181A"), roughness: 0.55 });
+    const TW = 264, TD = 150, TH = 178;
+    const toaster = new THREE.Group();
+    const rb = (w, h, d, rad, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.RoundedBoxGeometry(w, h, d, 3, rad), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; toaster.add(m); return m; };
+    rb(TW + 8, 12, TD + 8, 4, chrome, 0, 6, 0);                       // chrome plinth
+    rb(TW, TH - 12, TD, 24, enamel, 0, 12 + (TH - 12) / 2, 0);        // enamel shell
+    rb(TW + 1.6, 7, TD + 1.6, 24, chrome, 0, 30, 0);                  // chrome belt
+    [-30, 30].forEach((z) => {                                        // two slots with chrome surrounds
+      rb(214, 4, 40, 6, chrome, 0, TH + 0.4, z);
+      rb(200, 4.6, 22, 3, blackPlastic, 0, TH + 0.8, z);
     });
+    rb(2.4, 74, 9, 1, blackPlastic, TW / 2 + 0.6, 82, 0);             // lever track on the side
+    const lever = rb(34, 14, 28, 5, chrome, TW / 2 + 16, 52, 0);
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(15, 16, 11, 40), chrome);
+    knob.rotation.x = Math.PI / 2; knob.position.set(TW / 2 - 44, 60, TD / 2 + 4); toaster.add(knob);
+    rb(3, 10, 2, 1, blackPlastic, TW / 2 - 44, 70, TD / 2 + 10);      // knob pointer
+    const badge = new THREE.Mesh(new THREE.PlaneGeometry(96, 24), clipMat(THREE.MeshStandardMaterial, { metalness: 0.9, roughness: 0.25, map: canvasTexture("toaster-badge", 384, 96, (c, w, h) => {
+      const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#F4F5F6"); gr.addColorStop(0.5, "#A9AEB4"); gr.addColorStop(1, "#E9EBED");
+      c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      c.fillStyle = "#1F2D52"; c.textAlign = "center"; c.textBaseline = "middle"; spaced(c, "MARLOWBY", w / 2, h / 2 + 2, 42, 900, 0.22, "Nunito");
+    }) }));
+    badge.position.set(-30, 96, TD / 2 + 0.6); toaster.add(badge);
+    rb(70, 6, 6, 2, blackPlastic, 0, 18, TD / 2 + 3);                // crumb tray pull
+    const TOAST_UP = RIM - 62, TOAST_DOWN = RIM - 340;
+    toaster.position.y = TOAST_DOWN; toaster.visible = false;
+    carton.add(toaster);
+
+    // the card: a postcard-weight photo print. The photo comes from img/cities/
+    // when the build found one (data-photo); until then a painted stand-in.
+    const CW = 176, CH = 118;
+    const cardCanvas = document.createElement("canvas"); cardCanvas.width = 1056; cardCanvas.height = 708;
+    const cardTex = new THREE.CanvasTexture(cardCanvas); cardTex.encoding = THREE.sRGBEncoding; cardTex.anisotropy = 8;
+    const drawCard = (img) => {
+      const c = cardCanvas.getContext("2d"), w = cardCanvas.width, h = cardCanvas.height, B = 28, BB = 92;
+      paper(c, w, h, "#FBF8F2");
+      const pw = w - B * 2, ph = h - B - BB;
+      c.save(); c.beginPath(); c.rect(B, B, pw, ph); c.clip();
+      if (img) {
+        const k = Math.max(pw / img.naturalWidth, ph / img.naturalHeight);
+        c.drawImage(img, B + (pw - img.naturalWidth * k) / 2, B + (ph - img.naturalHeight * k) / 2, img.naturalWidth * k, img.naturalHeight * k);
+      } else {
+        // stand-in: dusk over a square, live oaks hung with moss
+        const sky = c.createLinearGradient(0, B, 0, B + ph); sky.addColorStop(0, "#5B78B4"); sky.addColorStop(0.55, "#E9A77A"); sky.addColorStop(1, "#F6D8A8");
+        c.fillStyle = sky; c.fillRect(B, B, pw, ph);
+        const R = rng(42);
+        for (let k = 0; k < 7; k++) {
+          const x = B + (k / 6) * pw + (R() - 0.5) * 60, top = B + ph * (0.2 + R() * 0.15);
+          c.fillStyle = "#2B3326";
+          c.beginPath(); c.ellipse(x, top + 40, 150 + R() * 60, 70 + R() * 20, 0, 0, 7); c.fill();
+          c.fillRect(x - 8, top + 60, 16, ph);
+          c.strokeStyle = "rgba(120,135,105,.55)"; c.lineWidth = 3;
+          for (let m = 0; m < 26; m++) { const mx = x - 150 + R() * 300, my = top + 60 + R() * 40; c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + (R() - 0.5) * 6, my + 30 + R() * 70); c.stroke(); }
+        }
+        c.fillStyle = "#3A3A30"; c.fillRect(B, B + ph * 0.86, pw, ph * 0.14);
+      }
+      c.restore();
+      // print edge shadow and the caption strip
+      c.strokeStyle = "rgba(0,0,0,.08)"; c.lineWidth = 2; c.strokeRect(B, B, pw, ph);
+      c.fillStyle = "#1F2D52"; c.textAlign = "left"; c.textBaseline = "alphabetic";
+      c.font = `italic 400 54px ${SERIF}`; c.fillText(`${META.city}, ${META.stateName || ""}`.replace(/, $/, ""), B, h - 30);
+      c.textAlign = "right"; spaced(c, `BOX NO. ${META.num}`, w - B, h - 38, 20, 800, 0.24);
+      cardTex.needsUpdate = true;
+    };
+    drawCard(null);
+    if (ds.photo) { const im = new Image(); im.onload = () => drawCard(im); im.src = ds.photo; }
+    const cardBack = canvasTexture(`card-back-${META.num}`, 528, 354, (c, w, h) => {
+      paper(c, w, h, "#FBF8F2");
+      c.strokeStyle = "rgba(31,45,82,.35)"; c.lineWidth = 2; c.beginPath(); c.moveTo(w / 2, 30); c.lineTo(w / 2, h - 30); c.stroke();
+      for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(w / 2 + 24, 150 + k * 40); c.lineTo(w - 30, 150 + k * 40); c.stroke(); }
+      c.strokeStyle = "#1F2D52"; c.strokeRect(w - 100, 28, 70, 84);
+      c.fillStyle = "#1F2D52"; c.textAlign = "left"; spaced(c, `MARLOWBY · BOX NO. ${META.num}`, 30, 50, 14, 800, 0.2);
+      c.font = `italic 400 30px ${SERIF}`; c.fillText(`Hello from ${META.city}.`, 30, 110);
+      if (ds.credit) { c.font = "600 11px Figtree, sans-serif"; c.fillText(ds.credit, 30, h - 28); }
+    });
+    const edgeMat = std({ color: srgb("#F3EFE6"), roughness: 0.9 });
+    const card = new THREE.Mesh(new THREE.BoxGeometry(CW, CH, 1.4), [edgeMat, edgeMat, edgeMat, edgeMat,
+      new THREE.MeshPhysicalMaterial({ map: cardTex, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35 }), std({ map: cardBack, roughness: 0.85 })]);
+    card.castShadow = true;
+    // glare for the 3D tilt: a soft light that follows the pointer across the print
+    const glare = new THREE.Mesh(new THREE.PlaneGeometry(CW, CH), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uPos: { value: new THREE.Vector2(0.5, 0.5) }, uAmt: { value: 0 } },
+      vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
+      fragmentShader: "uniform vec2 uPos; uniform float uAmt; varying vec2 vUv; void main(){ vec2 d = (vUv - uPos) * vec2(1.5, 1.0); float a = smoothstep(0.75, 0.0, length(d)) * uAmt; gl_FragColor = vec4(vec3(1.0), a); }",
+    }));
+    glare.position.z = 0.8; card.add(glare);
+    card.visible = false;
+    carton.add(card);
+    const cardAim = new THREE.Object3D(); carton.add(cardAim);
+    const qUp = new THREE.Quaternion(), qTilt = new THREE.Quaternion(), eTilt = new THREE.Euler();
+    const tilt = { x: 0, y: 0, tx: 0, ty: 0, hot: 0, gx: 0.5, gy: 0.5 };
+
+    /* ---- home page: the balloons that bring the box down, and the dust it kicks up ---- */
+    const SKY_Y = 1150, BK = 2.3;                       // start height (mm); balloon scale for this box
+    let balloons = null;
+    const dust = [];
+    if (DROP) {
+      balloons = makeBalloons();
+      balloons.scale.setScalar(BK);
+      balloons.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+      scene.add(balloons);
+      const puff = canvasTexture("dust-puff", 128, 128, (g, w, h) => {
+        const gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+        gr.addColorStop(0, "rgba(214,196,170,.55)"); gr.addColorStop(1, "rgba(214,196,170,0)");
+        g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      });
+      for (let i = 0; i < 16; i++) {
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false, opacity: 0 }));
+        const a = (i / 16) * Math.PI * 2;
+        sp.userData = { dx: Math.cos(a), dz: Math.sin(a), sp: 0.7 + ((i * 37) % 10) / 20 };
+        scene.add(sp); dust.push(sp);
+      }
+    }
+
+    /* ---- HUD: step cards, rail, labels ---- */
+    const cards = [...sec.querySelectorAll(".os-card")];
+    const railBtns = [...sec.querySelectorAll(".open-rail button")];
+    const labelsEl = sec.querySelector(".open-labels");
+    const labels = goods.map((h) => {
+      const it = h.userData.it;
+      if (!it.name || !labelsEl) return null;
+      const el = document.createElement("div");
+      el.className = "ol-label";
+      el.style.setProperty("--d", `${h.userData.i * 40}ms`);
+      el.innerHTML = `<span class="ol-cat"><i>${String(h.userData.i + 1).padStart(2, "0")}</i>${it.cat}</span><b>${it.name}</b><span class="ol-mk">${it.maker}</span>`;
+      labelsEl.appendChild(el);
+      return el;
+    });
+    // leader lines from a dot on each item down to its label
+    const SVGNS = "http://www.w3.org/2000/svg", anchorV = new THREE.Vector3();
+    const leaders = labelsEl ? document.createElementNS(SVGNS, "svg") : null;
+    const leadEls = labels.map((el, i) => {
+      if (!el || !leaders) return null;
+      const gEl = document.createElementNS(SVGNS, "g");
+      gEl.style.setProperty("--d", `${i * 40}ms`);
+      gEl.innerHTML = '<line pathLength="1"></line><circle r="3.5"></circle>';
+      leaders.appendChild(gEl);
+      return gEl;
+    });
+    if (leaders) { leaders.setAttribute("class", "open-leaders"); leaders.setAttribute("aria-hidden", "true"); labelsEl.prepend(leaders); }
+    let stepOn = 0;
+    if (DROP) { cards.forEach((c) => c.classList.remove("is-on")); stepOn = -1; }
+    const setStep = (i) => {
+      if (i === stepOn) return;
+      cards.forEach((c, k) => { c.classList.toggle("is-on", k === i); c.classList.toggle("is-past", k < i); });
+      railBtns.forEach((b, k) => { b.classList.toggle("is-on", k === i); b.classList.toggle("is-past", k < i); });
+      stepOn = i;
+    };
+    railBtns.forEach((b, k) => { if (k === 0 && !DROP) b.classList.add("is-on"); });
+    railBtns.forEach((b) => b.addEventListener("click", () => {
+      const at = (STEPS[Number(b.dataset.step)] || { at: 0 }).at;
+      const st = stage.getBoundingClientRect();
+      const travel = Math.max(1, st.height - sticky.clientHeight);
+      const y = window.scrollY + st.top + (at + 0.02) * travel;
+      if (window.marlowbyLenis) window.marlowbyLenis.scrollTo(y, { duration: 1.4 }); else window.scrollTo({ top: y, behavior: "smooth" });
+    }));
+
+    /* ---- pointer: the camera follows your head a little; items answer hover ---- */
+    const pointer = { x: 0, y: 0, sx: 0, sy: 0, nx: 0, ny: 0, inside: false };
+    const ray = new THREE.Raycaster();
+    let hot = null;
+    sticky.addEventListener("pointermove", (e) => {
+      const b = sticky.getBoundingClientRect();
+      pointer.nx = ((e.clientX - b.left) / b.width) * 2 - 1;
+      pointer.ny = -(((e.clientY - b.top) / b.height) * 2 - 1);
+      pointer.inside = true;
+    });
+    sticky.addEventListener("pointerleave", () => { pointer.inside = false; pointer.nx = pointer.ny = 0; });
+
+    /* ---- camera path ---- */
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const PATH = [
+      [0.00, V(0, 640, 940), V(0, 100, 0)],
+      [0.10, V(-60, 600, 720), V(0, 150, 0)],
+      [0.27, V(40, 620, 640), V(0, 140, 0)],
+      [0.46, V(0, 820, 400), V(0, 70, 0)],
+      [0.54, V(0, 760, 430), V(0, 90, 0)],
+      [0.64, V(0, 500, 1060), V(0, 265, 0)],
+      [0.80, V(0, 500, 1060), V(0, 265, 0)],
+      [0.87, V(0, 720, 560), V(0, 130, 0)],
+      [0.95, V(0, 560, 980), V(0, 300, 0)],
+      [1.00, V(0, 520, 1120), V(0, 345, 0)],
+    ];
+    const camPos = V(0, 0, 0), camLook = V(0, 0, 0), tmp = V(0, 0, 0);
+    function pathAt(o) {
+      let i = 0;
+      while (i < PATH.length - 2 && o > PATH[i + 1][0]) i++;
+      const [a, pa, la] = PATH[i], [b, pb, lb] = PATH[i + 1];
+      const t = smooth(a, b, o);
+      camPos.copy(pa).lerp(pb, t); camLook.copy(la).lerp(lb, t);
+    }
+
+    // where each thing comes to rest after it is tossed out: a loose spread at
+    // different heights and depths, every one turned its own way
+    let aspect = 1;
+    const ORDER = [0, 3, 1, 5, 2, 6, 4], HI = [55, -5, 110, 15, 90, 0, 45], DEEP = [40, 150, -20, 110, 0, 140, 60];
+    function flingFor(i) {
+      const R = rng(97 + i * 13);
+      return { t0: 0.545 + ORDER[i % 7] * 0.0075 + R() * 0.004, dur: 0.05 + R() * 0.025, arc: 120 + R() * 110,
+        sx: (R() - 0.5) * 2.4, sy: (R() - 0.5) * 3.2, sz: (R() - 0.5) * 1.6,
+        rx: (R() - 0.5) * 0.3, ry: (R() - 0.5) * 0.7, rz: (R() - 0.5) * 0.32, jx: R() - 0.5, jy: R() - 0.5, ph: R() * 6 };
+    }
+    function spot(i, n, vh, f) {
+      if (aspect >= 1.25) {
+        const span = aspect < 1.55 ? 860 : 960;
+        const x = (n > 1 ? (i / (n - 1) - 0.5) * span : 0) + f.jx * 50;
+        return V(x, 290 + vh / 2 + HI[i % 7] * 0.9, DEEP[i % 7] - Math.abs(x) * 0.15);
+      }
+      const th = n > 1 ? (i / (n - 1) - 0.5) * 2 * 1.38 : 0;          // narrow screens: an arch over the box
+      const rx = aspect < 0.8 ? 270 : 345, ry = aspect < 0.8 ? 300 : 235;
+      return V(Math.sin(th) * rx + f.jx * 30, 250 + Math.cos(th) * ry + vh / 2 + f.jy * 40, 90 - Math.abs(Math.sin(th)) * 40 + f.jy * 60);
+    }
+    const easeOutBack = (x) => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+    const elastic = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(2, -9 * x) * Math.cos(x * Math.PI * 2.6);
 
     let prog = null;
     function render(now, snap) {
-      // Progress has to track the window where the canvas is actually pinned:
-      // from the stage reaching the top of the viewport until its bottom does.
-      // Measuring against the whole section ran the last of the sequence after
-      // the canvas had already unstuck and was scrolling away.
+      // progress tracks the window where the sticky frame is pinned
       const st = stage.getBoundingClientRect();
-      const travel = Math.max(1, st.height - canvas.clientHeight);
+      const travel = Math.max(1, st.height - sticky.clientHeight);
       const raw = clamp(-st.top / travel);
-      const target = reduce ? 0.62 : raw;
+      const target = reduce ? DROP + 0.7 * (1 - DROP) : raw;
       if (prog === null || snap || reduce) prog = target;
-      else prog += (target - prog) * 0.12;
-      const o = prog, t = now / 1000;
+      else prog += (target - prog) * 0.1;
+      const G = prog, t = now / 1000;
+      const o = DROP ? clamp((G - DROP) / (1 - DROP)) : G;   // progress of the unboxing itself
 
-      // 1. the flaps fold back
-      const open = easeOut(smooth(0.06, 0.40, o));
-      flaps.forEach((f) => {
-        const a = open * 158 * DEG * f.userData.sign;
-        if (f.userData.axis === "z") f.rotation.x = a;
-        else f.rotation.z = -a;
+      // 0. home page: the box comes down out of the sky on its balloons
+      let dropCam = 1;
+      if (DROP) {
+        const fall = smooth(0.02, DROP * 0.74, G);
+        const land = smooth(DROP * 0.72, DROP * 0.84, G);
+        const release = smooth(DROP * 0.76, DROP * 1.02, G);
+        const ef = easeInOut(fall), loose = 1 - ef;
+        const bob = reduce ? 0 : Math.sin(t * 1.6) * 10 * loose;
+        carton.position.set(Math.sin(fall * Math.PI) * -60, MAT + SKY_Y * (1 - ef) + bob, 0);
+        carton.rotation.z = (reduce ? 0 : Math.sin(t * 1.1) * 0.035) * loose + Math.sin(fall * Math.PI * 2.5) * 0.07 * loose;
+        carton.rotation.y = lerp(-0.55, 0, easeOut(fall)) + Math.sin(fall * Math.PI * 2) * 0.22 * loose;
+        const squash = Math.sin(land * Math.PI) * 0.04;
+        carton.scale.set(1 + squash * 0.5, 1 - squash, 1 + squash * 0.5);
+        balloons.visible = release < 0.999;
+        balloons.position.set(carton.position.x + release * 260, carton.position.y + H + 2 * T + 8 - 58 * BK + release * release * 2600, carton.position.z - release * 300);
+        balloons.rotation.set(0, carton.rotation.y * (1 - release), carton.rotation.z * 0.6 + release * 0.25);
+        balloons.userData.mats.forEach((m) => { m.opacity = 1 - release * release; });
+        if (!reduce) balloons.userData.sway.forEach((b) => {
+          b.obj.position.y = b.base.y + Math.sin(t * 1.1 + b.ph) * 3.5;
+          b.obj.rotation.z = Math.sin(t * 0.8 + b.ph) * 0.07;
+        });
+        const puffT = smooth(DROP * 0.72, DROP * 1.05, G);
+        dust.forEach((d) => {
+          const u = d.userData, rr = 150 + puffT * 260 * u.sp;
+          d.position.set(u.dx * rr * 1.2, MAT + 10 + puffT * 60 * u.sp, u.dz * rr);
+          const sz = 90 + puffT * 260 * u.sp; d.scale.set(sz, sz, 1);
+          d.material.opacity = puffT > 0 && puffT < 1 ? Math.sin(puffT * Math.PI) * 0.6 : 0;
+          d.visible = d.material.opacity > 0.01;
+        });
+        dropCam = smooth(0.02, DROP * 0.92, G);
+        sticky.style.setProperty("--intro", (1 - smooth(0.005, 0.05, G)).toFixed(3));
+        sticky.classList.toggle("intro-gone", G > 0.045);
+      }
+
+      // 1. the cutter comes in and slits the tape
+      const cutIn = smooth(0.08, 0.13, o), cut = smooth(0.13, 0.25, o), cutOut = smooth(0.25, 0.3, o);
+      const tipX = lerp(-W / 2 - 20, W / 2 + 20, cut);
+      cutter.visible = cutIn > 0.001 && cutOut < 0.999;
+      cutter.position.set(tipX - 52 + cutOut * 120, H + T * 2 + 20 + (1 - cutIn) * 160 + cutOut * 220 - Math.sin(cut * Math.PI) * 4, 4 + (1 - cutIn) * 80);
+      cutter.rotation.set(-0.2, 0.15 - cutOut * 0.6, -0.5 + cutIn * 0.18);
+      const slitLen = clamp(tipX + W / 2, 0.01, W);
+      slit.scale.x = slitLen; slit.position.x = -W / 2 + slitLen / 2;
+      slit.visible = cut > 0.001 && o < 0.31;
+
+      // 2. the long flaps fold out, then the short ones
+      const fold = (a, b, max) => max * easeOutBack(clamp((o - a) / (b - a)));
+      fFront.rotation.x = fold(0.29, 0.38, 205) * DEG;
+      fBack.rotation.x = -fold(0.31, 0.40, 205) * DEG;
+      fLeft.rotation.z = fold(0.37, 0.45, 200) * DEG;
+      fRight.rotation.z = -fold(0.38, 0.46, 200) * DEG;
+
+      // 3. the tissue parts
+      tissue.forEach((p) => { p.rotation.z = p.userData.sign * -fold(0.46, 0.54, 158) * DEG; });   // folded back over the walls
+
+      // 4. tossed out: each thing leaves the box on its own arc and its own
+      //    beat, tumbling, and settles in a loose spread; later it is tossed back in
+      const back = smooth(0.79, 0.855, o);
+      goods.forEach((h, i) => {
+        const u = h.userData, f = u.fling || (u.fling = flingFor(i));
+        const s = spot(i, goods.length, u.vh, f);
+        const raw = clamp((o - f.t0) / f.dur);
+        const fly = reduce ? smooth(0, 1, raw) : 1 - Math.pow(1 - raw, 2.6);    // fast out of the box, then air drag
+        const q = fly * (1 - back);
+        const arc = reduce ? 0 : 4 * q * (1 - q) * f.arc;
+        h.position.copy(u.nest).lerp(s, q);
+        h.position.y += arc + (reduce ? 0 : Math.sin(t * 0.9 + f.ph) * 5 * q);
+        u.hot += ((hot === h ? 1 : 0) - u.hot) * 0.15;
+        const tumble = reduce ? 0 : Math.sin(q * Math.PI);
+        const face = u.flat ? lerp(0, 1.05, q) : 0;
+        h.rotation.set(
+          lerp(u.tilt, f.rx, q) + face + tumble * f.sx,
+          lerp(u.yaw, -Math.atan2(s.x, 900) + f.ry, q) + tumble * f.sy + (reduce ? 0 : Math.sin(t * 0.4 + f.ph) * 0.14 * q),
+          lerp(0, f.rz, q) + tumble * f.sz + (reduce ? 0 : Math.sin(t * 0.7 + f.ph) * 0.03 * q));
+        if (u.hot > 0.01) h.rotation.y += Math.sin(t * 2) * 0.25 * u.hot;
+        h.scale.setScalar(lerp(1, 1 + (aspect < 1.25 ? -0.08 : 0.14), q) + u.hot * 0.12);
+        u.up = q;
+        u.lift.forEach((l) => { l.ob.position.y = l.y0 + l.dy * (reduce ? q : smooth(0.35, 1, q)); });   // lids float off: an exploded view
+        h.visible = o < 0.862;
       });
+      // studio: while the parts float, the porch falls away to a plain backdrop
+      const studio = smooth(0.56, 0.64, o) * (1 - smooth(0.8, 0.87, o));
+      if (scene.fog) { scene.fog.near = lerp(1700, 1380, studio); scene.fog.far = lerp(4200, 2350, studio); }
+      if (Math.abs(studio - (sticky._studio || 0)) > 0.002 || (studio === 0 && sticky._studio)) { sticky._studio = studio; sticky.style.setProperty("--studio", studio.toFixed(3)); }
 
-      // 2. the city rises out, overshooting a touch so it reads as a pop
-      const riseT = smooth(0.18, 0.66, o);
-      const pop = easeOut(riseT) * (1 + Math.sin(riseT * Math.PI) * 0.06);
-      city.position.y = lerp(CITY_DOWN, CITY_UP, pop);
-      city.scale.setScalar(lerp(0.82, 1, pop));
-      city.visible = riseT > 0.001;
-      sparks.forEach((sp, i) => {
-        const w = reduce ? 0 : Math.sin(t * 2.2 + i) * 3;
-        sp.position.y = sp.userData.baseY + w * pop;
-      });
-
-      // 3. boxes tip off the skyline and fall away
-      rain.forEach(({ mesh, cfg }) => {
-        const f = clamp((o - 0.38 - cfg.delay * 0.22) / 0.46);
-        mesh.visible = f > 0.001 && f < 0.999;
-        if (!mesh.visible) return;
-        const fall = easeIn(f);
-        mesh.position.set(
-          lerp(cfg.x * 0.25, cfg.x, f),
-          lerp(250, -210, fall),
-          cfg.z);
-        mesh.rotation.set(f * 2.4 * cfg.spin, f * 3.1 * cfg.spin, f * 1.2 * cfg.spin);
-        mesh.scale.setScalar(lerp(0.55, 1.05, easeOut(clamp(f * 2.2))));
-      });
-
-      // name the city the moment the skyline is properly out of the box
-      const phase = riseT > 0.42 ? "reveal" : "ask";
+      // 5. the toaster comes up out of the fill, the lever springs, a photo
+      //    card of the city pops out and floats up to you
+      const riseT = smooth(0.86, 0.905, o);
+      toaster.visible = riseT > 0.001;
+      toaster.position.y = lerp(TOAST_DOWN, TOAST_UP, easeOut(riseT));
+      // the pop: the lever snaps up, the toaster kicks, and the card jumps
+      // clean out of the slot, flips once at the top of its arc and drops
+      // into place in front of you with a little bounce
+      const fire = clamp((o - 0.912) / 0.012);
+      lever.position.y = lerp(52, 112, reduce ? smooth(0, 1, fire) : elastic(fire));
+      if (!reduce) toaster.position.y -= Math.sin(fire * Math.PI) * 3.5;          // recoil
+      const j = clamp((o - 0.914) / 0.05);                                        // the jump
+      const jE = reduce ? smooth(0, 1, j) : j;
+      const land = clamp((o - 0.964) / 0.022);                                    // the catch
+      card.visible = riseT > 0.6;
+      const slotY = toaster.position.y + TH - CH / 2 - 4;
+      const hero = V(0, TOAST_UP + TH + 96, 150);
+      // straight up first (a fast launch that slows like a real toss), then over to the hero spot
+      const up = reduce ? 0 : 4 * jE * (1 - jE) * 165;
+      card.position.set(lerp(0, hero.x, smooth(0.2, 1, jE)), lerp(slotY, hero.y, smooth(0.15, 1, jE)) + up, lerp(30, hero.z, smooth(0.3, 1, jE)));
+      if (!reduce) card.position.y -= Math.sin(land * Math.PI) * 14 * (1 - land * 0.5);  // settles after the drop
+      if (!reduce) card.position.y += Math.sin(t * 1.1) * 3 * land;
+      card.scale.setScalar(lerp(1, aspect < 0.8 ? 1.25 : 1.6, smooth(0.25, 1, jE)));
+      cardAim.position.copy(card.position); cardAim.lookAt(cam.position);
+      card.quaternion.copy(qUp).slerp(cardAim.quaternion, smooth(0.45, 1, jE));
+      if (!reduce && j > 0 && j < 1) {
+        // one end-over-end flip while it is in the air, a touch of roll
+        qTilt.setFromEuler(eTilt.set(easeInOut(smooth(0.08, 0.85, j)) * Math.PI * 2, 0, Math.sin(j * Math.PI) * 0.35));
+        card.quaternion.multiply(qTilt);
+      }
+      // 3D tilt: lean toward the pointer, quick in, a slow 1s return
+      tilt.x += (tilt.tx - tilt.x) * (tilt.hot ? 0.16 : 0.05);
+      tilt.y += (tilt.ty - tilt.y) * (tilt.hot ? 0.16 : 0.05);
+      qTilt.setFromEuler(eTilt.set(tilt.x, tilt.y, 0));
+      card.quaternion.multiply(qTilt);
+      glare.material.uniforms.uAmt.value += ((tilt.hot ? 0.32 : 0) - glare.material.uniforms.uAmt.value) * 0.12;
+      glare.material.uniforms.uPos.value.set(tilt.gx, tilt.gy);
+      const phase = j > 0.5 ? "reveal" : riseT > 0.02 ? "ask" : "none";
       if (stage.dataset.phase !== phase) stage.dataset.phase = phase;
+      sticky.classList.toggle("is-started", G > 0.03);
 
-      // gentle turn so it never looks frozen
-      // The idle sway stops while the box is being turned, so the two do not
-      // fight over the same axis.
-      const sway = (reduce || dragging) ? 0 : Math.sin(t * 0.35) * 5;
-      root.rotation.y = (reduce ? -18 : -18 + sway + o * 26) * DEG + yaw;
-      root.rotation.x = lerp(6, -2, o) * DEG;
+      // HUD step (none while the hero is up)
+      let si = -1; STEPS.forEach((s, k) => { if (G >= s.at) si = k; });
+      setStep(si);
+
+      // camera, with a little head movement from the pointer. On the way down it
+      // looks up at the box in the sky and tilts down with it to the doormat.
+      pathAt(o);
+      if (dropCam < 1) {
+        const e = easeInOut(dropCam);
+        tmp.set(0, carton.position.y + 120, 0);
+        camLook.lerp(tmp, 1 - smooth(0.55, 1, dropCam));
+        camPos.lerp(V(0, 260, 1750), 1 - e);
+      }
+      pointer.sx += (pointer.nx - pointer.sx) * 0.06; pointer.sy += (pointer.ny - pointer.sy) * 0.06;
+      const fanOut = smooth(0.56, 0.64, o) * (1 - smooth(0.8, 0.87, o));
+      const far = (aspect < 0.8 ? 1.55 : aspect < 1.25 ? 1.25 : 1) * (1 + fanOut * (aspect < 0.8 ? 0.3 : aspect < 1.25 ? 0.2 : 0.16));
+      camLook.y += fanOut * (aspect < 1.25 ? 85 : 45);
+      cam.position.copy(camPos).sub(camLook).multiplyScalar(far).add(camLook);
+      if (!reduce) {
+        cam.position.x += pointer.sx * 46 + Math.sin(t * 0.37) * 2.4 + Math.sin(t * 0.93 + 1.3) * 0.9;
+        cam.position.y += pointer.sy * 26 + Math.sin(t * 0.29 + 0.7) * 1.8;
+        camLook.x += Math.sin(t * 0.41 + 2.1) * 1.4;
+      }
+      cam.lookAt(camLook);
+
+      // hover: only while the goods are up
+      hot = null;
+      if (pointer.inside && !reduce) {
+        ray.setFromCamera({ x: pointer.nx, y: pointer.ny }, cam);
+        const shown = goods.filter((h) => h.userData.up > 0.85);
+        const hit = shown.length ? ray.intersectObjects(shown, true)[0] : null;
+        if (hit) { let o2 = hit.object; while (o2 && !goods.includes(o2)) o2 = o2.parent; hot = o2 || null; }
+      }
+      // the card: 3D tilt toward the pointer, with glare (transitions.dev "3D tilt")
+      tilt.hot = 0; tilt.tx = 0; tilt.ty = 0;
+      if (pointer.inside && !reduce && card.visible && card.scale.x > 1.15) {
+        ray.setFromCamera({ x: pointer.nx, y: pointer.ny }, cam);
+        const ch = ray.intersectObject(card, false)[0];
+        if (ch && ch.uv) {
+          const MAX = 14 * DEG;
+          tilt.hot = 1; tilt.tx = -(ch.uv.y - 0.5) * 2 * MAX; tilt.ty = (ch.uv.x - 0.5) * 2 * MAX;
+          tilt.gx = ch.uv.x; tilt.gy = ch.uv.y;
+        }
+      }
+      sticky.classList.toggle("is-hovering", !!hot || !!tilt.hot);
+
       r.render(scene, cam);
+
+      // labels follow their item on screen
+      const W2 = sticky.clientWidth / 2, H2 = sticky.clientHeight / 2;
+      goods.forEach((h, i) => {
+        const el = labels[i];
+        if (!el) return;
+        const on = h.userData.up > 0.92;
+        el.classList.toggle("is-on", on);
+        el.classList.toggle("is-hot", hot === h);
+        if (!on && !el.classList.contains("was-on")) return;
+        tmp.copy(h.position); tmp.y -= h.userData.vh * 0.5 * h.scale.y + 30;
+        carton.localToWorld(tmp); tmp.project(cam);
+        const lx = tmp.x * W2 + W2, ly = -tmp.y * H2 + H2;
+        el.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px)`;
+        const ld = leadEls[i];
+        if (ld) {
+          ld.classList.toggle("is-on", on);
+          anchorV.copy(h.position); anchorV.y -= h.userData.vh * 0.5 * h.scale.y * (h.userData.flat ? 0.7 : 0.4);
+          carton.localToWorld(anchorV); anchorV.project(cam);
+          const ax = (anchorV.x * W2 + W2).toFixed(1), ay = (-anchorV.y * H2 + H2).toFixed(1);
+          const [ln, dot] = ld.children;
+          ln.setAttribute("x1", ax); ln.setAttribute("y1", ay); ln.setAttribute("x2", lx.toFixed(1)); ln.setAttribute("y2", (ly - 3).toFixed(1));
+          dot.setAttribute("cx", ax); dot.setAttribute("cy", ay);
+        }
+        el.classList.toggle("was-on", on);
+      });
     }
 
     function size() {
-      const w = canvas.clientWidth, h = canvas.clientHeight;
+      const w = sticky.clientWidth, h = sticky.clientHeight;
       if (!w || !h) return;
-      r.setPixelRatio(Math.min(devicePixelRatio, 2));
+      r.setPixelRatio(Math.min(devicePixelRatio, 1.75));
       r.setSize(w, h, false);
-      cam.aspect = w / h;
-      cam.fov = w < 700 ? 46 : 34;
-      // dolly back on short viewports so the skyline never leaves the frame
-      cam.position.set(0, 170, h < 620 ? 1080 : 930);
-      cam.lookAt(AIM);
+      aspect = w / h;
+      cam.aspect = aspect;
+      cam.fov = aspect < 0.8 ? 44 : 36;
       cam.updateProjectionMatrix();
     }
-    // ---- drag to turn -------------------------------------------------
-    // Scrolling opens the box; dragging sideways turns it, so the two gestures
-    // never compete. touch-action: pan-y in the CSS keeps vertical swipes with
-    // the page, so a phone still scrolls over the canvas.
-    // No keyboard equivalent on purpose: the canvas is aria-hidden and the
-    // paragraph beneath it describes the scene, so the angle carries nothing a
-    // keyboard user would otherwise miss.
-    let yaw = 0, dragging = false, lastX = 0;
-    const YAW_LIMIT = 42 * DEG;   // past this the plain side of the box fills the frame
-    const grab = (e) => {
-      dragging = true; lastX = e.clientX;
-      sec.dataset.turning = "";
-      try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* not captured, still works */ }
-    };
-    const drag = (e) => {
-      if (!dragging) return;
-      yaw = Math.max(-YAW_LIMIT, Math.min(YAW_LIMIT, yaw + (e.clientX - lastX) * 0.45 * DEG));
-      lastX = e.clientX;
-      sec.dataset.turned = "";          // the hint has done its job
-    };
-    const drop = () => { dragging = false; delete sec.dataset.turning; };
-    canvas.addEventListener("pointerdown", grab);
-    canvas.addEventListener("pointermove", drag);
-    canvas.addEventListener("pointerup", drop);
-    canvas.addEventListener("pointercancel", drop);
-
     addEventListener("resize", size);
     size();
-    return { render, size, sec, turn: () => yaw, dragging: () => dragging };
+    window.marlowbyOpen = { scene, cam, r, sun, carton, goods, cutter, snap: () => render(performance.now(), true) }; // testing hook
+    return { render, size, sec };
   }
+
 
   /* ==========================================================
      Product photos for the grid (rendered once, then the

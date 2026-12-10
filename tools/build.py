@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "85"  # bump to make browsers reload css/js
+VER = "86"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -198,7 +198,8 @@ def page(filename, title, desc, body, extra_css="", three=False, seo="", robots=
 {body}
   </main>
 {FOOTER}{MOTION_JS}
-  <script src="js/main.js?v={VER}"></script>{DEV_JS}{DIAL_JS if "data-dial" in body else ""}{CAROUSEL_JS if "data-belt" in body else ""}{THREE_JS if (three and any(m in body for m in ('class="gl-zone"', 'class="open-zone"', 'data-shot='))) else ""}
+  <script src="js/main.js?v={VER}"></script>
+  <script src="js/motion.js?v={VER}"></script>{DEV_JS}{DIAL_JS if "data-dial" in body else ""}{CAROUSEL_JS if "data-belt" in body else ""}{THREE_JS if (three and any(m in body for m in ('class="gl-zone"', 'class="open-zone', 'data-shot='))) else ""}
 </body>
 </html>
 '''
@@ -525,70 +526,104 @@ def _meta(c):
     name, state = c[3].split(", ")
     return {"city": name, "state": ABBR[state], "num": box_no(c), "accent": acc, "ink": ink}
 
-def open_zone(c, title_html, lead, ask, hid="open-title"):
-    """The box-opening scene for one city: skyline, caption and falling boxes."""
-    i = CITIES.index(c)
-    rain = [_meta(n) for n in (CITIES[i + 1:] + CITIES[:i])[:5]]
+_MONTH_FULL = dict(zip("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(),
+    "January February March April May June July August September October November December".split()))
+
+# What comes out of the box in the first-person unboxing. Only Savannah's
+# contents are announced, so only the home page (Box No. 01) gets labels;
+# city pages show the same kinds of things, unlabeled.
+FIELD_GUIDE = ("guide", "Savannah field guide", "Written for Marlowby", "In every box")
+
+def open_steps(c, labeled):
+    name = c[3].split(", ")[0]
+    no = box_no(c)
+    ships = f"Ships {_MONTH_FULL[c[4]]} 1, {c[5]}"
+    return [
+        {"at": 0.0, "k": ships, "t": f"Box No. {no} is at your door.", "d": "Free shipping in the lower 48. Skip or pause any month."},
+        {"at": 0.11, "k": "Slit the tape", "t": "Every item is from a local shop.", "d": f"Independent {name} shops, bakers and makers fill every box. Keep the box: they stack."},
+        {"at": 0.29, "k": "Lift the flaps", "t": f"Five shops. One city.", "d": (f"Five things from five {name} businesses, plus the field guide." if labeled
+                                                                                   else f"Every item comes from an independent {name} shop, plus a field guide.")},
+        {"at": 0.53, "k": "What&rsquo;s inside", "t": "Every maker, named.", "d": "Each maker is paid up front and named on a card in the box. Hover an item to look closer."},
+        {"at": 0.84, "k": "Next month", "t": "Then the city comes out.", "d": "Next month another city takes its place."},
+    ]
+
+# credit lines for city photos saved as img/cities/<key>.jpg (printed on the card back)
+CITY_PHOTOS = {"sav": "Photo: Jennifer Morrow, “Forsyth Park Fountain,” CC BY 2.0, cropped."}
+DROP_END = 0.26   # home page: share of the scroll spent bringing the box down from the sky
+
+def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
+    """The first-person unboxing for one city: tape, flaps, tissue, the goods, then the skyline.
+    With intro (the home hero), the same box first comes down from the sky on its balloons."""
     m = _meta(c)
+    labeled = c is CITIES[0]
+    base = [it[:4] for it in BOX_ITEMS if it[4] == 0] + [FIELD_GUIDE]   # what every box holds
+    items = ([{"key": k, "name": n, "maker": mk, "cat": cat} for k, n, mk, cat in base] if labeled
+             else [{"key": k} for k, *_ in base])
+    steps = open_steps(c, labeled)
+    if intro:   # the unboxing starts once the box has landed
+        steps = [dict(x, at=round(DROP_END + x["at"] * (1 - DROP_END), 3)) for x in steps]
+        steps[0]["at"] = round(DROP_END - 0.07, 3)
     attrs = (f' data-city="{c[0]}" data-num="{m["num"]}" data-name="{m["city"]}" data-state="{m["state"]}"'
-             f' data-accent="{m["accent"]}" data-ink="{m["ink"]}" data-rain="{H.escape(_json.dumps(rain), quote=True)}"')
-    return f'''    <section class="open-zone" aria-labelledby="{hid}"{attrs}>
+             f' data-accent="{m["accent"]}" data-ink="{m["ink"]}"'
+             f' data-items="{H.escape(_json.dumps(items), quote=True)}" data-steps="{H.escape(_json.dumps([{"at": x["at"]} for x in steps]), quote=True)}"'
+             + (f' data-drop="{DROP_END}"' if intro else '')
+             + f' data-statename="{c[3].split(", ")[-1]}"'
+             + (f' data-photo="img/cities/{c[0]}.jpg" data-credit="{H.escape(CITY_PHOTOS.get(c[0], ""), quote=True)}"' if (OUT / "img" / "cities" / f"{c[0]}.jpg").exists() else ''))
+    head = "" if intro else f'''
       <div class="container">
         <div class="open-head">
           <h2 id="{hid}" data-lines>{title_html}</h2>
           <p class="lead" data-rise>{lead}</p>
         </div>
-      </div>
+      </div>'''
+    cls = "open-zone open-zone--home" if intro else "open-zone"
+    rail = "".join(f'<li><button type="button" data-step="{i}" aria-label="Jump to: {x["k"]}"><span>{x["k"]}</span></button></li>' for i, x in enumerate(steps))
+    cards = "".join(f'''
+            <div class="os-card{' is-on' if i == 0 and not intro else ''}" data-i="{i}">
+              <p class="os-k"><span class="os-n">{i + 1:02d}</span>{x["k"]}</p>
+              <p class="os-t">{x["t"]}</p>
+              <p class="os-d">{x["d"]}</p>
+            </div>''' for i, x in enumerate(steps))
+    gone = c[3].split(", ")[0]
+    return f'''    <section class="{cls}" aria-labelledby="{hid}"{attrs}>{head}
       <div class="open-stage">
-        <canvas class="open-canvas" aria-hidden="true"></canvas>
-        <div class="open-caption">
-          <p class="open-reveal">
-            <span class="or-ask">{ask}<span class="or-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
-            <span class="or-city">{c[3]}</span>
-          </p>
-          <span class="open-turn" aria-hidden="true">Drag to turn</span>
+        <div class="open-sticky">
+          <canvas class="open-canvas" aria-hidden="true"></canvas>{intro or ""}
+          <div class="open-grain" aria-hidden="true"></div>
+          <div class="open-labels" aria-hidden="true"></div>
+          <div class="open-steps" aria-live="polite">{cards}
+          </div>
+          <ol class="open-rail" aria-label="Unboxing steps">{rail}</ol>
+          <p class="open-hint" aria-hidden="true"><span class="oh-mouse"><i></i></span>{"Scroll to bring it down" if intro else "Scroll to open the box"}</p>
+          <div class="open-caption">
+            <p class="open-reveal">
+              <span class="or-ask">{ask}<span class="or-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+              <span class="or-city">{c[3]}</span>
+            </p>
+          </div>
+          <a class="open-skip" href="#after-open-{c[0]}">Skip the unboxing</a>
         </div>
-        <p class="open-fallback">A Marlowby box opening, with the skyline of {c[3].split(", ")[0]} rising out of it and the next months&rsquo; boxes tumbling off the rooftops.</p>
+        <p class="open-fallback">{"A Marlowby box floats down on a bunch of balloons and lands on a doormat. " if intro else ""}A Marlowby box being opened: the paper tape is slit, the flaps fold back, the tissue parts, the goods inside come up one at a time, and then the skyline of {gone} rises out of the box.</p>
       </div>
+      <span id="after-open-{c[0]}" class="open-after" tabindex="-1"></span>
     </section>'''
 
 
-home = f'''    <div class="gl-zone">
-      <canvas class="gl-canvas" aria-hidden="true"></canvas>
-
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="container hero-grid">
-          <div class="sky">
-        {CLOUDS}
-            <h1 class="sky-title" id="hero-title" data-lines><span class="visually-hidden">A new U.S. city at your door, every month.</span><span aria-hidden="true">{lines("A new city", "at your door:")}<span class="line"><span class="rotator">{ROT}</span></span></span></h1>
-            <p class="sky-wm" aria-hidden="true" data-parallax="22">{wm()}</p>
-            <div class="fly-anchor" aria-hidden="true"></div>
-          </div>
-          <aside class="promo" aria-label="First box">
-            <span class="pill pill--amber">Ships Jan 1, 2027</span>
-            <p class="promo-title">Box No. 01 is Savannah, Georgia.</p>
-            <div class="promo-anchor" aria-hidden="true"></div>
-            <a class="btn btn--light btn--block" href="join.html">Reserve a box</a>
-            <a class="promo-gift link" href="join.html?gift=1">or send one as a gift</a>
-          </aside>
-        </div>
-      </section>
-
-      <section class="scene-sec" aria-labelledby="scene-title">
-        <div class="container">
-          <div class="scene">
-            <canvas class="scene-canvas" aria-hidden="true"></canvas>
-            <div class="scene-caption">
-              <h2 id="scene-title" data-lines>{lines("One city <em>a month.</em>")}</h2>
-              <p data-rise>Every box is filled by shops, bakers and makers from that month&rsquo;s city. Keep the boxes. They stack.</p>
+HERO_INTRO = f'''
+          <div class="open-intro">
+            <div class="oi-copy">
+              <h1 class="sky-title" id="hero-title" data-lines><span class="visually-hidden">A new U.S. city at your door, every month.</span><span aria-hidden="true">{lines("A new city", "at your door:")}<span class="line"><span class="rotator">{ROT}</span></span></span></h1>
+              <p class="oi-lead">Every month, one U.S. city in a box, filled by its independent shops and makers. Keep the boxes. They stack.</p>
             </div>
-            <img class="scene-fallback" src="img/mark.svg" alt="">
-          </div>
-        </div>
-      </section>
-    </div>
+            <aside class="promo oi-promo" aria-label="First box">
+              <span class="pill pill--amber">Ships Jan 1, 2027</span>
+              <p class="promo-title">Box No. 01 is Savannah, Georgia.</p>
+              <a class="btn btn--light btn--block" href="join.html">Reserve a box</a>
+              <a class="promo-gift link" href="join.html?gift=1">or send one as a gift</a>
+            </aside>
+          </div>'''
 
-{open_zone(CITIES[0], lines("Open it, and the", "<em>city comes out.</em>"), "Lift the flaps and Savannah is in there: the shops, the squares, the people who made everything inside. Next month another city takes its place.", "This month&rsquo;s city is")}
+home = f'''{open_zone(CITIES[0], "", "", "This month&rsquo;s city is", hid="hero-title", intro=HERO_INTRO)}
 
     <section class="section" aria-labelledby="pick-title">
       <div class="container">
@@ -1844,7 +1879,10 @@ WORKS = [
   "“Make a rotating circle that highlights one maker at a time, with the city’s skyline and name in the middle” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
   "“Build the city discovery map and the interactive box opening from the site overhaul brief” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
   "“Build the digital city field guide from the site overhaul brief” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
+  "“Use the transitions.dev library, rebuild the scroll animation as one continuous first-person unboxing, and make the box and products look realistic” prompt. " + CC.format(v="Claude Opus 5.5", d="6 Dec. 2026"),
   # design and market research
+  "<em>MotionSites</em>, motionsites.ai. Studied for scroll-animation ideas only. Accessed 6 Dec. 2026.",
+  "<em>Transitions.dev</em>, transitions.dev. Interface transition timings and techniques. Accessed 6 Dec. 2026.",
   "<em>Atlas Coffee Club</em>, atlascoffeeclub.com. Accessed 25 Nov. 2026.",
   "<em>Bella Kitchenware</em>, bellakitchenware.com. Accessed 7 Nov. 2026.",
   "<em>Bokksu</em>, www.bokksu.com. Accessed 25 Nov. 2026.",
@@ -1856,6 +1894,8 @@ WORKS = [
   "<em>Omsom</em>, omsom.com. Accessed 7 Nov. 2026.",
   "“10 Costly Secrets Subscription Box Companies Hide.” <em>Billshark</em>, www.billshark.com/blogs/10-dirty-secrets-subscription-boxes-dont-want-you-to-know. Accessed 25 Nov. 2026.",
   "<em>Universal Yums</em>, www.universalyums.com. Accessed 14 Nov. 2026.",
+  # photographs
+  "Morrow, Jennifer. “Forsyth Park Fountain.” <em>Wikimedia Commons</em>, commons.wikimedia.org/wiki/File:Forsyth_Park_Fountain_(4351048298).jpg. Licensed under CC BY 2.0, creativecommons.org/licenses/by/2.0/; cropped for this site. Accessed 6 Dec. 2026.",
   # typefaces and code libraries
   "Adams, Vernon, et al. <em>Nunito</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Nunito. Accessed 7 Nov. 2026.",
   "Colophon Foundry. <em>DM Mono</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/DM+Mono. Accessed 7 Nov. 2026.",
@@ -1868,6 +1908,7 @@ WORKS = [
 # Self-created work: one author, so every entry after the first uses "---".
 SELF = [
   "“Box-Opening Scene with the Savannah Skyline.” Self-created 3D animation, coded with three.js, with AI assistance as cited. 15 Nov. 2026.",
+  "“Unboxing Scene: Balloon Drop, Products and Toaster.” Self-created 3D animation and product models, coded with three.js, with AI assistance as cited. 6 Dec. 2026.",
   "“City Skylines of the 2027 Route.” Self-created 3D models of eleven city skylines from their public landmarks, coded with three.js, with AI assistance as cited. 26 Nov. 2026.",
   "“Box Photographs, Shelf Room and Falling-Box Hero.” Self-created 3D graphics, coded with three.js and rendered to WebP files at build time, with AI assistance as cited. 2026.",
   "“Map of the 2027 Route.” Self-created SVG map plotted from public latitude and longitude points. 2026.",
@@ -1902,7 +1943,7 @@ credits = f'''{page_head(("Works", "cited."), "Every source, tool and AI assista
       <div class="container" style="max-width:880px">
         <div class="tile tile--sky">
           <h2 id="note-title" class="wc-note-h">About this site</h2>
-          <p>Marlowby is a fictional company, and this website was made for the Business Professionals of America (BPA) 365 Website Design and Development Team event, 2026&ndash;2027. The makers, products, test-box quotes and vote counts are illustrative, not real people or businesses. No stock photography or third-party images are used: every picture, map, illustration and 3D scene is drawn by code written for this project. The websites listed were studied for layout and market research only; no text, images, code or branding from them was copied.</p>
+          <p>Marlowby is a fictional company, and this website was made for the Business Professionals of America (BPA) 365 Website Design and Development Team event, 2026&ndash;2027. The makers, products, test-box quotes and vote counts are illustrative, not real people or businesses. Apart from one credited photograph of the Forsyth Park fountain (Jennifer Morrow, CC BY 2.0, cropped), no stock photography or third-party images are used: every other picture, map, illustration and 3D scene is drawn by code written for this project. The websites listed were studied for layout and market research only; no text, images, code or branding from them was copied.</p>
         </div>
       </div>
     </section>

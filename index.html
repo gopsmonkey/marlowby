@@ -32,9 +32,9 @@
   <link rel="preload" href="vendor/fonts/Figtree-latin-5.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="css/styles.css?v=85">
-  <link rel="stylesheet" href="css/home.css?v=85">
-  <link rel="stylesheet" href="css/type.css?v=85">
+  <link rel="stylesheet" href="css/styles.css?v=86">
+  <link rel="stylesheet" href="css/home.css?v=86">
+  <link rel="stylesheet" href="css/type.css?v=86">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -72,83 +72,64 @@
     </div>
   </header>
   <main id="main">
-    <div class="gl-zone">
-      <canvas class="gl-canvas" aria-hidden="true"></canvas>
-
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="container hero-grid">
-          <div class="sky">
-        <svg class="clouds" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-parallax="-8">
-          <defs>
-            <filter id="cloud" x="-50%" y="-150%" width="200%" height="400%">
-              <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="5" seed="7" result="noise"/>
-              <feDisplacementMap in="SourceGraphic" in2="noise" scale="90"/>
-              <feGaussianBlur stdDeviation="7"/>
-            </filter>
-            <filter id="cloud-soft" x="-50%" y="-150%" width="200%" height="400%">
-              <feTurbulence type="fractalNoise" baseFrequency=".008" numOctaves="4" seed="3" result="noise-soft"/>
-              <feDisplacementMap in="SourceGraphic" in2="noise-soft" scale="120"/>
-              <feGaussianBlur stdDeviation="14"/>
-            </filter>
-          </defs>
-          <g filter="url(#cloud-soft)" fill="#fff" opacity=".55">
-            <ellipse cx="160" cy="150" rx="190" ry="34"/>
-            <ellipse cx="840" cy="110" rx="150" ry="26"/>
-          </g>
-          <g filter="url(#cloud)" fill="#fff">
-            <ellipse cx="120" cy="540" rx="240" ry="70" opacity=".95"/>
-            <ellipse cx="300" cy="590" rx="210" ry="60" opacity=".9"/>
-            <ellipse cx="760" cy="470" rx="170" ry="46" opacity=".85"/>
-            <ellipse cx="900" cy="560" rx="200" ry="66" opacity=".95"/>
-            <ellipse cx="560" cy="660" rx="380" ry="70"/>
-          </g>
-        </svg>
-            <h1 class="sky-title" id="hero-title" data-lines><span class="visually-hidden">A new U.S. city at your door, every month.</span><span aria-hidden="true"><span class="line"><span>A new city</span></span><span class="line"><span>at your door:</span></span><span class="line"><span class="rotator"><span class="rot-word is-on">Savannah.</span><span class="rot-word">Santa Fe.</span><span class="rot-word">Detroit.</span><span class="rot-word">Portland.</span><span class="rot-word">Asheville.</span><span class="rot-word">Tucson.</span><span class="rot-word">Minneapolis.</span><span class="rot-word">Boise.</span><span class="rot-word">Hood River.</span><span class="rot-word">Louisville.</span><span class="rot-word">Lancaster.</span></span></span></span></h1>
-            <p class="sky-wm" aria-hidden="true" data-parallax="22"><span class="wm "><span class="visually-hidden">Marlowby</span><span aria-hidden="true">Marl<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39zm0-46.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z"/></svg>wby</span></span></p>
-            <div class="fly-anchor" aria-hidden="true"></div>
-          </div>
-          <aside class="promo" aria-label="First box">
-            <span class="pill pill--amber">Ships Jan 1, 2027</span>
-            <p class="promo-title">Box No. 01 is Savannah, Georgia.</p>
-            <div class="promo-anchor" aria-hidden="true"></div>
-            <a class="btn btn--light btn--block" href="join.html">Reserve a box</a>
-            <a class="promo-gift link" href="join.html?gift=1">or send one as a gift</a>
-          </aside>
-        </div>
-      </section>
-
-      <section class="scene-sec" aria-labelledby="scene-title">
-        <div class="container">
-          <div class="scene">
-            <canvas class="scene-canvas" aria-hidden="true"></canvas>
-            <div class="scene-caption">
-              <h2 id="scene-title" data-lines><span class="line"><span>One city <em>a month.</em></span></span></h2>
-              <p data-rise>Every box is filled by shops, bakers and makers from that month&rsquo;s city. Keep the boxes. They stack.</p>
-            </div>
-            <img class="scene-fallback" src="img/mark.svg" alt="">
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <section class="open-zone" aria-labelledby="open-title" data-city="sav" data-num="01" data-name="Savannah" data-state="GA" data-accent="#F7B731" data-ink="#14234F" data-rain="[{&quot;city&quot;: &quot;Santa Fe&quot;, &quot;state&quot;: &quot;NM&quot;, &quot;num&quot;: &quot;02&quot;, &quot;accent&quot;: &quot;#AFCBF3&quot;, &quot;ink&quot;: &quot;#14234F&quot;}, {&quot;city&quot;: &quot;Detroit&quot;, &quot;state&quot;: &quot;MI&quot;, &quot;num&quot;: &quot;03&quot;, &quot;accent&quot;: &quot;#3F6FD1&quot;, &quot;ink&quot;: &quot;#ffffff&quot;}, {&quot;city&quot;: &quot;Portland&quot;, &quot;state&quot;: &quot;ME&quot;, &quot;num&quot;: &quot;04&quot;, &quot;accent&quot;: &quot;#F7B731&quot;, &quot;ink&quot;: &quot;#14234F&quot;}, {&quot;city&quot;: &quot;Asheville&quot;, &quot;state&quot;: &quot;NC&quot;, &quot;num&quot;: &quot;05&quot;, &quot;accent&quot;: &quot;#14234F&quot;, &quot;ink&quot;: &quot;#ffffff&quot;}, {&quot;city&quot;: &quot;Tucson&quot;, &quot;state&quot;: &quot;AZ&quot;, &quot;num&quot;: &quot;06&quot;, &quot;accent&quot;: &quot;#F7B731&quot;, &quot;ink&quot;: &quot;#14234F&quot;}]">
-      <div class="container">
-        <div class="open-head">
-          <h2 id="open-title" data-lines><span class="line"><span>Open it, and the</span></span><span class="line"><span><em>city comes out.</em></span></span></h2>
-          <p class="lead" data-rise>Lift the flaps and Savannah is in there: the shops, the squares, the people who made everything inside. Next month another city takes its place.</p>
-        </div>
-      </div>
+    <section class="open-zone open-zone--home" aria-labelledby="hero-title" data-city="sav" data-num="01" data-name="Savannah" data-state="GA" data-accent="#F7B731" data-ink="#14234F" data-items="[{&quot;key&quot;: &quot;praline&quot;, &quot;name&quot;: &quot;Benne pralines&quot;, &quot;maker&quot;: &quot;Tybee Sugarworks&quot;, &quot;cat&quot;: &quot;Sweets&quot;}, {&quot;key&quot;: &quot;candle&quot;, &quot;name&quot;: &quot;Saltmarsh candle&quot;, &quot;maker&quot;: &quot;Broughton Candle Co.&quot;, &quot;cat&quot;: &quot;Home&quot;}, {&quot;key&quot;: &quot;sauce&quot;, &quot;name&quot;: &quot;Pepper sauce&quot;, &quot;maker&quot;: &quot;Ogeechee Pepper Co.&quot;, &quot;cat&quot;: &quot;Pantry&quot;}, {&quot;key&quot;: &quot;grits&quot;, &quot;name&quot;: &quot;Stone-ground grits&quot;, &quot;maker&quot;: &quot;Red Mill Stoneground&quot;, &quot;cat&quot;: &quot;Pantry&quot;}, {&quot;key&quot;: &quot;coaster&quot;, &quot;name&quot;: &quot;Sweetgrass coaster&quot;, &quot;maker&quot;: &quot;Harbor Light Weavers&quot;, &quot;cat&quot;: &quot;Craft&quot;}, {&quot;key&quot;: &quot;guide&quot;, &quot;name&quot;: &quot;Savannah field guide&quot;, &quot;maker&quot;: &quot;Written for Marlowby&quot;, &quot;cat&quot;: &quot;In every box&quot;}]" data-steps="[{&quot;at&quot;: 0.19}, {&quot;at&quot;: 0.341}, {&quot;at&quot;: 0.475}, {&quot;at&quot;: 0.652}, {&quot;at&quot;: 0.882}]" data-drop="0.26" data-statename="Georgia" data-photo="img/cities/sav.jpg" data-credit="Photo: Jennifer Morrow, “Forsyth Park Fountain,” CC BY 2.0, cropped.">
       <div class="open-stage">
-        <canvas class="open-canvas" aria-hidden="true"></canvas>
-        <div class="open-caption">
-          <p class="open-reveal">
-            <span class="or-ask">This month&rsquo;s city is<span class="or-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
-            <span class="or-city">Savannah, Georgia</span>
-          </p>
-          <span class="open-turn" aria-hidden="true">Drag to turn</span>
+        <div class="open-sticky">
+          <canvas class="open-canvas" aria-hidden="true"></canvas>
+          <div class="open-intro">
+            <div class="oi-copy">
+              <h1 class="sky-title" id="hero-title" data-lines><span class="visually-hidden">A new U.S. city at your door, every month.</span><span aria-hidden="true"><span class="line"><span>A new city</span></span><span class="line"><span>at your door:</span></span><span class="line"><span class="rotator"><span class="rot-word is-on">Savannah.</span><span class="rot-word">Santa Fe.</span><span class="rot-word">Detroit.</span><span class="rot-word">Portland.</span><span class="rot-word">Asheville.</span><span class="rot-word">Tucson.</span><span class="rot-word">Minneapolis.</span><span class="rot-word">Boise.</span><span class="rot-word">Hood River.</span><span class="rot-word">Louisville.</span><span class="rot-word">Lancaster.</span></span></span></span></h1>
+              <p class="oi-lead">Every month, one U.S. city in a box, filled by its independent shops and makers. Keep the boxes. They stack.</p>
+            </div>
+            <aside class="promo oi-promo" aria-label="First box">
+              <span class="pill pill--amber">Ships Jan 1, 2027</span>
+              <p class="promo-title">Box No. 01 is Savannah, Georgia.</p>
+              <a class="btn btn--light btn--block" href="join.html">Reserve a box</a>
+              <a class="promo-gift link" href="join.html?gift=1">or send one as a gift</a>
+            </aside>
+          </div>
+          <div class="open-grain" aria-hidden="true"></div>
+          <div class="open-labels" aria-hidden="true"></div>
+          <div class="open-steps" aria-live="polite">
+            <div class="os-card" data-i="0">
+              <p class="os-k"><span class="os-n">01</span>Ships January 1, 2027</p>
+              <p class="os-t">Box No. 01 is at your door.</p>
+              <p class="os-d">Free shipping in the lower 48. Skip or pause any month.</p>
+            </div>
+            <div class="os-card" data-i="1">
+              <p class="os-k"><span class="os-n">02</span>Slit the tape</p>
+              <p class="os-t">Every item is from a local shop.</p>
+              <p class="os-d">Independent Savannah shops, bakers and makers fill every box. Keep the box: they stack.</p>
+            </div>
+            <div class="os-card" data-i="2">
+              <p class="os-k"><span class="os-n">03</span>Lift the flaps</p>
+              <p class="os-t">Five shops. One city.</p>
+              <p class="os-d">Five things from five Savannah businesses, plus the field guide.</p>
+            </div>
+            <div class="os-card" data-i="3">
+              <p class="os-k"><span class="os-n">04</span>What&rsquo;s inside</p>
+              <p class="os-t">Every maker, named.</p>
+              <p class="os-d">Each maker is paid up front and named on a card in the box. Hover an item to look closer.</p>
+            </div>
+            <div class="os-card" data-i="4">
+              <p class="os-k"><span class="os-n">05</span>Next month</p>
+              <p class="os-t">Then the city comes out.</p>
+              <p class="os-d">Next month another city takes its place.</p>
+            </div>
+          </div>
+          <ol class="open-rail" aria-label="Unboxing steps"><li><button type="button" data-step="0" aria-label="Jump to: Ships January 1, 2027"><span>Ships January 1, 2027</span></button></li><li><button type="button" data-step="1" aria-label="Jump to: Slit the tape"><span>Slit the tape</span></button></li><li><button type="button" data-step="2" aria-label="Jump to: Lift the flaps"><span>Lift the flaps</span></button></li><li><button type="button" data-step="3" aria-label="Jump to: What&rsquo;s inside"><span>What&rsquo;s inside</span></button></li><li><button type="button" data-step="4" aria-label="Jump to: Next month"><span>Next month</span></button></li></ol>
+          <p class="open-hint" aria-hidden="true"><span class="oh-mouse"><i></i></span>Scroll to bring it down</p>
+          <div class="open-caption">
+            <p class="open-reveal">
+              <span class="or-ask">This month&rsquo;s city is<span class="or-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+              <span class="or-city">Savannah, Georgia</span>
+            </p>
+          </div>
+          <a class="open-skip" href="#after-open-sav">Skip the unboxing</a>
         </div>
-        <p class="open-fallback">A Marlowby box opening, with the skyline of Savannah rising out of it and the next months&rsquo; boxes tumbling off the rooftops.</p>
+        <p class="open-fallback">A Marlowby box floats down on a bunch of balloons and lands on a doormat. A Marlowby box being opened: the paper tape is slit, the flaps fold back, the tissue parts, the goods inside come up one at a time, and then the skyline of Savannah rises out of the box.</p>
       </div>
+      <span id="after-open-sav" class="open-after" tabindex="-1"></span>
     </section>
 
     <section class="section" aria-labelledby="pick-title">
@@ -202,7 +183,7 @@
         <ul class="bx-grid" data-rise-group data-belt>
           <li class="bx-item" data-tier="0" style="--i:0">
             <div class="bx-art">
-              <img src="img/items/praline.webp?v=85" width="768" height="1080"
+              <img src="img/items/praline.webp?v=86" width="768" height="1080"
                    loading="lazy" decoding="async"
                    alt="Benne pralines from Tybee Sugarworks">
             </div>
@@ -212,7 +193,7 @@
           </li>
           <li class="bx-item" data-tier="0" style="--i:1">
             <div class="bx-art">
-              <img src="img/items/candle.webp?v=85" width="768" height="1080"
+              <img src="img/items/candle.webp?v=86" width="768" height="1080"
                    loading="lazy" decoding="async"
                    alt="Saltmarsh candle from Broughton Candle Co.">
             </div>
@@ -222,7 +203,7 @@
           </li>
           <li class="bx-item" data-tier="0" style="--i:2">
             <div class="bx-art">
-              <img src="img/items/sauce.webp?v=85" width="768" height="1080"
+              <img src="img/items/sauce.webp?v=86" width="768" height="1080"
                    loading="lazy" decoding="async"
                    alt="Pepper sauce from Ogeechee Pepper Co.">
             </div>
@@ -232,7 +213,7 @@
           </li>
           <li class="bx-item" data-tier="0" style="--i:3">
             <div class="bx-art">
-              <img src="img/items/grits.webp?v=85" width="768" height="1080"
+              <img src="img/items/grits.webp?v=86" width="768" height="1080"
                    loading="lazy" decoding="async"
                    alt="Stone-ground grits from Red Mill Stoneground">
             </div>
@@ -242,7 +223,7 @@
           </li>
           <li class="bx-item" data-tier="0" style="--i:4">
             <div class="bx-art">
-              <img src="img/items/coaster.webp?v=85" width="768" height="1080"
+              <img src="img/items/coaster.webp?v=86" width="768" height="1080"
                    loading="lazy" decoding="async"
                    alt="Sweetgrass coaster from Harbor Light Weavers">
             </div>
@@ -252,7 +233,7 @@
           </li>
           <li class="bx-item" data-tier="0" style="--i:5">
             <div class="bx-art">
-              <img src="img/items/map.webp?v=85" width="768" height="1080"
+              <img src="img/items/map.webp?v=86" width="768" height="1080"
                    loading="lazy" decoding="async"
                    alt="Walking map from Drawn for Marlowby">
             </div>
@@ -684,13 +665,14 @@
   <script src="vendor/js/gsap.min.js"></script>
   <script src="vendor/js/ScrollTrigger.min.js"></script>
   <script src="vendor/js/lenis.min.js"></script>
-  <script src="js/main.js?v=85"></script>
-  <script src="js/carousel.js?v=85" defer></script>
+  <script src="js/main.js?v=86"></script>
+  <script src="js/motion.js?v=86"></script>
+  <script src="js/carousel.js?v=86" defer></script>
   <script defer src="vendor/js/three.min.js"></script>
   <script defer src="vendor/js/RoundedBoxGeometry.js"></script>
   <script defer src="vendor/js/RoomEnvironment.js"></script>
-  <script defer src="js/skyline-kit.js?v=85"></script>
-  <script defer src="js/skylines.js?v=85"></script>
-  <script defer src="js/scene.js?v=85"></script>
+  <script defer src="js/skyline-kit.js?v=86"></script>
+  <script defer src="js/skylines.js?v=86"></script>
+  <script defer src="js/scene.js?v=86"></script>
 </body>
 </html>
