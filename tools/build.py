@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "87"  # bump to make browsers reload css/js
+VER = "92"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -538,7 +538,48 @@ _MONTH_FULL = dict(zip("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 # What comes out of the box in the first-person unboxing. Only Savannah's
 # contents are announced, so only the home page (Box No. 01) gets labels;
 # city pages show the same kinds of things, unlabeled.
+# Moved above open_zone(): the unboxing payload is built while the home page
+# is assembled, so both of these have to exist by then.
+SAV_MAKERS = {
+ "Tybee Sugarworks":      ("Tybee Island",     "Confectioner",   "Benne seed, brought to the Lowcountry by enslaved West Africans, is still the backbone of Savannah baking."),
+ "Broughton Candle Co.":  ("Broughton Street", "Chandler",       "Poured in small batches above the shop, scented from the saltmarsh that surrounds the city."),
+ "Ogeechee Pepper Co.":   ("Starland District","Small-batch kitchen", "Peppers grown along the Ogeechee River, fermented slowly rather than cooked down."),
+ "Red Mill Stoneground":  ("Thunderbolt",      "Stone mill",     "Grits ground on a granite burr, coarse enough that the texture survives the pot."),
+ "Harbor Light Weavers":  ("Pin Point",        "Basket weaver",  "Sweetgrass coiling is a Gullah Geechee craft carried down the coast for three centuries."),
+ "Thunderbolt Clayworks": ("Thunderbolt",      "Potter",         "Thrown from river clay, glazed the colour of an oyster shell pulled from the mud."),
+ "Bull Street Roasters":  ("Downtown",         "Coffee roaster", "Chicory stretched the coffee ration in the blockade years and stayed for the taste."),
+ "Isle of Hope Soapery":  ("Isle of Hope",     "Soapmaker",      "Cold-pressed, cured six weeks, scented with what grows on the bluff."),
+ "Wormsloe Preserves":    ("Isle of Hope",     "Preserver",      "Peaches from inland orchards, set with sorghum instead of refined sugar."),
+ "Starland Print Shop":   ("Starland District","Printmaker",     "Cut by hand into lino and pulled on a cast-iron press older than the shop."),
+}
+
+# ---------------------------------------------------------------- field guide
+# The printed guide folds into Box No. 01. This is the same content, and it is
+# the only place on the site that says what to actually do with the things in
+# the box, so it is not a restatement of the maker pages.
+ITEM_NOTES = {
+ "praline":  "Keep them in the tin rather than the fridge. Cold makes the sugar sweat and turn grainy. Best inside two weeks.",
+ "candle":   "Burn it three hours the first time, long enough for the melt pool to reach the glass. Do that once and it will never tunnel.",
+ "sauce":    "Fermented rather than cooked, so it keeps for months in the fridge. Shake before pouring; the separation is normal.",
+ "grits":    "Four parts water to one of grits, forty minutes, stirred. Stone-ground are not instant and will not forgive the shortcut. Freeze what you do not cook &mdash; the germ is still in them, and in a warm cupboard it will go rancid by summer.",
+ "coaster":  "Dry sweetgrass is brittle. Wipe it with a damp cloth, never soak it, and keep it out of direct sun.",
+ "dish":     "Food safe and dishwasher safe. The fine crazing in the glaze is intended, and it will darken with use.",
+ "coffee":   "Chicory is a root, not a bean, and it over-extracts quickly. Grind coarse and pull it a minute shorter than you would plain coffee.",
+ "soap":     "Cold-pressed soap softens in standing water. A draining dish roughly doubles how long the bar lasts.",
+ "preserve": "Set with sorghum instead of pectin, so it is looser than a supermarket jam. Refrigerate once opened and use it within a month.",
+ "print":    "Pulled on cotton rag, which yellows in sunlight. Frame it behind glass and keep it off the south wall.",
+ "brittle":  "Humidity is the enemy. An airtight jar keeps it snappy; a paper bag will turn it sticky inside a day.",
+ "salt":     "A finishing salt, not a cooking one. It dissolves on contact, so it goes on after the heat rather than into the pot.",
+}
+
 FIELD_GUIDE = ("guide", "Savannah field guide", "Written for Marlowby", "In every box")
+# The guide and the map have no maker to quote, so they say what they are.
+GUIDE_STORY = {
+ "guide": "Twenty-two of Oglethorpe\u2019s original twenty-four squares are still standing. "
+          "The guide walks them, then works out to the coast, one shop at a time.",
+ "map":   "The squares drawn as a route rather than a grid, folded to a pocket, "
+          "with the walk marked at 2.1 miles.",
+}
 
 def open_steps(c, labeled):
     name = c[3].split(", ")[0]
@@ -549,7 +590,7 @@ def open_steps(c, labeled):
         {"at": 0.11, "k": "Slit the tape", "t": "Every item is from a local shop.", "d": f"Independent {name} shops, bakers and makers fill every box. Keep the box: they stack."},
         {"at": 0.29, "k": "Lift the flaps", "t": f"Five shops. One city.", "d": (f"Five things from five {name} businesses, plus the field guide." if labeled
                                                                                    else f"Every item comes from an independent {name} shop, plus a field guide.")},
-        {"at": 0.53, "k": "What&rsquo;s inside", "t": "Every maker, named.", "d": "Each maker is paid up front and named on a card in the box. Hover an item to look closer."},
+        {"at": 0.53, "k": "What&rsquo;s inside", "t": "Every maker, named.", "d": "Each maker is paid up front and named on a card in the box. Select an item to read what it is and whose it is."},
         {"at": 0.84, "k": "Next month", "t": "Then the city comes out.", "d": "Next month another city takes its place."},
     ]
 
@@ -563,7 +604,16 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
     m = _meta(c)
     labeled = c is CITIES[0]
     base = [it[:4] for it in BOX_ITEMS if it[4] == 0] + [FIELD_GUIDE]   # what every box holds
-    items = ([{"key": k, "name": n, "maker": mk, "cat": cat} for k, n, mk, cat in base] if labeled
+
+    def _card(k, n, mk, cat):
+        """Everything the click-through card shows: the thing, then its source."""
+        hood, trade, story = SAV_MAKERS.get(mk, ("Savannah", "", ""))
+        return {"key": k, "name": n, "maker": mk, "cat": cat,
+                "story": story or GUIDE_STORY.get(k, ""),
+                "trade": trade, "hood": hood if mk in SAV_MAKERS else "",
+                "note": ITEM_NOTES.get(k, "")}
+
+    items = ([_card(k, n, mk, cat) for k, n, mk, cat in base] if labeled
              else [{"key": k} for k, *_ in base])
     steps = open_steps(c, labeled)
     if intro:   # the unboxing starts once the box has landed
@@ -596,7 +646,17 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
         <div class="open-sticky">
           <canvas class="open-canvas" aria-hidden="true"></canvas>{intro or ""}
           <div class="open-grain" aria-hidden="true"></div>
-          <div class="open-labels" aria-hidden="true"></div>
+          <div class="open-labels"></div>
+          <div class="ol-card" data-open-card hidden>
+            <button class="ol-x" type="button" data-open-card-close aria-label="Close">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
+            </button>
+            <p class="ol-card-cat" data-card-cat></p>
+            <h3 class="ol-card-name" data-card-name></h3>
+            <p class="ol-card-story" data-card-story></p>
+            <p class="ol-card-note" data-card-note></p>
+            <p class="ol-card-src" data-card-src></p>
+          </div>
           <div class="open-steps" aria-live="polite">{cards}
           </div>
           <ol class="open-rail" aria-label="Unboxing steps">{rail}</ol>
@@ -833,18 +893,6 @@ page("how-it-works.html", "How It Works | Marlowby",
 # Savannah is the live box, so its businesses carry a neighbourhood and a line
 # about the craft. Every other city reuses the three makers already written in
 # CITY_INFO. Each entry is a fictional business for a concept site.
-SAV_MAKERS = {
- "Tybee Sugarworks":      ("Tybee Island",     "Confectioner",   "Benne seed, brought to the Lowcountry by enslaved West Africans, is still the backbone of Savannah baking."),
- "Broughton Candle Co.":  ("Broughton Street", "Chandler",       "Poured in small batches above the shop, scented from the saltmarsh that surrounds the city."),
- "Ogeechee Pepper Co.":   ("Starland District","Small-batch kitchen", "Peppers grown along the Ogeechee River, fermented slowly rather than cooked down."),
- "Red Mill Stoneground":  ("Thunderbolt",      "Stone mill",     "Grits ground on a granite burr, coarse enough that the texture survives the pot."),
- "Harbor Light Weavers":  ("Pin Point",        "Basket weaver",  "Sweetgrass coiling is a Gullah Geechee craft carried down the coast for three centuries."),
- "Thunderbolt Clayworks": ("Thunderbolt",      "Potter",         "Thrown from river clay, glazed the colour of an oyster shell pulled from the mud."),
- "Bull Street Roasters":  ("Downtown",         "Coffee roaster", "Chicory stretched the coffee ration in the blockade years and stayed for the taste."),
- "Isle of Hope Soapery":  ("Isle of Hope",     "Soapmaker",      "Cold-pressed, cured six weeks, scented with what grows on the bluff."),
- "Wormsloe Preserves":    ("Isle of Hope",     "Preserver",      "Peaches from inland orchards, set with sorghum instead of refined sugar."),
- "Starland Print Shop":   ("Starland District","Printmaker",     "Cut by hand into lino and pulled on a cast-iron press older than the shop."),
-}
 
 def maker_directory():
     """Every maker on the 2027 route, newest city first."""
@@ -1620,24 +1668,6 @@ makers_body = f'''    {page_head(["The people", "<em>behind the box.</em>"],
     </section>
 '''
 
-# ---------------------------------------------------------------- field guide
-# The printed guide folds into Box No. 01. This is the same content, and it is
-# the only place on the site that says what to actually do with the things in
-# the box, so it is not a restatement of the maker pages.
-ITEM_NOTES = {
- "praline":  "Keep them in the tin rather than the fridge. Cold makes the sugar sweat and turn grainy. Best inside two weeks.",
- "candle":   "Burn it three hours the first time, long enough for the melt pool to reach the glass. Do that once and it will never tunnel.",
- "sauce":    "Fermented rather than cooked, so it keeps for months in the fridge. Shake before pouring; the separation is normal.",
- "grits":    "Four parts water to one of grits, forty minutes, stirred. Stone-ground are not instant and will not forgive the shortcut. Freeze what you do not cook &mdash; the germ is still in them, and in a warm cupboard it will go rancid by summer.",
- "coaster":  "Dry sweetgrass is brittle. Wipe it with a damp cloth, never soak it, and keep it out of direct sun.",
- "dish":     "Food safe and dishwasher safe. The fine crazing in the glaze is intended, and it will darken with use.",
- "coffee":   "Chicory is a root, not a bean, and it over-extracts quickly. Grind coarse and pull it a minute shorter than you would plain coffee.",
- "soap":     "Cold-pressed soap softens in standing water. A draining dish roughly doubles how long the bar lasts.",
- "preserve": "Set with sorghum instead of pectin, so it is looser than a supermarket jam. Refrigerate once opened and use it within a month.",
- "print":    "Pulled on cotton rag, which yellows in sunlight. Frame it behind glass and keep it off the south wall.",
- "brittle":  "Humidity is the enemy. An airtight jar keeps it snappy; a paper bag will turn it sticky inside a day.",
- "salt":     "A finishing salt, not a cooking one. It dissolves on contact, so it goes on after the heat rather than into the pot.",
-}
 
 # In walking order out from the squares, which is how the printed guide runs.
 SAV_HOODS = [

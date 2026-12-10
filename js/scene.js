@@ -1914,8 +1914,11 @@
     const labels = goods.map((h) => {
       const it = h.userData.it;
       if (!it.name || !labelsEl) return null;
-      const el = document.createElement("div");
+      const el = document.createElement("button");
+      el.type = "button";
       el.className = "ol-label";
+      el.tabIndex = -1;                       // only reachable once it is actually up
+      el.setAttribute("aria-haspopup", "dialog");
       el.style.setProperty("--d", `${h.userData.i * 40}ms`);
       el.innerHTML = `<span class="ol-cat"><i>${String(h.userData.i + 1).padStart(2, "0")}</i>${it.cat}</span><b>${it.name}</b><span class="ol-mk">${it.maker}</span>`;
       labelsEl.appendChild(el);
@@ -1933,6 +1936,56 @@
       return gEl;
     });
     if (leaders) { leaders.setAttribute("class", "open-leaders"); leaders.setAttribute("aria-hidden", "true"); labelsEl.prepend(leaders); }
+    /* ---- the card: what a thing is, and whose it is -------------------
+       Opened by clicking the object in the box, or the label under it. The
+       label is a real button so this is reachable without a pointer; it only
+       enters the tab order once its item is actually out of the box. */
+    const cardEl = sec.querySelector("[data-open-card]");
+    const cardBits = cardEl && {
+      cat: cardEl.querySelector("[data-card-cat]"),
+      name: cardEl.querySelector("[data-card-name]"),
+      story: cardEl.querySelector("[data-card-story]"),
+      note: cardEl.querySelector("[data-card-note]"),
+      src: cardEl.querySelector("[data-card-src]"),
+      x: cardEl.querySelector("[data-open-card-close]"),
+    };
+    let cardFor = null;                       // the holder whose card is open
+    function openCard(h) {
+      if (!cardEl || !h || !h.userData.it || !h.userData.it.name) return;
+      const it = h.userData.it;
+      cardFor = h;
+      cardBits.cat.textContent = it.cat || "";
+      cardBits.name.textContent = it.name;
+      cardBits.story.textContent = it.story || "";
+      cardBits.note.textContent = it.note || "";
+      cardBits.note.hidden = !it.note;
+      // "Tybee Sugarworks — confectioner, Tybee Island"
+      const where = [it.trade && it.trade.toLowerCase(), it.hood].filter(Boolean).join(", ");
+      cardBits.src.textContent = where ? `${it.maker} \u2014 ${where}` : it.maker;
+      cardEl.hidden = false;
+      // let it paint before the transition, so it animates in rather than appearing
+      requestAnimationFrame(() => cardEl.classList.add("is-on"));
+      cardBits.x.focus();
+    }
+    function closeCard() {
+      if (!cardEl || cardEl.hidden) return;
+      const back = cardFor != null ? labels[goods.indexOf(cardFor)] : null;
+      cardEl.classList.remove("is-on");
+      cardEl.hidden = true;
+      cardFor = null;
+      if (back && back.tabIndex === 0) back.focus();
+    }
+    if (cardEl) {
+      cardBits.x.addEventListener("click", closeCard);
+      labels.forEach((el, i) => el && el.addEventListener("click", () => openCard(goods[i])));
+      addEventListener("keydown", (e) => { if (e.key === "Escape") closeCard(); });
+      // clicking the object itself, which is the obvious thing to try
+      sticky.addEventListener("click", (e) => {
+        if (e.target.closest(".ol-card") || e.target.closest(".ol-label")) return;
+        if (hot) openCard(hot); else closeCard();
+      });
+    }
+
     let stepOn = 0;
     if (DROP) { cards.forEach((c) => c.classList.remove("is-on")); stepOn = -1; }
     const setStep = (i) => {
@@ -2178,6 +2231,8 @@
         const hit = shown.length ? ray.intersectObjects(shown, true)[0] : null;
         if (hit) { let o2 = hit.object; while (o2 && !goods.includes(o2)) o2 = o2.parent; hot = o2 || null; }
       }
+      // a thing you can open should look like one
+      sticky.classList.toggle("is-pointing", !!(hot && hot.userData.it && hot.userData.it.name));
       // the card: 3D tilt toward the pointer, with glare (transitions.dev "3D tilt")
       tilt.hot = 0; tilt.tx = 0; tilt.ty = 0;
       if (pointer.inside && !reduce && card.visible && card.scale.x > 1.15) {
@@ -2201,11 +2256,12 @@
         const on = h.userData.up > 0.92;
         el.classList.toggle("is-on", on);
         el.classList.toggle("is-hot", hot === h);
+        el.tabIndex = on ? 0 : -1;
         if (!on && !el.classList.contains("was-on")) return;
         tmp.copy(h.position); tmp.y -= h.userData.vh * 0.5 * h.scale.y + 30;
         carton.localToWorld(tmp); tmp.project(cam);
         const lx = tmp.x * W2 + W2, ly = -tmp.y * H2 + H2;
-        el.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px)`;
+        el.style.transform = `translate(${lx.toFixed(1)}px, ${ly.toFixed(1)}px) translateX(-50%)`;
         const ld = leadEls[i];
         if (ld) {
           ld.classList.toggle("is-on", on);
