@@ -514,10 +514,12 @@ def route_card(i, c):
     tone, acc, ink = STYLE[k]
     name, state = city.split(", ")
     key = f"city-{box_no(c)}"
-    img = (f'<img src="img/shots/{key}.webp" alt="The {name} box" width="960" height="800" loading="lazy" decoding="async">'
-           if _baked(key) else
-           f'<img data-shot="city" data-city="{name}" data-state="{ABBR[state]}" data-num="{box_no(c)}" data-accent="{acc}" '
-           f'data-ink="{ink}" src="img/mark.svg" alt="The {name} box" width="960" height="800" loading="lazy">')
+    sky = OUT / "img" / "skylines" / f"{k}.webp"
+    img = (f'<img src="img/skylines/{k}.webp?v={{VER}}" alt="The {name} skyline, drawn for Marlowby"'
+           f' width="960" height="720" loading="lazy" decoding="async">'
+           if (not LIVE_SHOTS and sky.exists()) else
+           f'<img data-skyline="{k}" src="img/mark.svg" alt="The {name} skyline, drawn for Marlowby"'
+           f' width="960" height="720" loading="lazy">')
     return f'''          <article class="route-card tile--{tone}">
             <span class="r-pill">{mo} {yr}</span>
             <button class="r-plus" type="button" aria-expanded="false" aria-controls="rc-{k}" aria-label="What is in the {name} box"><span aria-hidden="true"></span></button>
