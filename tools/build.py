@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "120"  # bump to make browsers reload css/js
+VER = "121"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -871,32 +871,44 @@ hiw = f'''{page_head(("A city, packed", "into a box."), "Here is what happens be
     <section class="section section--tight" aria-labelledby="steps-title">
       <h2 id="steps-title" class="visually-hidden">Four steps</h2>
       <div class="container cards cards--4" data-rise-group>
-        <div class="tile tile--sky"><span class="num">1</span><h3>Pick a size</h3><p>Postcard, Neighborhood or Grand Tour. Pay monthly, or yearly and save 15%.</p></div>
-        <div class="tile tile--cream"><span class="num">2</span><h3>We go to the city</h3><p>We spend weeks meeting shop owners and buy their goods at fair prices, paid up front.</p></div>
-        <div class="tile tile--amber"><span class="num">3</span><h3>It ships on the 1st</h3><p>Free shipping in the lower 48. Arrives in 3 to 6 business days, with tracking.</p></div>
-        <div class="tile tile--navy"><span class="num">4</span><h3>Open it up</h3><p>Taste it, use it, read the stories, then plan a trip if you fall for the place.</p></div>
+        <div class="tile tile--sky"><span class="num">1</span><h3>Pick a size</h3><p>Postcard, Neighborhood or Grand Tour. Pay monthly, or yearly and save 15%.</p><p class="step-aside">Change size whenever you like. The new size starts with the next box, not this one.</p></div>
+        <div class="tile tile--cream"><span class="num">2</span><h3>We go to the city</h3><p>Weeks on the ground before anything is bought, and every maker paid in full up front.</p><p class="step-aside">How that works is below.</p></div>
+        <div class="tile tile--amber"><span class="num">3</span><h3>It ships on the 1st</h3><p>Free shipping in the lower 48. Arrives in 3 to 6 business days, with tracking.</p><p class="step-aside">Every box ships the same day, so the city is a surprise for everyone at once.</p></div>
+        <div class="tile tile--navy"><span class="num">4</span><h3>Open it up</h3><p>Taste it, use it, read the stories, then plan a trip if you fall for the place.</p><p class="step-aside">The field guide stays useful after the food is gone.</p></div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="inside-title">
-      <div class="container split">
-        <div>
-          <h2 id="inside-title" data-lines>{lines("What&rsquo;s inside")}</h2>
-          <p class="lead" data-rise>The goods change every month. These five things are in every box.</p>
-          <div class="frame" data-rise style="background:#fff;margin-top:28px">{shot("neighborhood", "A Marlowby box from Savannah")}</div>
+    <section class="section" aria-labelledby="sourcing-title">
+      <div class="container sourcing">
+        <div class="sourcing-head">
+          <h2 id="sourcing-title" data-lines>{lines("How a shop ends up", "<em>in the box.</em>")}</h2>
+          <p class="lead" data-rise>The part of step two that takes the longest. It is also the part that decides
+            whether a box is worth opening, so it is worth saying out loud.</p>
         </div>
-        <ul class="rule-list" data-rise-group>
-          <li><h3>Local goods</h3><p class="muted">4 to 12 items made or sold by independent businesses in that city: food, home goods, art.</p>
-          {sav_example(SAV_EXAMPLES["goods"])}</li>
-          <li><h3>The field guide</h3><p class="muted">A small booklet on the city&rsquo;s history, neighborhoods and food, written with locals.</p>
-          {sav_example(SAV_EXAMPLES["guide"])}</li>
-          <li><h3>A fold-out map</h3><p class="muted">Every shop in the box is marked, plus the places locals say not to miss.</p>
-          {sav_example(SAV_EXAMPLES["map"])}</li>
-          <li><h3>Maker cards</h3><p class="muted">One card per item: who made it, how, and where to reorder.</p>
-          {sav_example(SAV_EXAMPLES["cards"])}</li>
-          <li><h3>An experience</h3><p class="muted">In Neighborhood and Grand Tour: a recipe, playlist, craft or live workshop from the city.</p>
-          {sav_example(SAV_EXAMPLES["exp"])}</li>
-        </ul>
+        <ol class="sourcing-list" data-rise>
+          <li>
+            <h3>We go and look</h3>
+            <p>Weeks in the city before a single thing is bought: markets, side streets, the counter a
+              family has run for forty years. No wholesale catalogue, no broker, no sample pack posted to
+              an office.</p>
+          </li>
+          <li>
+            <h3>We buy it outright</h3>
+            <p>Every maker is paid in full, up front, at the price they set. Nothing is taken on
+              consignment, nothing is paid out after it sells, and nobody is offered exposure instead of
+              money.</p>
+          </li>
+          <li>
+            <h3>They approve what we print</h3>
+            <p>The card that goes in the box is written with the maker and read back to them before it
+              prints. If a recipe is family business, it stays family business.</p>
+          </li>
+          <li>
+            <h3>They keep the customer</h3>
+            <p>The card carries the shop&rsquo;s own address and site, not ours. When a box sends someone
+              back for a second jar, that order is theirs, and your plan carries a discount on it.</p>
+          </li>
+        </ol>
       </div>
     </section>
 
