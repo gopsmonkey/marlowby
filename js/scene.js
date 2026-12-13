@@ -1738,7 +1738,7 @@
       holder.add(made.g);
       made.g.position.y = -made.h / 2;                // spin about the middle
       const [x, y, z, yaw, tilt] = NEST[it.key];
-      holder.userData = { it, i, h: made.h, vh: made.flat ? ({ guide: 160, map: 100, coaster: 110 }[it.key] || 100) : made.h, flat: !!made.flat, lift: (made.lift || []).map(([ob, dy]) => ({ ob, dy, y0: ob.position.y })), nest: new THREE.Vector3(x, y + made.h / 2, z), yaw, tilt, hot: 0 };
+      holder.userData = { it, i, h: made.h, vh: made.flat ? ({ guide: 160, map: 100, coaster: 110 }[it.key] || 100) : made.h, flat: !!made.flat, lift: (made.lift || []).map(([ob, dy]) => ({ ob, dy, y0: ob.position.y })), nest: new THREE.Vector3(x, y + made.h / 2, z), yaw, tilt, hot: 0, foc: 0, dim: 0 };
       holder.position.copy(holder.userData.nest);
       carton.add(holder);
       return holder;
@@ -2087,15 +2087,16 @@
        label is a real button so this is reachable without a pointer; it only
        enters the tab order once its item is actually out of the box. */
     const cardEl = sec.querySelector("[data-open-card]");
+    const exitEl = sec.querySelector("[data-open-card-close]");
     const cardBits = cardEl && {
       cat: cardEl.querySelector("[data-card-cat]"),
       name: cardEl.querySelector("[data-card-name]"),
       story: cardEl.querySelector("[data-card-story]"),
       note: cardEl.querySelector("[data-card-note]"),
       src: cardEl.querySelector("[data-card-src]"),
-      x: cardEl.querySelector("[data-open-card-close]"),
     };
     let cardFor = null;                       // the holder whose card is open
+    let focusY = 0;                           // where the page was when it opened
     function openCard(h) {
       if (!cardEl || !h || !h.userData.it || !h.userData.it.name) return;
       const it = h.userData.it;
@@ -2109,20 +2110,36 @@
       const where = [it.trade && it.trade.toLowerCase(), it.hood].filter(Boolean).join(", ");
       cardBits.src.textContent = where ? `${it.maker} \u2014 ${where}` : it.maker;
       cardEl.hidden = false;
+      exitEl.hidden = false;
+      if (labelsEl) labelsEl.classList.add("is-reading");
       // let it paint before the transition, so it animates in rather than appearing
-      requestAnimationFrame(() => cardEl.classList.add("is-on"));
-      cardBits.x.focus();
+      requestAnimationFrame(() => {
+        cardEl.classList.add("is-on"); exitEl.classList.add("is-on");
+        focusY = window.scrollY;
+      });
+      exitEl.focus({ preventScroll: true });
     }
     function closeCard() {
       if (!cardEl || cardEl.hidden) return;
       const back = cardFor != null ? labels[goods.indexOf(cardFor)] : null;
+      const wasOnExit = document.activeElement === exitEl;
       cardEl.classList.remove("is-on");
+      exitEl.classList.remove("is-on");
       cardEl.hidden = true;
+      exitEl.hidden = true;
+      if (labelsEl) labelsEl.classList.remove("is-reading");
       cardFor = null;
-      if (back && back.tabIndex === 0) back.focus();
+      if (back && back.tabIndex === 0 && wasOnExit) back.focus({ preventScroll: true });
     }
     if (cardEl) {
-      cardBits.x.addEventListener("click", closeCard);
+      exitEl.addEventListener("click", closeCard);
+      // Scrolling is the other way out: the scene is scroll-driven, so moving
+      // the page means you have gone back to watching it rather than reading
+      // about one thing. A few pixels of slack so the click that opened the
+      // card cannot close it.
+      addEventListener("scroll", () => {
+        if (cardFor && Math.abs(window.scrollY - focusY) > 30) closeCard();
+      }, { passive: true });
       labels.forEach((el, i) => el && el.addEventListener("click", () => openCard(goods[i])));
       addEventListener("keydown", (e) => { if (e.key === "Escape") closeCard(); });
       // clicking the object itself, which is the obvious thing to try
@@ -2153,6 +2170,8 @@
     const pointer = { x: 0, y: 0, sx: 0, sy: 0, nx: 0, ny: 0, inside: false };
     const ray = new THREE.Raycaster();
     let hot = null;
+    const focusDir = new THREE.Vector3(), focusPt = new THREE.Vector3(), focusRight = new THREE.Vector3();
+    const FOCUS_DIST = 920;                   // far enough that the tallest thing still fits
     sticky.addEventListener("pointermove", (e) => {
       const b = sticky.getBoundingClientRect();
       pointer.nx = ((e.clientX - b.left) / b.width) * 2 - 1;
@@ -2283,6 +2302,18 @@
       // 4. tossed out: each thing leaves the box on its own arc and its own
       //    beat, tumbling, and settles in a loose spread; later it is tossed back in
       const back = smooth(0.79, 0.855, o);
+      // The selected thing comes forward to the middle of the view. The point
+      // is worked out from the camera each frame, because the camera is still
+      // moving, and converted into the carton's space, which is where the
+      // goods actually live.
+      carton.updateMatrixWorld();
+      cam.getWorldDirection(focusDir);
+      focusPt.copy(cam.position).addScaledVector(focusDir, FOCUS_DIST);
+      if (aspect >= 1.25) {                   // the card sits on the right; leave it room
+        focusRight.crossVectors(focusDir, cam.up).normalize();
+        focusPt.addScaledVector(focusRight, -90);
+      }
+      carton.worldToLocal(focusPt);
       goods.forEach((h, i) => {
         const u = h.userData, f = u.fling || (u.fling = flingFor(i));
         const s = spot(i, goods.length, u.vh, f);
@@ -2302,7 +2333,22 @@
         if (u.hot > 0.01) h.rotation.y += Math.sin(t * 2) * 0.25 * u.hot;
         h.scale.setScalar(lerp(1, 1 + (aspect < 1.25 ? -0.08 : 0.14), q) + u.hot * 0.12);
         u.up = q;
-        u.lift.forEach((l) => { l.ob.position.y = l.y0 + l.dy * (reduce ? q : smooth(0.35, 1, q)); });   // lids float off: an exploded view
+        u.lift.forEach((l) => { l.ob.position.y = l.y0 + l.dy * (reduce ? q : smooth(0.35, 1, q)) * (1 - u.foc); });   // lids float off: an exploded view
+
+        // selected: forward and bigger. Everything else shrinks back a little
+        // so the one you picked is plainly the subject.
+        const want = cardFor === h ? 1 : 0;
+        u.foc += (want - u.foc) * (reduce ? 1 : 0.14);
+        const dimWant = cardFor && cardFor !== h ? 1 : 0;
+        u.dim += (dimWant - u.dim) * (reduce ? 1 : 0.14);
+        if (u.foc > 0.002) {
+          h.position.lerp(focusPt, u.foc);
+          h.rotation.x = lerp(h.rotation.x, u.flat ? -0.5 : 0, u.foc);
+          h.rotation.z = lerp(h.rotation.z, 0, u.foc);
+          if (!reduce) h.rotation.y += Math.sin(t * 0.45) * 0.3 * u.foc;
+          h.scale.multiplyScalar(1 + 0.5 * u.foc);
+        }
+        if (u.dim > 0.002) h.scale.multiplyScalar(1 - 0.34 * u.dim);
         h.visible = o < 0.862;
       });
       // studio: while the parts float, the porch falls away to a plain backdrop

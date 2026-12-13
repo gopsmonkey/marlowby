@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "106"  # bump to make browsers reload css/js
+VER = "111"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -656,10 +656,11 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
           <canvas class="open-canvas" aria-hidden="true"></canvas>{intro or ""}
           <div class="open-grain" aria-hidden="true"></div>
           <div class="open-labels"></div>
+          <button class="ol-exit" type="button" data-open-card-close hidden>
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" fill="none"/></svg>
+            <span>Back to the box</span>
+          </button>
           <div class="ol-card" data-open-card hidden>
-            <button class="ol-x" type="button" data-open-card-close aria-label="Close">
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg>
-            </button>
             <p class="ol-card-cat" data-card-cat></p>
             <p class="ol-card-name" data-card-name></p>
             <p class="ol-card-story" data-card-story></p>
