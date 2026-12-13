@@ -608,18 +608,37 @@
   text-align: left;
 }
 .ol-card.is-on { opacity: 1; transform: translateY(-50%) scale(1); }
-.ol-x {
-  position: absolute; top: 10px; right: 10px;
-  width: 32px; height: 32px; display: grid; place-items: center;
-  border: 0; border-radius: 9px; background: none; color: var(--muted); cursor: pointer;
+/* The way out of the centred view, top left, away from the card on the right.
+   Scrolling does the same thing; this is for people who would rather not. */
+.ol-exit {
+  position: absolute; z-index: 5;
+  /* below the site header, which floats over the stage */
+  top: clamp(88px, 12vh, 116px); left: clamp(14px, 3vw, 28px);
+  display: inline-flex; align-items: center; gap: 9px;
+  padding: 9px 15px 9px 12px;
+  border: 1px solid var(--line-strong, #c9d3e6); border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  color: var(--navy); font: inherit; font-size: .85rem; font-weight: 700;
+  cursor: pointer; opacity: 0; transform: translateY(-6px);
+  transition: opacity 220ms ease, transform 220ms cubic-bezier(.2,.8,.2,1);
 }
-.ol-x:hover { background: var(--surface); color: var(--navy); }
-.ol-x svg { width: 15px; height: 15px; }
+.ol-exit.is-on { opacity: 1; transform: none; }
+
+/* While one thing is centred the rest of the labels get out of the way: the
+   card is saying all of this, and a label pinned to a shrunken object in the
+   corner only competes with it. */
+.open-labels.is-reading .ol-label > * { opacity: 0; filter: blur(2px); translate: 0 6px; }
+.open-labels.is-reading .ol-label { pointer-events: none; }
+.open-labels.is-reading .open-leaders { opacity: 0; transition: opacity .25s ease; }
+.ol-exit:hover { background: #fff; border-color: var(--blue); }
+.ol-exit svg { width: 13px; height: 13px; }
+@media (max-width: 560px) { .ol-exit span { display: none; } .ol-exit { padding: 10px; } }
+@media (prefers-reduced-motion: reduce) { .ol-exit { transition: none; } }
 .ol-card-cat {
   margin: 0 0 4px; font-family: var(--mono); font-size: .68rem;
   letter-spacing: .08em; text-transform: uppercase; color: var(--blue-ink);
 }
-.ol-card-name { margin: 0 0 10px; font-size: 1.22rem; line-height: 1.16; letter-spacing: -.02em; padding-right: 26px; }
+.ol-card-name { margin: 0 0 10px; font-size: 1.22rem; line-height: 1.16; letter-spacing: -.02em; }
 .ol-card-story { margin: 0 0 12px; font-size: .92rem; line-height: 1.5; color: var(--navy); }
 .ol-card-note { margin: 0 0 14px; font-size: .86rem; line-height: 1.5; color: var(--muted); }
 .ol-card-src {
