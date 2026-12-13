@@ -43,7 +43,8 @@ body {
 img, svg, canvas { display: block; max-width: 100%; }
 a { color: inherit; }
 p { margin: 0 0 1em; }
-h1, h2, h3, h4 { margin: 0 0 .4em; font-family: var(--display); font-weight: 800; line-height: 1.05; letter-spacing: -.02em; }
+h1, h2, h3, h4 { margin: 0 0 .4em; font-family: var(--display); font-weight: 800; line-height: 1.05; letter-spacing: -.02em;   text-wrap: balance;
+}
 h1 { font-size: clamp(2.5rem, 5.6vw, 4.6rem); }
 h2 { font-size: clamp(2rem, 3.8vw, 3.2rem); }
 h3 { font-size: 1.35rem; letter-spacing: -.01em; }
@@ -315,8 +316,11 @@ fieldset { border: 0; margin: 0 0 16px; padding: 0; }
 @media (max-width: 860px) { .footer-top { grid-template-columns: 1fr 1fr; } }
 .site-footer h4 { font-family: var(--body); font-weight: 600; font-size: .95rem; color: #fff; margin-bottom: 14px; letter-spacing: 0; }
 .site-footer ul { list-style: none; padding: 0; margin: 0; }
-.site-footer li { margin-bottom: 9px; }
-.site-footer a { text-decoration: none; color: #c5cfea; }
+.site-footer li { margin-bottom: 3px; }
+.site-footer a {
+  text-decoration: none; color: #c5cfea;
+  display: inline-block; padding: 4px 0;   /* 24px minimum target (WCAG 2.5.8) */
+}
 .site-footer a:hover { color: #fff; }
 .footer-wm { color: #fff; font-size: clamp(3.4rem, 13vw, 11rem); margin-top: clamp(40px, 6vw, 72px); display: block; line-height: .9; }
 .footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .14); font-size: .85rem; color: #8f9cc4; }
