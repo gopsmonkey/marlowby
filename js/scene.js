@@ -465,6 +465,7 @@
   const std = (opts) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.8, metalness: 0 }, opts));
   if (!zone) {               // city pages and pages with product photos: no drop scene
     if (shotsWanted) (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(renderProducts);
+    (window.requestIdleCallback || ((f) => setTimeout(f, 220)))(shootSkylines);
     driveOpenScene();
     return;
   }
@@ -2570,6 +2571,66 @@
     r.dispose();
   }
 
+  /* ==========================================================
+     Studio renders of each city's skyline, for the route cards. Twelve
+     cities were showing twelve photographs of the same carton, so the
+     picture on a card said nothing about the place it named.
+     ========================================================== */
+  function shootSkylines() {
+    const imgs = [...document.querySelectorAll("img[data-skyline]")];
+    if (!imgs.length || !window.makeSkylineKit || !window.MarlowbySkylines) return;
+    const W = 960, H = 720;
+    const c = document.createElement("canvas"); c.width = W; c.height = H;
+    const r = makeRenderer(c, { preserveDrawingBuffer: true });
+    r.setPixelRatio(1); r.setSize(W, H, false);
+
+    const s = new THREE.Scene();
+    s.environment = makeEnvironment(r);
+    const cam = new THREE.PerspectiveCamera(28, W / H, 1, 6000);
+    s.add(new THREE.HemisphereLight(0xEAF1FF, 0x9FB2CE, 0.55));
+    const key = keyLight(1.15);
+    key.position.copy(KEY_DIR).multiplyScalar(900);
+    s.add(key);
+    const fill = new THREE.DirectionalLight(0xDCE6F7, 0.3);
+    fill.position.set(420, 260, -520);
+    s.add(fill);
+
+    const geoCache = new Map(), matCache = new Map();
+    const mat = (hex, rough) => {
+      const k = hex + "|" + rough;
+      if (!matCache.has(k)) matCache.set(k, new THREE.MeshStandardMaterial({
+        color: new THREE.Color(hex), roughness: rough === undefined ? 0.82 : rough, metalness: 0,
+        envMapIntensity: 0.35 }));
+      return matCache.get(k);
+    };
+    const geo = (k, make) => { if (!geoCache.has(k)) geoCache.set(k, make()); return geoCache.get(k); };
+
+    imgs.forEach((img) => {
+      const build = window.MarlowbySkylines[img.dataset.skyline];
+      if (!build) return;
+      const g = new THREE.Group();
+      s.add(g);
+      try { build(window.makeSkylineKit({ THREE: THREE, parent: g, mat: mat, geo: geo })); }
+      catch (e) { s.remove(g); return; }
+
+      // Frame it from what was built, so every city fills its card the same.
+      const box = new THREE.Box3().setFromObject(g);
+      const size = box.getSize(new THREE.Vector3());
+      const mid = box.getCenter(new THREE.Vector3());
+      g.position.sub(new THREE.Vector3(mid.x, box.min.y, mid.z));
+      const tan = Math.tan((cam.fov * Math.PI / 180) / 2);
+      const dist = Math.max(size.y / 2 / tan, size.x / 2 / (tan * cam.aspect)) * 1.18;
+      cam.position.set(0, size.y * 0.52, dist);
+      cam.lookAt(0, size.y * 0.46, 0);
+      cam.updateProjectionMatrix();
+
+      r.render(s, cam);
+      img.src = c.toDataURL("image/png");
+      s.remove(g);
+    });
+    r.dispose();
+  }
+
   function renderProducts() {
     const imgs = document.querySelectorAll("img[data-shot]");
     if (!imgs.length) return;
@@ -2680,6 +2741,7 @@
   driveOpenScene();
   requestAnimationFrame(loop);
   (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(renderProducts);
+  (window.requestIdleCallback || ((f) => setTimeout(f, 320)))(shootSkylines);
   if (tuneMode) tunePanel();
 
   // Testing hook: render the current scroll position immediately.
