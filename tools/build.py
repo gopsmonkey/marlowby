@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "115"  # bump to make browsers reload css/js
+VER = "116"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -21,7 +21,7 @@ NAV = [("how-it-works.html", "How it works"), ("plans.html", "Plans"), ("cities.
        ("about.html", "About"), ("faq.html", "FAQ")]
 CUR = ' aria-current="page"'
 
-TICKER_ITEMS = ["Free shipping in the lower 48", "Box No. 01 ships January 1 from Savannah, GA",
+TICKER_ITEMS = ["Free shipping in the lower 48", "Box No. 01 ships January 1, 2027",
                 "Skip or pause any month", "Every item from an independent local shop", "Gift plans never auto-renew",
                 "Love your first box or your money back"]
 _dot = '<svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>'
@@ -304,7 +304,8 @@ CLOUDS = '''<svg class="clouds" viewBox="0 0 1000 700" preserveAspectRatio="xMid
         </svg>'''
 
 # ================================================================== HOME
-ROT = "".join(f'<span class="rot-word{" is-on" if i == 0 else ""}">{c[3].split(",")[0]}.</span>' for i, c in enumerate(CITIES))
+_ROT_CITIES = CITIES[1:]
+ROT = "".join(f'<span class="rot-word{" is-on" if i == 0 else ""}">{c[3].split(",")[0]}.</span>' for i, c in enumerate(_ROT_CITIES))
 
 def product(slug, name, tag, price, kicker, meta):
     return f'''          <a class="product" href="plans.html#{slug}">
@@ -693,7 +694,7 @@ HERO_INTRO = f'''
             </div>
             <aside class="promo oi-promo" aria-label="First box">
               <span class="pill pill--amber">Ships Jan 1, 2027</span>
-              <p class="promo-title">Box No. 01 is Savannah, Georgia.</p>
+              <p class="promo-title">Box No. 01 opens in the scroll below.</p>
               <a class="btn btn--light btn--block" href="join.html">Reserve a box</a>
               <a class="promo-gift link" href="join.html?gift=1">or send one as a gift</a>
             </aside>
