@@ -986,7 +986,7 @@
     const fFront = mkFlap(L, W, "z", 1, [0, D / 2 - T / 2], H + T * 1.5, half(false),
       flapInner("fi-f", ["Open me.", `BOX NO. ${META.num}`]));
     const fBack = mkFlap(L, W, "z", -1, [0, -D / 2 + T / 2], H + T * 1.5, half(true),
-      flapInner("fi-b", ["Made by six local shops.", "EVERY MAKER IS NAMED INSIDE"]));
+      flapInner("fi-b", ["Made by local shops.", "EVERY MAKER IS NAMED INSIDE"]));
     const shortTop = inside("short", D, W / 2, 0);
     const fLeft = mkFlap(W / 2 - 2, D - 2 * T, "x", -1, [-W / 2 + T / 2, 0], H + T / 2, shortTop, shortTop);
     const fRight = mkFlap(W / 2 - 2, D - 2 * T, "x", 1, [W / 2 - T / 2, 0], H + T / 2, shortTop, shortTop);
@@ -2185,9 +2185,9 @@
     const PATH = [
       [0.00, V(0, 640, 940), V(0, 100, 0)],
       [0.10, V(-60, 600, 720), V(0, 150, 0)],
-      [0.27, V(40, 620, 640), V(0, 140, 0)],
-      [0.46, V(0, 820, 400), V(0, 70, 0)],
-      [0.54, V(0, 760, 430), V(0, 90, 0)],
+      [0.27, V(40, 640, 760), V(0, 130, 0)],
+      [0.46, V(0, 960, 700), V(0, 60, 0)],
+      [0.54, V(0, 900, 760), V(0, 80, 0)],
       [0.64, V(0, 500, 1060), V(0, 265, 0)],
       [0.80, V(0, 500, 1060), V(0, 265, 0)],
       [0.87, V(0, 720, 560), V(0, 130, 0)],
@@ -2215,7 +2215,7 @@
     }
     function spot(i, n, vh, f) {
       if (aspect >= 1.25) {
-        const span = aspect < 1.55 ? 860 : 960;
+        const span = aspect < 1.55 ? 720 : 800;
         const x = (n > 1 ? (i / (n - 1) - 0.5) * span : 0) + f.jx * 50;
         return V(x, 290 + vh / 2 + HI[i % 7] * 0.9, DEEP[i % 7] - Math.abs(x) * 0.15);
       }
@@ -2226,7 +2226,7 @@
     const easeOutBack = (x) => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
     const elastic = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(2, -9 * x) * Math.cos(x * Math.PI * 2.6);
 
-    let prog = null;
+    let prog = null, lastNow = 0;
     function render(now, snap) {
       // progress tracks the window where the sticky frame is pinned
       const st = stage.getBoundingClientRect();
@@ -2234,7 +2234,14 @@
       const raw = clamp(-st.top / travel);
       const target = reduce ? DROP + 0.7 * (1 - DROP) : raw;
       if (prog === null || snap || reduce) prog = target;
-      else prog += (target - prog) * 0.1;
+      else {
+        // time-based follow (~120 ms to catch up), so a slow frame rate never
+        // leaves the scene seconds behind the scrollbar
+        const dt = Math.min(0.25, Math.max(0, (now - lastNow) / 1000));
+        prog += (target - prog) * (1 - Math.exp(-dt * 9));
+        if (Math.abs(target - prog) < 0.0004) prog = target;
+      }
+      lastNow = now;
       const G = prog, t = now / 1000;
       const o = DROP ? clamp((G - DROP) / (1 - DROP)) : G;   // progress of the unboxing itself
 
@@ -2353,7 +2360,9 @@
       });
       // studio: while the parts float, the porch falls away to a plain backdrop
       const studio = smooth(0.56, 0.64, o) * (1 - smooth(0.8, 0.87, o));
-      if (scene.fog) { scene.fog.near = lerp(1700, 1380, studio); scene.fog.far = lerp(4200, 2350, studio); }
+      // the camera sits further back on narrow screens, so the fog moves back with it
+      const fogK = aspect < 0.8 ? 2 : aspect < 1.25 ? 1.45 : 1;
+      if (scene.fog) { scene.fog.near = lerp(1700, 1380, studio) * fogK; scene.fog.far = lerp(4200, 2350, studio) * fogK; }
       if (Math.abs(studio - (sticky._studio || 0)) > 0.002 || (studio === 0 && sticky._studio)) { sticky._studio = studio; sticky.style.setProperty("--studio", studio.toFixed(3)); }
 
       // 5. the toaster comes up out of the fill, the lever springs, a photo
@@ -2421,6 +2430,11 @@
         camLook.x += Math.sin(t * 0.41 + 2.1) * 1.4;
       }
       cam.lookAt(camLook);
+      // while a step card is up (wide screens) the scene slides right of it;
+      // for the drop and the final reveal it is centred again
+      const slide = view.max * smooth(0.04, 0.09, G) * (1 - smooth(0.88, 0.93, o)) * (1 - smooth(0.5, 0.56, o) * (1 - smooth(0.8, 0.87, o)));
+      if (slide > 0.5) cam.setViewOffset(view.w, view.h, -slide, 0, view.w, view.h);
+      else if (cam.view && cam.view.enabled) cam.clearViewOffset();
 
       // hover: only while the goods are up
       hot = null;
@@ -2475,6 +2489,7 @@
       });
     }
 
+    const view = { w: 1, h: 1, max: 0 };
     function size() {
       const w = sticky.clientWidth, h = sticky.clientHeight;
       if (!w || !h) return;
@@ -2483,6 +2498,7 @@
       aspect = w / h;
       cam.aspect = aspect;
       cam.fov = aspect < 0.8 ? 44 : 36;
+      view.w = w; view.h = h; view.max = aspect >= 1.25 ? Math.min(w * 0.1, 170) : 0;
       cam.updateProjectionMatrix();
     }
     addEventListener("resize", size);
