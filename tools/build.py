@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "117"  # bump to make browsers reload css/js
+VER = "119"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -198,7 +198,24 @@ def page(filename, title, desc, body, extra_css="", three=False, seo="", robots=
 '''
     (OUT / filename).write_text(doc.replace("{VER}", VER))
 
-def page_head(title_lines, lead):
+def page_head(title_lines, lead, aside=""):
+    """The shared page opening.
+
+    Nine pages use it, which is a design system rather than a template so long
+    as at least one page has a reason to open differently. `aside` is that
+    escape hatch: a page with something better to put beside the heading than
+    a paragraph says so here.
+    """
+    if aside:
+        return f'''    <section class="page-head page-head--aside">
+      <div class="container">
+        <div>
+          <h1 data-lines>{lines(*title_lines)}</h1>
+          <p class="lead" data-rise>{lead}</p>
+        </div>
+        {aside}
+      </div>
+    </section>'''
     return f'''    <section class="page-head">
       <div class="container grid12">
         <h1 data-lines>{lines(*title_lines)}</h1>
@@ -932,7 +949,14 @@ def plan_card(name, price, desc, items, tone, shot_name, goods, featured=False):
 
 YES = '<td class="yes">Yes</td>'
 NO = '<td class="no"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td>'
-plans = f'''{page_head(("Three sizes.", "Same city."), "Every plan has free shipping in the lower 48, the field guide and map, and can be skipped, paused or canceled any month.")}
+PLAN_SAME = '''<ul class="same-list" data-rise>
+          <li>Free shipping in the lower 48</li>
+          <li>The field guide and the fold-out map</li>
+          <li>A card naming every maker, paid up front</li>
+          <li>Skip, pause or cancel any month</li>
+        </ul>'''
+
+plans = f'''{page_head(("Three sizes.", "Same city."), "Three boxes from the same city each month. Here is what every one of them holds, whichever size you take.", aside=PLAN_SAME)}
 
     <section class="section section--tight center" aria-label="Plans">
       <div class="container">

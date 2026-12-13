@@ -708,3 +708,26 @@ img.revealed { animation: reveal .4s var(--ease-out) both; }
   [aria-labelledby="steps-title"] .cards--4 > .tile { border-top: 0; border-left: 2px solid var(--line); padding: 0 0 28px 24px; }
   [aria-labelledby="steps-title"] .cards--4 > .tile::before { top: 2px; left: -7px; }
 }
+
+/* ---------- A page that opens differently ----------
+   Nine pages share one opening, which is a system rather than a template as
+   long as a page with a reason to differ can. Plans has one: the cards below
+   answer what changes between the sizes, so the hero answers what does not. */
+.page-head--aside .container {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  gap: clamp(28px, 5vw, 72px); align-items: end;
+}
+.same-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.same-list li {
+  padding: 13px 0 13px 30px; position: relative;
+  border-top: 1px solid var(--line, #e6ddd0); font-size: .97rem;
+}
+.same-list li:first-child { border-top: 0; }
+.same-list li::before {
+  content: ""; position: absolute; left: 2px; top: 50%;
+  width: 13px; height: 7px; margin-top: -5px;
+  border-left: 2px solid var(--amber-ink, #9a6b12);
+  border-bottom: 2px solid var(--amber-ink, #9a6b12);
+  transform: rotate(-45deg);
+}
+@media (max-width: 860px) { .page-head--aside .container { grid-template-columns: minmax(0, 1fr); align-items: start; } }
