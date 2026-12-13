@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "114"  # bump to make browsers reload css/js
+VER = "115"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -562,7 +562,7 @@ ITEM_NOTES = {
  "praline":  "Keep them in the tin rather than the fridge. Cold makes the sugar sweat and turn grainy. Best inside two weeks.",
  "candle":   "Burn it three hours the first time, long enough for the melt pool to reach the glass. Do that once and it will never tunnel.",
  "sauce":    "Fermented rather than cooked, so it keeps for months in the fridge. Shake before pouring; the separation is normal.",
- "grits":    "Four parts water to one of grits, forty minutes, stirred. Stone-ground are not instant and will not forgive the shortcut. Freeze what you do not cook &mdash; the germ is still in them, and in a warm cupboard it will go rancid by summer.",
+ "grits":    "Four parts water to one of grits, forty minutes, stirred. Stone-ground are not instant and will not forgive the shortcut. Freeze what you do not cook, because the germ is still in them, and in a warm cupboard it will go rancid by summer.",
  "coaster":  "Dry sweetgrass is brittle. Wipe it with a damp cloth, never soak it, and keep it out of direct sun.",
  "dish":     "Food safe and dishwasher safe. The fine crazing in the glaze is intended, and it will darken with use.",
  "coffee":   "Chicory is a root, not a bean, and it over-extracts quickly. Grind coarse and pull it a minute shorter than you would plain coffee.",
@@ -786,17 +786,29 @@ home = f'''{open_zone(CITIES[0], "", "", "This month&rsquo;s city is", hid="hero
       </div>
     </section>
 
-    <section class="section" aria-labelledby="quotes-title">
-      <div class="container">
-        <div class="section-title">
-          <h2 id="quotes-title" data-lines>{lines("From our test boxes")}</h2>
-          <p class="lead" style="margin-inline:auto" data-rise>Forty families tried a sample Savannah box this fall. A few of the notes they sent back:</p>
+    <section class="section" aria-labelledby="real-title">
+      <div class="container real-grid">
+        <div>
+          <h2 id="real-title" data-lines>{lines("What&rsquo;s real", "<em>and what isn&rsquo;t.</em>")}</h2>
         </div>
-        <div class="quotes" data-rise-group>
-          <figure><blockquote>&ldquo;My daughter now wants to visit Savannah because of a jar of pralines.&rdquo;</blockquote><figcaption>Dana, Columbus, OH</figcaption></figure>
-          <figure><blockquote>&ldquo;I looked up every shop on the cards. Two of them already shipped me a second order.&rdquo;</blockquote><figcaption>Marcus, Fresno, CA</figcaption></figure>
-          <figure><blockquote>&ldquo;The walking map is on our fridge. We&rsquo;re going in April.&rdquo;</blockquote><figcaption>Priya, Raleigh, NC</figcaption></figure>
-        </div>
+        <dl class="real-list" data-rise>
+          <div>
+            <dt>The places are real.</dt>
+            <dd>Oglethorpe laid out Savannah in 1733 and twenty-two of his squares are still
+              standing. Sweetgrass coiling is a Gullah Geechee craft. Chicory went into the
+              coffee during the blockade and stayed. Check any of it.</dd>
+          </div>
+          <div>
+            <dt>The shops are not.</dt>
+            <dd>Every business, product and price on this site was written for it. Nothing
+              ships, nothing is sold, and no card is ever charged.</dd>
+          </div>
+          <div>
+            <dt>The sources are listed.</dt>
+            <dd>Every photograph, typeface, library and AI session behind this site is cited
+              on the <a class="link" href="credits.html">works cited page</a>.</dd>
+          </div>
+        </dl>
       </div>
     </section>
 
@@ -1550,8 +1562,8 @@ def guide_items():
 guide_body = page_head(
     ["The field guide", "<em>to Box No. 01.</em>"],
     "A folded copy of this ships inside the January box. It is here as well because paper "
-    "gets lost, and because the part people come back for &mdash; how to cook the grits, how "
-    "to keep the brittle snappy &mdash; is worth having on a phone in the kitchen.") + """
+    "gets lost, and because the part people come back for (how to cook the grits, how to "
+    "keep the brittle snappy) is worth having on a phone in the kitchen.") + """
     <section class="section section--tight" aria-labelledby="fg-walk">
       <div class="container">
         <div class="section-title fg-title"><h2 id="fg-walk" data-lines><span class="line"><span>Where it comes from</span></span></h2></div>
@@ -1864,12 +1876,12 @@ notfound = f'''{page_head(("That page took", "a wrong turn."), "We could not fin
             <p class="muted">Everything on the site is a click away from here.</p>
           </div>
           <ul class="rule-list">
-            <li><a class="link" href="index.html">Home</a> &mdash; the first box and the three sizes</li>
-            <li><a class="link" href="how-it-works.html">How it works</a> &mdash; city to doorstep, step by step</li>
-            <li><a class="link" href="plans.html">Plans</a> &mdash; compare Postcard, Neighborhood and Grand Tour</li>
-            <li><a class="link" href="cities.html">Cities</a> &mdash; the 2027 route and box calendar</li>
-            <li><a class="link" href="guide-savannah.html">Savannah field guide</a> &mdash; where Box No. 01 comes from and how to use it</li>
-            <li><a class="link" href="faq.html">FAQ</a> &mdash; skipping, allergies, shipping and gifts</li>
+            <li><a class="link" href="index.html">Home</a>: the first box and the three sizes</li>
+            <li><a class="link" href="how-it-works.html">How it works</a>: city to doorstep, step by step</li>
+            <li><a class="link" href="plans.html">Plans</a>: compare Postcard, Neighborhood and Grand Tour</li>
+            <li><a class="link" href="cities.html">Cities</a>: the 2027 route and box calendar</li>
+            <li><a class="link" href="guide-savannah.html">Savannah field guide</a>: where Box No. 01 comes from and how to use it</li>
+            <li><a class="link" href="faq.html">FAQ</a>: skipping, allergies, shipping and gifts</li>
           </ul>
         </div>
         <a class="btn-mega" href="index.html">Back to the home page <span aria-hidden="true">&rarr;</span></a>
