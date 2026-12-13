@@ -669,3 +669,38 @@ img.revealed { animation: reveal .4s var(--ease-out) both; }
   .ok-check path { stroke-dashoffset: 0; }
   .slide-pill, .drum-reel, .toast, .tilt, .pin-tip, .ticker-toggle svg { transition: none !important; }
 }
+
+/* ---------- Quality pass (docs/research/APPLIED.md) ----------
+   The top bar states three facts and holds still: looping decorative
+   motion competes with the page (NN/g, animation in UX). */
+.ticker-track { animation: none; width: auto; justify-content: center; }
+.ticker-track > div + div, .ticker span:nth-child(n+4), .ticker-toggle { display: none; }
+.ticker span { padding: 9px 18px; }
+.ticker span + span { border-left: 1px solid rgba(255, 255, 255, .16); }
+@media (max-width: 760px) { .ticker span:nth-child(n+2) { display: none; } .ticker span { border: 0; } }
+
+/* Plan cards: the box is drawn at its real relative size, so the three
+   plans differ at a glance instead of repeating one picture. */
+#postcard .plan-img img { transform: scale(.68) translateY(14%); }
+#neighborhood .plan-img img { transform: scale(.84) translateY(6%); }
+
+/* How it works: the four steps are one sequence, so they read as a
+   timeline on one line, not four equal pastel tiles. */
+[aria-labelledby="steps-title"] .cards--4 { gap: 0; counter-reset: none; }
+[aria-labelledby="steps-title"] .cards--4 > .tile {
+  background: none; color: var(--navy); border-radius: 0; box-shadow: none;
+  padding: 28px 28px 8px 0; border-top: 2px solid var(--line); position: relative;
+}
+[aria-labelledby="steps-title"] .cards--4 > .tile::before {
+  content: ""; position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%;
+  background: var(--bg); border: 2px solid var(--blue);
+}
+[aria-labelledby="steps-title"] .cards--4 > .tile:last-child { border-top-color: var(--amber); }
+[aria-labelledby="steps-title"] .cards--4 > .tile:last-child::before { background: var(--amber); border-color: var(--amber); }
+[aria-labelledby="steps-title"] .cards--4 .num { font: 500 .8rem/1 var(--mono, monospace); color: var(--muted); background: none; width: auto; height: auto; margin: 0 0 12px; display: block; }
+[aria-labelledby="steps-title"] .cards--4 .num::before { content: "Step "; }
+[aria-labelledby="steps-title"] .cards--4 > .tile p { color: var(--muted); max-width: 30ch; }
+@media (max-width: 860px) {
+  [aria-labelledby="steps-title"] .cards--4 > .tile { border-top: 0; border-left: 2px solid var(--line); padding: 0 0 28px 24px; }
+  [aria-labelledby="steps-title"] .cards--4 > .tile::before { top: 2px; left: -7px; }
+}

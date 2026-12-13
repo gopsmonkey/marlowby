@@ -260,7 +260,7 @@
 
 /* First-person unboxing. The stage is tall: its extra height is the scroll
    runway that drives the sequence while the frame stays pinned. */
-.open-stage { position: relative; height: 560vh; margin-top: clamp(16px, 2vw, 28px); }
+.open-stage { position: relative; height: 430vh; margin-top: clamp(16px, 2vw, 28px); }
 .open-sticky {
   position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden;
   isolation: isolate; background: var(--bg);
@@ -382,7 +382,7 @@
 .no-gl .open-fallback, .open-failed .open-fallback { display: block; max-width: 54ch; margin: 0 auto;
   padding: 0 var(--gutter) 32px; text-align: center; color: var(--muted); }
 @media (max-width: 760px) {
-  .open-stage { height: 480vh; }
+  .open-stage { height: 380vh; }
   .open-rail { display: none; }
   .open-steps { left: 12px; right: 12px; width: auto; bottom: 14px; }
   .os-card { padding: 14px 16px 16px; }
@@ -392,7 +392,7 @@
 /* ---------- "This month's city is..." reveal (top of the frame) ---------- */
 .open-caption {
   position: absolute; inset: 0 0 auto; z-index: 3; display: grid; justify-items: center;
-  padding-top: clamp(28px, 9vh, 96px); pointer-events: none;
+  padding-top: clamp(88px, 13vh, 130px); pointer-events: none;
 }
 .open-reveal { margin: 0; text-align: center; display: grid; }
 .open-reveal > span { grid-area: 1 / 1; opacity: 0; transition: opacity .45s ease, transform .55s cubic-bezier(.2, .8, .2, 1), filter .45s ease; }
@@ -560,7 +560,7 @@
    One pinned frame from the top of the page: the box comes down on its
    balloons, lands on the doormat, and is opened, all in the same shot. */
 .open-zone--home { padding: 0; margin-top: -76px; }
-.open-zone--home .open-stage { height: 820vh; margin-top: 0; }
+.open-zone--home .open-stage { height: 600vh; margin-top: 0; }
 .open-intro {
   position: absolute; inset: 0; z-index: 3; pointer-events: none;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); align-items: end; gap: 24px;
@@ -653,3 +653,11 @@
   .ol-card.is-on { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) { .ol-card { transition: none; } }
+
+/* Narrow screens: the labels sit close together, so only the item name
+   shows; the category and maker are one tap away in the item card. */
+@media (max-width: 760px) {
+  .ol-label .ol-cat, .ol-label > :nth-child(3) { display: none; }
+  .ol-label b { font-size: .84rem; margin-top: 0; }
+  .ol-label > * { max-width: 104px; text-align: center; }
+}
