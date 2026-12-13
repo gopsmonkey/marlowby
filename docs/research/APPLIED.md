@@ -24,6 +24,13 @@ The site was audited frame by frame (desktop 1256×833 and mobile 375×812) agai
 | A scrolling marquee ticker looped forever at the top of every page | No decorative loops (NN/g) | The ticker holds still and shows three facts; one on phones |
 | How it works showed four equal pastel tiles | Equal cards read as a template | Restyled as a single timeline with step markers. The last step is marked in amber |
 
+## Entrance animations (13 Dec. 2026, site-wide)
+
+| Problem found | Rule broken | Change |
+| --- | --- | --- |
+| The three plan cards on Plans sat 48px below where they belonged, permanently, covering the fine print under them | Zero visible defects; one focal point | `gsap.from()` reads the element's current value as the *end* of the tween, so a ScrollTrigger refresh after the start state was applied left them animating 48px to 48px. Rewritten as `gsap.fromTo()` with explicit values, in `js/main.js` |
+| The 3D tilt on cards never ran anywhere on the site | Interactive elements need real states (interaction-and-state-craft #1) | A finished GSAP tween leaves its inline transform behind, and inline beats the stylesheet, so `.tilt`'s CSS transform could never apply. The entrance tweens now `clearProps` afterwards and hand the element back |
+
 ## Not done yet (next candidates)
 
 - **The 2027 route carousel** shows twelve near-identical box renders. Give each city a distinct visual, such

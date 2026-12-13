@@ -562,23 +562,39 @@
   }
 
   // Headings marked up as lines slide up one line at a time
+  // fromTo, not from, and clearProps afterwards. Both matter:
+  //
+  // gsap.from() reads the element's current value as the END of the tween. A
+  // ScrollTrigger refresh (a resize, a late font, a layout change) can re-read
+  // it after the start state is already applied, so the element animates 48px
+  // to 48px and stays there. The plan cards on plans.html were stuck 48px low
+  // because of exactly this, sitting on top of the fine print below them.
+  //
+  // And a finished tween leaves its inline transform behind, which outranks
+  // any transform in a stylesheet. .tilt does its 3D lean with a CSS
+  // transform, so every card that also rose had a dead tilt. clearProps hands
+  // the element back to the stylesheet once the entrance is over.
+  const RISE = { duration: 1, ease: "power3.out", clearProps: "transform,opacity" };
+
   document.querySelectorAll("[data-lines]").forEach((el) => {
-    gsap.from(el.querySelectorAll(".line > span"), {
-      yPercent: 110, duration: 1.05, ease: "power4.out", stagger: 0.09,
-      scrollTrigger: { trigger: el, start: "top 88%", once: true },
-    });
+    gsap.fromTo(el.querySelectorAll(".line > span"),
+      { yPercent: 110 },
+      { yPercent: 0, duration: 1.05, ease: "power4.out", stagger: 0.09, clearProps: "transform",
+        scrollTrigger: { trigger: el, start: "top 88%", once: true } });
   });
 
   // Blocks fade up; siblings inside [data-rise-group] go one after another
   document.querySelectorAll("[data-rise-group]").forEach((group) => {
-    gsap.from(group.children, {
-      y: 48, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.1,
-      scrollTrigger: { trigger: group, start: "top 86%", once: true },
-    });
+    gsap.fromTo(group.children,
+      { y: 48, opacity: 0 },
+      { ...RISE, y: 0, opacity: 1, stagger: 0.1,
+        scrollTrigger: { trigger: group, start: "top 86%", once: true } });
   });
   document.querySelectorAll("[data-rise]").forEach((el) => {
-    gsap.from(el, { y: 48, opacity: 0, duration: 1, ease: "power3.out",
-      scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+    gsap.fromTo(el,
+      { y: 48, opacity: 0 },
+      { ...RISE, y: 0, opacity: 1,
+        scrollTrigger: { trigger: el, start: "top 88%", once: true } });
   });
 
   // Parallax: data-parallax="-12" moves the element 12% of its height while its section scrolls past
