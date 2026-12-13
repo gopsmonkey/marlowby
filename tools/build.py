@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "103"  # bump to make browsers reload css/js
+VER = "108"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -691,21 +691,6 @@ HERO_INTRO = f'''
 
 home = f'''{open_zone(CITIES[0], "", "", "This month&rsquo;s city is", hid="hero-title", intro=HERO_INTRO)}
 
-    <section class="section" aria-labelledby="pick-title">
-      <div class="container">
-        <div class="section-title">
-          <h2 id="pick-title" data-lines>{lines("Pick your box.")}</h2>
-          <p class="lead" style="margin-inline:auto" data-rise>Same city, three sizes. Free shipping on all of them.</p>
-        </div>
-        <div class="products" data-rise-group>
-{product("postcard", "Postcard", "Good for gifts", 29, "Small &middot; 4&ndash;5 goods", "A taste of each city.")}
-{product("neighborhood", "Neighborhood", "Most picked", 49, "Medium &middot; 7&ndash;9 goods", "Plus an at-home experience.")}
-{product("grandtour", "Grand Tour", "For families", 79, "Large &middot; 10&ndash;12 goods", "Plus a live maker workshop.")}
-        </div>
-        <a class="btn-mega" href="plans.html" data-rise>Compare all three <span aria-hidden="true">&rarr;</span></a>
-      </div>
-    </section>
-
     <section class="section section--tight" aria-labelledby="plan-pick-title">
       <div class="container">
         <div class="section-title">
@@ -733,6 +718,7 @@ home = f'''{open_zone(CITIES[0], "", "", "This month&rsquo;s city is", hid="hero
 
           <p class="pp-note note-small" role="status" data-pp-live></p>
         </div>
+        <a class="btn-mega" href="plans.html" data-rise>Compare all three plans <span aria-hidden="true">&rarr;</span></a>
       </div>
     </section>
 
