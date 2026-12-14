@@ -746,8 +746,21 @@ img.revealed { animation: reveal .4s var(--ease-out) both; }
    which is the page's own job. Rows rather than four cards: the steps above
    are already a four-across timeline and a second one would read as a
    template. */
-.sourcing { display: grid; gap: clamp(32px, 5vw, 56px); }
-.sourcing-head { max-width: 62ch; }
+.sourcing {
+  display: grid; gap: clamp(28px, 4vw, 48px) clamp(32px, 5vw, 64px);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+.sourcing-head { max-width: 62ch; grid-column: 1 / -1; }
+.sourcing-photo { margin: 0; align-self: start; position: sticky; top: 110px; }
+.sourcing-photo img {
+  width: 100%; height: auto; display: block;
+  border-radius: var(--r-lg); object-fit: cover; aspect-ratio: 4 / 3;
+}
+.sourcing-photo figcaption { margin-top: 10px; font-size: .8rem; color: var(--muted); }
+@media (max-width: 860px) {
+  .sourcing { grid-template-columns: minmax(0, 1fr); }
+  .sourcing-photo { position: static; }
+}
 .sourcing-head .lead { margin-top: 14px; }
 .sourcing-list {
   list-style: none; margin: 0; padding: 0;
