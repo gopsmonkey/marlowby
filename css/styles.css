@@ -186,8 +186,17 @@ a.tile:hover { transform: translateY(-4px); }
 .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 36px; }
 @media (max-width: 980px) { .plans { grid-template-columns: 1fr; max-width: 540px; margin-inline: auto; } }
 .plan { display: flex; flex-direction: column; text-align: left; }
-.plan .plan-img { height: 190px; display: grid; place-items: center; margin: -8px 0 8px; }
-.plan .plan-img img { height: 100%; width: 100%; object-fit: contain; }
+.plan .plan-img {
+  height: 230px; display: flex; align-items: flex-end; justify-content: center;
+  margin: -8px 0 16px;
+}
+.plan .plan-img img {
+  width: 100%; height: 100%;
+  object-fit: contain; object-position: 50% 100%;
+}
+/* Relative to the Grand Tour, which fills the band. */
+#postcard .plan-img img { height: 62%; }
+#neighborhood .plan-img img { height: 81%; }
 .plan h2 { font-size: 1.7rem; margin-bottom: 6px; }
 .plan-desc { color: var(--muted); min-height: 3.1em; }
 .tile--navy .plan-desc { color: #c5cfea; }
@@ -685,8 +694,7 @@ img.revealed { animation: reveal .4s var(--ease-out) both; }
 
 /* Plan cards: the box is drawn at its real relative size, so the three
    plans differ at a glance instead of repeating one picture. */
-#postcard .plan-img img { transform: scale(.68) translateY(14%); }
-#neighborhood .plan-img img { transform: scale(.84) translateY(6%); }
+
 
 /* How it works: the four steps are one sequence, so they read as a
    timeline on one line, not four equal pastel tiles. */
