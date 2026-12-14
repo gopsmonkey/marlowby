@@ -2056,7 +2056,6 @@
 
     /* ---- HUD: step cards, rail, labels ---- */
     const cards = [...sec.querySelectorAll(".os-card")];
-    const railBtns = [...sec.querySelectorAll(".open-rail button")];
     const labelsEl = sec.querySelector(".open-labels");
     const labels = goods.map((h) => {
       const it = h.userData.it;
@@ -2155,17 +2154,8 @@
     const setStep = (i) => {
       if (i === stepOn) return;
       cards.forEach((c, k) => { c.classList.toggle("is-on", k === i); c.classList.toggle("is-past", k < i); });
-      railBtns.forEach((b, k) => { b.classList.toggle("is-on", k === i); b.classList.toggle("is-past", k < i); });
       stepOn = i;
     };
-    railBtns.forEach((b, k) => { if (k === 0 && !DROP) b.classList.add("is-on"); });
-    railBtns.forEach((b) => b.addEventListener("click", () => {
-      const at = (STEPS[Number(b.dataset.step)] || { at: 0 }).at;
-      const st = stage.getBoundingClientRect();
-      const travel = Math.max(1, st.height - sticky.clientHeight);
-      const y = window.scrollY + st.top + (at + 0.02) * travel;
-      if (window.marlowbyLenis) window.marlowbyLenis.scrollTo(y, { duration: 1.4 }); else window.scrollTo({ top: y, behavior: "smooth" });
-    }));
 
     /* ---- pointer: the camera follows your head a little; items answer hover ---- */
     const pointer = { x: 0, y: 0, sx: 0, sy: 0, nx: 0, ny: 0, inside: false };
