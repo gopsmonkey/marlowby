@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "121"  # bump to make browsers reload css/js
+VER = "122"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -663,7 +663,6 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
         </div>
       </div>'''
     cls = "open-zone open-zone--home" if intro else "open-zone"
-    rail = "".join(f'<li><button type="button" data-step="{i}" aria-label="Jump to: {x["k"]}"><span>{x["k"]}</span></button></li>' for i, x in enumerate(steps))
     cards = "".join(f'''
             <div class="os-card{' is-on' if i == 0 and not intro else ''}" data-i="{i}">
               <p class="os-k"><span class="os-n">{i + 1:02d}</span>{x["k"]}</p>
@@ -690,7 +689,6 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
           </div>
           <div class="open-steps" aria-live="polite">{cards}
           </div>
-          <ol class="open-rail" aria-label="Unboxing steps">{rail}</ol>
           <p class="open-hint" aria-hidden="true"><span class="oh-mouse"><i></i></span>{"Scroll to bring it down" if intro else "Scroll to open the box"}</p>
           <div class="open-caption">
             <p class="open-reveal">
