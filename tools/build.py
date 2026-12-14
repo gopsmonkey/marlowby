@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "128"  # bump to make browsers reload css/js
+VER = "129"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -1007,13 +1007,13 @@ plans = f'''{page_head(("Three sizes.", "Same city."), "Three boxes from the sam
 
     <section class="section" aria-labelledby="compare-title">
       <div class="container">
-        <div class="section-title"><h2 id="compare-title" data-lines>{lines("Side by side")}</h2></div>
+        <div class="section-title cmp-title"><h2 id="compare-title" data-lines>{lines("Side by side")}</h2></div>
         <div class="table-wrap" data-rise>
           <table class="compare">
             <caption class="visually-hidden">What each Marlowby plan includes</caption>
             <thead><tr><th scope="col">Included</th><th scope="col">Postcard</th><th scope="col">Neighborhood</th><th scope="col">Grand Tour</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Local goods per box</th><td>4&ndash;5</td><td>7&ndash;9</td><td>10&ndash;12</td></tr>
+              <tr class="cmp-figure"><th scope="row">Local goods per box</th><td>4&ndash;5</td><td>7&ndash;9</td><td>10&ndash;12</td></tr>
               <tr><th scope="row"><a class="link" href="guide-savannah.html">Field guide</a> and map</th>{YES}{YES}{YES}</tr>
               <tr><th scope="row">Free shipping (lower 48)</th>{YES}{YES}{YES}</tr>
               <tr><th scope="row">Skip or pause any month</th>{YES}{YES}{YES}</tr>
@@ -1021,7 +1021,7 @@ plans = f'''{page_head(("Three sizes.", "Same city."), "Three boxes from the sam
               <tr><th scope="row">Allergy and diet swaps</th>{NO}{YES}{YES}</tr>
               <tr><th scope="row">Live maker workshop</th>{NO}{NO}{YES}</tr>
               <tr><th scope="row">Limited-edition item</th>{NO}{NO}{YES}</tr>
-              <tr><th scope="row">Discount on reorders from makers</th><td>5%</td><td>10%</td><td>15%</td></tr>
+              <tr class="cmp-figure"><th scope="row">Discount on reorders from makers</th><td>5%</td><td>10%</td><td>15%</td></tr>
             </tbody>
           </table>
         </div>
