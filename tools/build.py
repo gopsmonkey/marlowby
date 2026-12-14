@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "129"  # bump to make browsers reload css/js
+VER = "130"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -178,8 +178,8 @@ def page(filename, title, desc, body, extra_css="", three=False, seo="", robots=
   <link rel="icon" href="img/mark.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">{seo_tags(filename, title, desc, seo, robots)}
-  <link rel="preload" href="vendor/fonts/Nunito-latin-11.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="vendor/fonts/Figtree-latin-5.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{FONTS}">
   <link rel="stylesheet" href="css/styles.css?v={VER}">{extra_css}
@@ -297,7 +297,7 @@ def us_map():
         pins.append(f'''          <g class="pin{" active" if status == "now" else ""}" data-key="{k}" tabindex="0" role="button" aria-label="{city}, {mo} {yr} box" data-city="{city}" data-month="{mo}" data-year="{yr}" data-desc="{H.escape(desc)}" data-href="{city_url(city)}">
             <circle class="pin-hit" cx="{x}" cy="{y - 8}" r="22" fill="transparent"/>
             <circle class="dot" cx="{x}" cy="{y}" r="10" fill="{color}" stroke="#14234F" stroke-width="3"/>
-            <text x="{x}" y="{y - 20}" text-anchor="middle" font-family="Figtree, sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">{_MONTHS.index(mo) + 1:02d}</tspan> {city.split(",")[0]}</text>
+            <text x="{x}" y="{y - 20}" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">{_MONTHS.index(mo) + 1:02d}</tspan> {city.split(",")[0]}</text>
           </g>''')
     for k, x, y, city, _ in VOTES:
         pins.append(f'          <circle class="pin-vote" cx="{x}" cy="{y}" r="8" fill="#fff" stroke="#5B6585" stroke-width="2.5" stroke-dasharray="4 3" aria-hidden="true"><title>{city} &#8211; up for the September vote</title></circle>')
@@ -1819,11 +1819,11 @@ WORKS = [
   # photographs
   "Morrow, Jennifer. “Forsyth Park Fountain.” <em>Wikimedia Commons</em>, commons.wikimedia.org/wiki/File:Forsyth_Park_Fountain_(4351048298).jpg. Licensed under CC BY 2.0, creativecommons.org/licenses/by/2.0/; cropped for this site. Accessed 6 Dec. 2026.",
   # typefaces and code libraries
-  "Adams, Vernon, et al. <em>Nunito</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Nunito. Accessed 7 Nov. 2026.",
+  "Assis, Leandro, et al. <em>Gabarito</em>. Naipe Foundry, SIL Open Font License, Google Fonts, fonts.google.com/specimen/Gabarito. Accessed 14 Dec. 2026.",
   "Colophon Foundry. <em>DM Mono</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/DM+Mono. Accessed 7 Nov. 2026.",
   "Fuenzalida, Rodrigo, and Jordan Egstad. <em>Instrument Serif</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Instrument+Serif. Accessed 7 Nov. 2026.",
   "GreenSock. <em>GSAP and ScrollTrigger</em>. Version 3.12.5, GreenSock Standard License, gsap.com. Accessed 7 Nov. 2026.",
-  "Kennedy, Erik. <em>Figtree</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Figtree. Accessed 7 Nov. 2026.",
+  "Fuenzalida, Rodrigo, and Jordan Egstad. <em>Instrument Sans</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Instrument+Sans. Accessed 14 Dec. 2026.",
   "darkroom.engineering. <em>Lenis</em>. Version 1.1.13, MIT License, github.com/darkroomengineering/lenis. Accessed 7 Nov. 2026.",
   "three.js authors. <em>three.js</em>. Release r128, MIT License, threejs.org. Accessed 7 Nov. 2026.",
 ]

@@ -29,8 +29,8 @@
   --gutter: clamp(16px, 2.2vw, 28px);
   --max: 1320px;
 
-  --display: "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif;
-  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: "Gabarito", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -427,7 +427,7 @@ fieldset { border: 0; margin: 0 0 16px; padding: 0; }
 
 /* ==========================================================
    Type mix + gradients (v20)
-   Nunito = headings, Instrument Serif italic = one accent phrase
+   Gabarito = headings, Instrument Serif italic = one accent phrase
    per heading, DM Mono = dates, prices and small labels.
    ========================================================== */
 :root {
