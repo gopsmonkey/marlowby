@@ -17,8 +17,8 @@ The wordmark's "o" is the map pin from the logo, used everywhere the name appear
 
 ## Type
 Four fonts, each with one job. Rules live in `css/type.css` and the mono list in `css/styles.css`.
-- **Nunito** 800–900: every heading, card title, big number and button. It is rounded like the logo lettering.
-- **Figtree** 400–700: all running text, the nav, chips and form labels.
+- **Gabarito** 700–900: every heading, card title, big number and button. Geometric with softened terminals, which is the logo's lettering without the roundness tipping into a children's book.
+- **Instrument Sans** 400–700: all running text, the nav, chips and form labels. Same designers as the Instrument Serif used for the accent phrases, so the two sit together rather than being an arbitrary pairing.
 - **Instrument Serif** italic, used sparingly: one accent phrase in the page h1s and a few home/cities headings (blue gradient, amber on dark tiles), and the rotating hero city.
 - **DM Mono**: only tiny tags (pills, the ticker, product tag and price, calendar year, countdown, journey dates).
 - Gradients: navy tiles use two soft radial glows; blue, amber, sky and cream tiles use gentle linear blends. Page heroes get a faint sky/amber glow. A slow starburst sticker marks the key fact on the Cities and About heroes.
