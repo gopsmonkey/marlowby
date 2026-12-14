@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "127"  # bump to make browsers reload css/js
+VER = "128"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -961,9 +961,8 @@ page("how-it-works.html", "How It Works | Marlowby",
 def plan_card(name, price, desc, items, tone, shot_name, goods, featured=False):
     lis = "".join(f"<li>{i}</li>" for i in items)
     flag = '<span class="plan-flag">Most picked</span>' if featured else ""
-    btn = "btn--light" if tone == "navy" else "btn--primary"
     slug = name.replace(" ", "%20")
-    return f'''          <article class="tile tile--{tone} plan" id="{shot_name}" data-monthly="{price}">
+    return f'''          <article class="plan{" plan--pick" if featured else ""}" id="{shot_name}" data-monthly="{price}">
             {flag}
             <div class="plan-img">{shot(shot_name, "")}</div>
             <h2>The {name}</h2>
@@ -975,7 +974,7 @@ def plan_card(name, price, desc, items, tone, shot_name, goods, featured=False):
             <p class="price-note" aria-live="polite"></p>
             <ul class="rule-list">{lis}</ul>
             <div class="plan-cta">
-              <a class="btn {btn} btn--block" href="join.html?plan={slug}">Choose {name}</a>
+              <a class="btn btn--primary btn--block" href="join.html?plan={slug}">Choose {name}</a>
               <a class="btn btn--outline btn--block" href="join.html?plan={slug}&amp;gift=1">Gift it</a>
             </div>
           </article>'''
