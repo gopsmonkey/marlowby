@@ -2355,6 +2355,12 @@
       const fogK = aspect < 0.8 ? 2 : aspect < 1.25 ? 1.45 : 1;
       if (scene.fog) { scene.fog.near = lerp(1700, 1380, studio) * fogK; scene.fog.far = lerp(4200, 2350, studio) * fogK; }
       if (Math.abs(studio - (sticky._studio || 0)) > 0.002 || (studio === 0 && sticky._studio)) { sticky._studio = studio; sticky.style.setProperty("--studio", studio.toFixed(3)); }
+      // The scene floor is warm wood and the section under it is flat cream, so
+      // the pin used to end on a hard horizontal line. This fades the bottom of
+      // the scene into the page colour, and only at the end: the same fade over
+      // the blue sky earlier on would just look like haze.
+      const seam = smooth(0.80, 0.97, o);
+      if (Math.abs(seam - (sticky._seam || 0)) > 0.004 || (seam === 0 && sticky._seam)) { sticky._seam = seam; sticky.style.setProperty("--seam", seam.toFixed(3)); }
 
       // 5. the toaster comes up out of the fill, the lever springs, a photo
       //    card of the city pops out and floats up to you
