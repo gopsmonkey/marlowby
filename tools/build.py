@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "125"  # bump to make browsers reload css/js
+VER = "126"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -233,6 +233,24 @@ LIVE_SHOTS = _os.environ.get("MARLOWBY_LIVE_SHOTS") == "1"
 
 def _baked(key):
     return not LIVE_SHOTS and (OUT / "img" / "shots" / f"{key}.webp").exists()
+
+def skyline_img(key, alt):
+    """A baked city skyline, or nothing if it has not been rendered yet."""
+    f = OUT / "img" / "skylines" / f"{key}.webp"
+    if not f.exists():
+        return ""
+    return (f'<img src="img/skylines/{key}.webp?v={{VER}}" alt="{H.escape(alt)}"'
+            f' width="960" height="720" loading="lazy" decoding="async">')
+
+
+def item_img(key, alt):
+    """A baked studio render of one of the goods."""
+    f = OUT / "img" / "items" / f"{key}.webp"
+    if not f.exists():
+        return ""
+    return (f'<img src="img/items/{key}.webp?v={{VER}}" alt="{H.escape(alt)}"'
+            f' width="768" height="1080" loading="lazy" decoding="async">')
+
 
 def shot(name, alt, cls=""):
     """A product photo of one of our boxes. Baked file if present, live render otherwise."""
@@ -869,10 +887,10 @@ hiw = f'''{page_head(("A city, packed", "into a box."), "Here is what happens be
     <section class="section section--tight" aria-labelledby="steps-title">
       <h2 id="steps-title" class="visually-hidden">Four steps</h2>
       <div class="container cards cards--4" data-rise-group>
-        <div class="tile tile--sky"><span class="num">1</span><h3>Pick a size</h3><p>Postcard, Neighborhood or Grand Tour. Pay monthly, or yearly and save 15%.</p><p class="step-aside">Change size whenever you like. The new size starts with the next box, not this one.</p></div>
-        <div class="tile tile--cream"><span class="num">2</span><h3>We go to the city</h3><p>Weeks on the ground before anything is bought, and every maker paid in full up front.</p><p class="step-aside">How that works is below.</p></div>
-        <div class="tile tile--amber"><span class="num">3</span><h3>It ships on the 1st</h3><p>Free shipping in the lower 48. Arrives in 3 to 6 business days, with tracking.</p><p class="step-aside">Every box ships the same day, so the city is a surprise for everyone at once.</p></div>
-        <div class="tile tile--navy"><span class="num">4</span><h3>Open it up</h3><p>Taste it, use it, read the stories, then plan a trip if you fall for the place.</p><p class="step-aside">The field guide stays useful after the food is gone.</p></div>
+        <div class="tile tile--sky"><div class="step-img">{shot("neighborhood", "")}</div><span class="num">1</span><h3>Pick a size</h3><p>Postcard, Neighborhood or Grand Tour. Pay monthly, or yearly and save 15%.</p><p class="step-aside">Change size whenever you like. The new size starts with the next box, not this one.</p></div>
+        <div class="tile tile--cream"><div class="step-img">{skyline_img("sav", "The Savannah skyline, drawn for Marlowby")}</div><span class="num">2</span><h3>We go to the city</h3><p>Weeks on the ground before anything is bought, and every maker paid in full up front.</p><p class="step-aside">How that works is below.</p></div>
+        <div class="tile tile--amber"><div class="step-img">{shot("grandtour-b", "")}</div><span class="num">3</span><h3>It ships on the 1st</h3><p>Free shipping in the lower 48. Arrives in 3 to 6 business days, with tracking.</p><p class="step-aside">Every box ships the same day, so the city is a surprise for everyone at once.</p></div>
+        <div class="tile tile--navy"><div class="step-img">{item_img("guide", "The Savannah field guide")}</div><span class="num">4</span><h3>Open it up</h3><p>Taste it, use it, read the stories, then plan a trip if you fall for the place.</p><p class="step-aside">The field guide stays useful after the food is gone.</p></div>
       </div>
     </section>
 
