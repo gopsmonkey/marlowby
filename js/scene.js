@@ -38,7 +38,7 @@
   // Box labels use the brand fonts, so wait for them (max 3s) before drawing anything.
   const fontsReady = document.fonts
     ? Promise.race([
-        Promise.all([document.fonts.load("900 80px Nunito"), document.fonts.load("700 30px Figtree"), document.fonts.load("400 40px 'Instrument Serif'"), document.fonts.load("italic 400 40px 'Instrument Serif'")]),
+        Promise.all([document.fonts.load("900 80px Gabarito"), document.fonts.load("700 30px 'Instrument Sans'"), document.fonts.load("400 40px 'Instrument Serif'"), document.fonts.load("italic 400 40px 'Instrument Serif'")]),
         new Promise((r) => setTimeout(r, 3000))])
     : Promise.resolve();
   fontsReady.then(start).catch((err) => { console.error(err); root.classList.add("no-gl"); });
@@ -135,7 +135,7 @@
   }
 
   function wordmark(g, cx, baseline, size, color, hole) {
-    g.font = `900 ${size}px Nunito, "Arial Rounded MT Bold", sans-serif`;
+    g.font = `900 ${size}px Gabarito, "Arial Rounded MT Bold", sans-serif`;
     if ("letterSpacing" in g) g.letterSpacing = `${-0.035 * size}px`;
     g.textBaseline = "alphabetic"; g.textAlign = "left";
     const a = g.measureText("Marl").width, b = g.measureText("wby").width, pw = size * 0.52;
@@ -220,7 +220,7 @@
     g.save(); g.globalAlpha = alpha; g.globalCompositeOperation = "multiply"; g.drawImage(c, 0, 0); g.restore();
   }
 
-  function spaced(g, text, x, y, size, weight = 800, track = 0.16, font = "Figtree") {
+  function spaced(g, text, x, y, size, weight = 800, track = 0.16, font = "'Instrument Sans'") {
     g.font = `${weight} ${size}px ${font}, sans-serif`;
     if ("letterSpacing" in g) g.letterSpacing = `${size * track}px`;
     g.fillText(text, x, y);
@@ -242,7 +242,7 @@
     if (vertical) g.rotate(Math.PI / 2);
     const len = vertical ? h : w;
     g.fillStyle = "rgba(252,234,214,.82)"; g.textAlign = "center"; g.textBaseline = "middle";
-    for (let p = -len / 2 + size * 3; p < len / 2; p += size * 7.2) spaced(g, "MARLOWBY", p, size * 0.06, size, 900, 0.12, "Nunito");
+    for (let p = -len / 2 + size * 3; p < len / 2; p += size * 7.2) spaced(g, "MARLOWBY", p, size * 0.06, size, 900, 0.12, "Gabarito");
     g.setTransform(1, 0, 0, 1, 0, 0);
     // edge sheen and the slightly lifted border
     const gr = vertical ? g.createLinearGradient(x, 0, x + w, 0) : g.createLinearGradient(0, y, 0, y + h);
@@ -263,7 +263,7 @@
     g.lineWidth = r * 0.03; g.setLineDash([r * 0.07, r * 0.05]);
     g.beginPath(); g.arc(cx, cy, r * 0.75, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
     g.fillStyle = meta.ink; g.textAlign = "center"; g.textBaseline = "middle";
-    g.font = `900 ${r * 0.62}px Nunito, sans-serif`; g.fillText(meta.num, cx, cy - r * 0.08);
+    g.font = `900 ${r * 0.62}px Gabarito, sans-serif`; g.fillText(meta.num, cx, cy - r * 0.08);
     spaced(g, meta.city ? `${meta.city.toUpperCase()}, ${meta.state}` : "LOCAL GOODS", cx, cy + r * 0.43, r * 0.13, 800, 0.1);
     const gl = g.createRadialGradient(cx - r * 0.4, cy - r * 0.45, 0, cx - r * 0.4, cy - r * 0.45, r * 1.1);
     gl.addColorStop(0, "rgba(255,255,255,.28)"); gl.addColorStop(1, "rgba(255,255,255,0)");
@@ -278,7 +278,7 @@
     g.shadowColor = "transparent";
     const u = w / 100;
     g.fillStyle = "#1d1d1f"; g.textAlign = "left"; g.textBaseline = "alphabetic";
-    spaced(g, "MARLOWBY", 6 * u, 11 * u, 7 * u, 900, 0.04, "Nunito");
+    spaced(g, "MARLOWBY", 6 * u, 11 * u, 7 * u, 900, 0.04, "Gabarito");
     spaced(g, meta.city ? `BOX NO. ${meta.num} · ${meta.city.toUpperCase()}, ${meta.state}` : `BOX NO. ${meta.num}`, 6 * u, 18 * u, 3.4 * u, 700, 0.08);
     g.fillRect(6 * u, 21 * u, 88 * u, 0.6 * u);
     spaced(g, "SHIP TO", 6 * u, 27 * u, 2.8 * u, 700, 0.1);
@@ -328,7 +328,7 @@
       ink(g, w, h, (x) => {
         x.textAlign = "center"; x.textBaseline = "middle";
         const s = Math.min(w, h) * 0.06;
-        spaced(x, "KEEP IT. THEY STACK.", w / 2, h * 0.46, s * 1.25, 900, 0.14, "Nunito");
+        spaced(x, "KEEP IT. THEY STACK.", w / 2, h * 0.46, s * 1.25, 900, 0.14, "Gabarito");
         spaced(x, `BOX NO. ${meta.num} · ${meta.city.toUpperCase()}, ${meta.state}`, w / 2, h * 0.6, s * 0.7, 700, 0.2);
       }, 0.85);
     });
@@ -520,8 +520,8 @@
     g.beginPath(); g.moveTo(-20, h - 250); g.bezierCurveTo(200, h - 330, 420, h - 200, w + 20, h - 300); g.stroke();
     pin(g, w * 0.55, h * 0.45, 120, C.navy, "#FBF6EE");
     g.fillStyle = C.navy; g.textAlign = "center";
-    g.font = "900 64px Nunito, sans-serif"; g.fillText("Savannah", w / 2, h - 70);
-    g.font = "700 22px Figtree, sans-serif"; if ("letterSpacing" in g) g.letterSpacing = "6px";
+    g.font = "900 64px Gabarito, sans-serif"; g.fillText("Savannah", w / 2, h - 70);
+    g.font = "700 22px 'Instrument Sans', sans-serif"; if ("letterSpacing" in g) g.letterSpacing = "6px";
     g.fillText("GEORGIA · BOX NO. 01", w / 2, h - 34);
   });
   const frameMesh = new THREE.Mesh(new THREE.RoundedBoxGeometry(200, 252, 10, 2, 3), std({ color: srgb("#B98A5B"), roughness: 0.6 }));
@@ -925,7 +925,7 @@
       x.textAlign = "right"; spaced(x, `NO. ${META.num}`, w * 0.93, h * 0.9, size * 0.24, 900, 0.1);
     }); }));
     const outBack = mat(tex("back", W, H, (g, w, h) => { kraft(g, w, h); ink(g, w, h, (x) => {
-      x.textAlign = "center"; spaced(x, "KEEP IT. THEY STACK.", w / 2, h * 0.5, h * 0.08, 900, 0.14, "Nunito");
+      x.textAlign = "center"; spaced(x, "KEEP IT. THEY STACK.", w / 2, h * 0.5, h * 0.08, 900, 0.14, "Gabarito");
     }, 0.85); }));
     const outSide = mat(tex("side", D, H, (g, w, h) => {
       kraft(g, w, h);
@@ -964,7 +964,7 @@
     const L = D / 2 - 1;                                // long flap reach
     const flapInner = (key, msg) => inside(key, W, L, 0, msg && ((g, w, h) => ink(g, w, h, (x) => {
       x.textAlign = "center"; x.textBaseline = "middle";
-      x.font = `900 ${h * 0.2}px Nunito, sans-serif`; if ("letterSpacing" in x) x.letterSpacing = `${-h * 0.006}px`;
+      x.font = `900 ${h * 0.2}px Gabarito, sans-serif`; if ("letterSpacing" in x) x.letterSpacing = `${-h * 0.006}px`;
       x.fillText(msg[0], w / 2, h * 0.44);
       spaced(x, msg[1], w / 2, h * 0.7, h * 0.07, 800, 0.2);
     }, 0.9)));
@@ -1364,13 +1364,13 @@
           const stops = [[130, 130], [320, 210], [500, 130], [690, 300], [500, 390], [320, 470]];
           c.strokeStyle = "#C2412D"; c.lineWidth = 5; c.setLineDash([12, 9]); c.beginPath();
           stops.forEach(([x, y], k) => (k ? c.lineTo(x, y) : c.moveTo(x, y))); c.stroke(); c.setLineDash([]);
-          stops.forEach(([x, y], k) => { c.fillStyle = "#C2412D"; c.beginPath(); c.arc(x, y, 15, 0, 7); c.fill(); c.fillStyle = "#fff"; c.font = "800 17px Figtree, sans-serif"; c.textBaseline = "middle"; c.fillText(String(k + 1), x, y + 1); c.textBaseline = "alphabetic"; });
+          stops.forEach(([x, y], k) => { c.fillStyle = "#C2412D"; c.beginPath(); c.arc(x, y, 15, 0, 7); c.fill(); c.fillStyle = "#fff"; c.font = "800 17px 'Instrument Sans', sans-serif"; c.textBaseline = "middle"; c.fillText(String(k + 1), x, y + 1); c.textBaseline = "alphabetic"; });
           // title block, compass, scale bar
           c.fillStyle = "#FBF8F1"; c.fillRect(w - 290, h - 128, 262, 104); c.strokeStyle = "#1F2D52"; c.lineWidth = 2; c.strokeRect(w - 290, h - 128, 262, 104);
           serif(c, "The Squares", w - 159, h - 76, 40, "#1F2D52", true);
           small(c, "A WALKING MAP · 2.1 MI", w - 159, h - 46, 14, "#1F2D52", 0.2);
           c.fillStyle = "#1F2D52"; c.beginPath(); c.moveTo(60, h - 80); c.lineTo(70, h - 40); c.lineTo(60, h - 48); c.lineTo(50, h - 40); c.fill();
-          c.font = "800 16px Figtree"; c.fillText("N", 60, h - 88);
+          c.font = "800 16px 'Instrument Sans'"; c.fillText("N", 60, h - 88);
           c.fillRect(100, h - 44, 120, 4); c.fillStyle = "#F4EFE4"; c.fillRect(160, h - 43, 60, 2);
           // fold shading: each panel catches the light a little differently
           for (let k = 0; k < panels; k++) { const gr = c.createLinearGradient(k * w / panels, 0, (k + 1) * w / panels, 0); gr.addColorStop(0, k % 2 ? "rgba(0,0,0,.07)" : "rgba(255,255,255,.06)"); gr.addColorStop(1, k % 2 ? "rgba(255,255,255,.03)" : "rgba(0,0,0,.08)"); c.fillStyle = gr; c.fillRect(k * w / panels, 0, w / panels, h); }
@@ -1626,7 +1626,7 @@
           c.fillRect(-340, 150, 680, 9);
           c.restore();
           // pencil hand: edition, title, signature, below the image
-          c.fillStyle = "#6B6457"; c.font = "400 20px Figtree, sans-serif";
+          c.fillStyle = "#6B6457"; c.font = "400 20px 'Instrument Sans', sans-serif";
           c.textAlign = "left";  c.fillText("12/40", w * 0.13, h * 0.935);
           c.textAlign = "center"; c.font = `italic 400 24px ${SERIF}`; c.fillText("Live Oak, Bonaventure", w / 2, h * 0.935);
           c.textAlign = "right"; c.font = `italic 400 22px ${SERIF}`; c.fillText("Starland Print Shop", w * 0.87, h * 0.935);
@@ -1810,7 +1810,7 @@
         for (let k = 0; k < 5; k++) {                       // the trees in it
           c.beginPath(); c.arc(x - 26 + (k % 3) * 26, y - 14 + Math.floor(k / 3) * 26, 7, 0, 7); c.fill();
         }
-        c.fillStyle = INK; c.font = "700 15px Figtree, sans-serif"; c.textAlign = "center";
+        c.fillStyle = INK; c.font = "700 15px 'Instrument Sans', sans-serif"; c.textAlign = "center";
         c.fillText(name, x, y + 48);
       });
 
@@ -1825,7 +1825,7 @@
       c.fillText("Forsyth Park", 496, 894);
 
       // street names, set along the streets the way a map sets them
-      c.fillStyle = "#5A5344"; c.font = "700 14px Figtree, sans-serif";
+      c.fillStyle = "#5A5344"; c.font = "700 14px 'Instrument Sans', sans-serif";
       SAV_EW.forEach(([y, nm]) => { if (nm) { c.textAlign = "left"; c.fillText(nm, 104, y + 4); } });
       c.textAlign = "center";
       Object.keys(SAV_COLS).forEach((nm) => {
@@ -1842,10 +1842,10 @@
       small(c, "TWENTY-TWO SQUARES, LAID OUT 1733", w - 196, h - 58, 13, "#6D6655", 0.12, 600);
       // north arrow and a scale bar
       c.fillStyle = INK; c.beginPath(); c.moveTo(70, h - 150); c.lineTo(84, h - 92); c.lineTo(70, h - 106); c.lineTo(56, h - 92); c.closePath(); c.fill();
-      c.font = "800 17px Figtree, sans-serif"; c.fillText("N", 70, h - 162);
+      c.font = "800 17px 'Instrument Sans', sans-serif"; c.fillText("N", 70, h - 162);
       c.fillRect(132, h - 100, 150, 5);
       c.fillStyle = "#F3EDDF"; c.fillRect(207, h - 99, 75, 3);
-      c.fillStyle = "#6D6655"; c.font = "600 12px Figtree, sans-serif";
+      c.fillStyle = "#6D6655"; c.font = "600 12px 'Instrument Sans', sans-serif";
       c.textAlign = "center"; c.fillText("½ MILE", 207, h - 112);
     });
 
@@ -1959,7 +1959,7 @@
     const badge = new THREE.Mesh(new THREE.PlaneGeometry(96, 24), clipMat(THREE.MeshStandardMaterial, { metalness: 0.9, roughness: 0.25, map: canvasTexture("toaster-badge", 384, 96, (c, w, h) => {
       const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#F4F5F6"); gr.addColorStop(0.5, "#A9AEB4"); gr.addColorStop(1, "#E9EBED");
       c.fillStyle = gr; c.fillRect(0, 0, w, h);
-      c.fillStyle = "#1F2D52"; c.textAlign = "center"; c.textBaseline = "middle"; spaced(c, "MARLOWBY", w / 2, h / 2 + 2, 42, 900, 0.22, "Nunito");
+      c.fillStyle = "#1F2D52"; c.textAlign = "center"; c.textBaseline = "middle"; spaced(c, "MARLOWBY", w / 2, h / 2 + 2, 42, 900, 0.22, "Gabarito");
     }) }));
     badge.position.set(-30, 96, TD / 2 + 0.6); toaster.add(badge);
     rb(70, 6, 6, 2, blackPlastic, 0, 18, TD / 2 + 3);                // crumb tray pull
@@ -2012,7 +2012,7 @@
       c.strokeStyle = "#1F2D52"; c.strokeRect(w - 100, 28, 70, 84);
       c.fillStyle = "#1F2D52"; c.textAlign = "left"; spaced(c, `MARLOWBY · BOX NO. ${META.num}`, 30, 50, 14, 800, 0.2);
       c.font = `italic 400 30px ${SERIF}`; c.fillText(`Hello from ${META.city}.`, 30, 110);
-      if (ds.credit) { c.font = "600 11px Figtree, sans-serif"; c.fillText(ds.credit, 30, h - 28); }
+      if (ds.credit) { c.font = "600 11px 'Instrument Sans', sans-serif"; c.fillText(ds.credit, 30, h - 28); }
     });
     const edgeMat = std({ color: srgb("#F3EFE6"), roughness: 0.9 });
     const card = new THREE.Mesh(new THREE.BoxGeometry(CW, CH, 1.4), [edgeMat, edgeMat, edgeMat, edgeMat,
