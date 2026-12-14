@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "126"  # bump to make browsers reload css/js
+VER = "127"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -901,6 +901,11 @@ hiw = f'''{page_head(("A city, packed", "into a box."), "Here is what happens be
           <p class="lead" data-rise>The part of step two that takes the longest. It is also the part that decides
             whether a box is worth opening, so it is worth saying out loud.</p>
         </div>
+        <figure class="sourcing-photo" data-rise>
+          <img src="img/cities/sav.jpg" alt="The fountain in Forsyth Park, Savannah"
+               width="800" height="470" loading="lazy" decoding="async">
+          <figcaption>{CITY_PHOTOS["sav"]}</figcaption>
+        </figure>
         <ol class="sourcing-list" data-rise>
           <li>
             <h3>We go and look</h3>
