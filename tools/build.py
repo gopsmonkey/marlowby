@@ -1100,8 +1100,8 @@ def route_arcs():
     for (k1, x1, y1, *_), (k2, x2, y2, *_) in zip(CITIES, CITIES[1:]):
         dist = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
         cx, cy = (x1 + x2) / 2, min(y1, y2) - dist * 0.22
-        out.append(f'<path d="M{x1} {y1} Q{cx:.0f} {cy:.0f} {x2} {y2}"/>')
-    return f'<g class="arcs" fill="none" stroke="#14234F" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".55">{"".join(out)}</g>'
+        out.append(f'<path data-arc="{k1}" d="M{x1} {y1} Q{cx:.0f} {cy:.0f} {x2} {y2}"/>')
+    return f'<g class="arcs" fill="none" stroke="#14234F" stroke-width="2.4" stroke-dasharray="3 7" stroke-linecap="round">{"".join(out)}</g>'
 
 def big_map():
     svg = us_map()
