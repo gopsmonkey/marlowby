@@ -208,6 +208,11 @@
         more.textContent = `Open the ${pin.dataset.city.split(",")[0]} box`;
       }
       detail.querySelectorAll("img[data-key]").forEach((img) => { img.hidden = img.dataset.key !== pin.dataset.key; });
+      // Draw only the leg leaving this city, so the route reads as a next step
+      // rather than as eleven crossing lines.
+      map.querySelectorAll(".arcs path").forEach((a) => {
+        a.classList.toggle("is-on", a.dataset.arc === pin.dataset.key);
+      });
     };
     // Matches the CSS breakpoint: where the pins are too small to be a legal
     // target they stop being focusable too, and the calendar below is the

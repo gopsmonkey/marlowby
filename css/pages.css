@@ -42,9 +42,10 @@
 .md-img img { width: 100%; height: auto; }
 .md-img img[hidden] { display: none; }
 @media (max-width: 900px) { .map-layout .map-card, .map-layout .map-detail { grid-column: 1 / -1; } }
-.us-map .arcs path { stroke-dashoffset: 0; animation: march 1.6s linear infinite; }
-@keyframes march { to { stroke-dashoffset: -18; } }
-@media (prefers-reduced-motion: reduce) { .us-map .arcs path { animation: none; } }
+.us-map .arcs path { opacity: 0; transition: opacity .3s ease; }
+.us-map .arcs path.is-on { opacity: .8; animation: arc-draw .7s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes arc-draw { from { stroke-dasharray: 0 400; } to { stroke-dasharray: 3 7; } }
+@media (prefers-reduced-motion: reduce) { .us-map .arcs path.is-on { animation: none; } }
 
 /* ---------- Cities: calendar list ---------- */
 .cal-head { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: end; margin-bottom: 28px; }
@@ -254,4 +255,17 @@
   .fg-stop::before { padding: 0 0 4px; }
   .fg-stop h3, .fg-stop > p, .fg-makers { grid-column: 1; }
   .fg-makers { padding-top: 12px; }
+}
+
+/* The route map on a narrow screen.
+   The pins scale with the SVG and land around 13px there, under the 24px
+   minimum target size, and the city labels become unreadable. Rather than
+   shrink the information, the map stops being a control: the month-by-month
+   calendar directly below already lists every stop as a full-size link. */
+.map-hint-narrow { display: none; }
+@media (max-width: 640px) {
+  .map-hint-wide { display: none; }
+  .map-hint-narrow { display: inline; }
+  .us-map .pin { pointer-events: none; }
+  .us-map text { display: none; }
 }
