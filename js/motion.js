@@ -246,6 +246,7 @@
 
   /* ---------- Skeleton loader and reveal: box photos pulse until they arrive ---------- */
   $$(".product-img img, .md-img img, .route-card img, .c-now-img img").forEach((img) => {
+    if (img.hidden) return;
     if (img.complete && img.naturalWidth) return;
     const host = img.parentElement; host.classList.add("skeleton");
     img.addEventListener("load", () => { host.classList.remove("skeleton"); img.classList.add("revealed"); }, { once: true });

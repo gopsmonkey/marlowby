@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "157"  # bump to make browsers reload css/js
+VER = "158"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -180,6 +180,7 @@ def page(filename, title, desc, body, extra_css="", three=False, seo="", robots=
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">{seo_tags(filename, title, desc, seo, robots)}
   <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/InstrumentSerif-latin-9.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{FONTS}">
   <link rel="stylesheet" href="css/styles.css?v={VER}">{extra_css}
@@ -252,11 +253,11 @@ def item_img(key, alt):
             f' width="768" height="1080" loading="lazy" decoding="async">')
 
 
-def shot(name, alt, cls=""):
+def shot(name, alt, cls="", loading="lazy"):
     """A product photo of one of our boxes. Baked file if present, live render otherwise."""
     c = f' class="{cls}"' if cls else ""
     if _baked(name):
-        return f'<img{c} src="img/shots/{name}.webp" alt="{alt}" width="960" height="800" loading="lazy" decoding="async">'
+        return f'<img{c} src="img/shots/{name}.webp" alt="{alt}" width="960" height="800" loading="{loading}" decoding="async">'
     return f'<img{c} data-shot="{name}" src="img/mark.svg" alt="{alt}" width="960" height="800">'
 
 CTA = '''    <section class="section section--tight">
@@ -297,7 +298,7 @@ def us_map():
     pins = []
     for k, x, y, city, mo, yr, status, desc in CITIES:
         color = "#F7B731" if status == "now" else "#3F6FD1"
-        pins.append(f'''          <g class="pin{" active" if status == "now" else ""}" data-key="{k}" tabindex="0" role="button" aria-label="{city}, {mo} {yr} box" data-city="{city}" data-month="{mo}" data-year="{yr}" data-desc="{H.escape(desc)}" data-href="{city_url(city)}">
+        pins.append(f'''          <g class="pin{" active" if status == "now" else ""}" data-key="{k}" data-box="{_MONTHS.index(mo) + 1:02d}" tabindex="0" role="button" aria-label="{city}, {mo} {yr} box" data-city="{city}" data-month="{mo}" data-year="{yr}" data-desc="{H.escape(desc)}" data-href="{city_url(city)}">
             <circle class="pin-hit" cx="{x}" cy="{y - 8}" r="22" fill="transparent"/>
             <circle class="dot" cx="{x}" cy="{y}" r="10" fill="{color}" stroke="#14234F" stroke-width="3"/>
             <text x="{x}" y="{y - 20}" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">{_MONTHS.index(mo) + 1:02d}</tspan> {city.split(",")[0]}</text>
@@ -878,12 +879,12 @@ home = f'''{open_zone(CITIES[0], "", "", "This month&rsquo;s city is", hid="hero
         <div class="tile tile--navy news" data-rise>
           <div>
             <h2 id="news-title" data-lines>{lines("Hear the next city <em>first.</em>")}</h2>
-            <p class="lead">One email a month: the city reveal, a maker we met, and nothing else.</p>
+            <p class="lead">Preview the newsletter sign-up. This demo does not send or store email addresses.</p>
           </div>
           <form class="newsletter inline-form" novalidate>
             <label class="visually-hidden" for="nl-email">Email address</label>
             <input id="nl-email" type="email" placeholder="you@example.com" required autocomplete="email">
-            <button class="btn btn--light" type="submit">Sign up</button>
+            <button class="btn btn--light" type="submit">Preview sign-up</button>
           </form>
           <p class="form-msg" role="status" aria-live="polite"></p>
         </div>
@@ -982,29 +983,37 @@ page("how-it-works.html", "How It Works | Marlowby",
 # CITY_INFO. Each entry is a fictional business for a concept site.
 
 # ================================================================== PLANS
-def plan_card(name, price, desc, items, tone, shot_name, goods, featured=False):
-    lis = "".join(f"<li>{i}</li>" for i in items)
+def plan_card(name, price, desc, shot_name, goods, featured=False):
     flag = '<span class="plan-flag">Most picked</span>' if featured else ""
     slug = name.replace(" ", "%20")
     return f'''          <article class="plan{" plan--pick" if featured else ""}" id="{shot_name}" data-monthly="{price}">
             {flag}
-            <div class="plan-img">{shot(shot_name, "")}</div>
+            <div class="plan-img">{shot(shot_name, "", loading="eager")}</div>
             <h2>The {name}</h2>
             <p class="plan-desc">{desc}</p>
             <div class="plan-stats">
-              <div class="plan-stat"><span class="ps-num">{goods}</span><span class="ps-lab">local goods</span></div>
-              <div class="plan-stat"><span class="ps-num"><span class="amount">${price}</span></span><span class="ps-lab">per month</span></div>
+              <div class="plan-stat"><span class="ps-num">{goods}</span><span class="ps-lab">goods per box</span></div>
+              <div class="plan-stat"><span class="ps-num"><span class="amount">${price}</span></span><span class="ps-lab">per box</span></div>
             </div>
             <p class="price-note" aria-live="polite"></p>
-            <ul class="rule-list">{lis}</ul>
             <div class="plan-cta">
               <a class="btn btn--primary btn--block" href="join.html?plan={slug}">Choose {name}</a>
-              <a class="btn btn--outline btn--block" href="join.html?plan={slug}&amp;gift=1">Gift it</a>
+              <a class="plan-gift" href="join.html?plan={slug}&amp;gift=1">Give this plan as a gift</a>
             </div>
           </article>'''
 
-YES = '<td class="yes">Yes</td>'
-NO = '<td class="no"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td>'
+def plan_cells(*values):
+    names = ("Postcard", "Neighborhood", "Grand Tour")
+    cells = []
+    for name, value in zip(names, values):
+        if value is True:
+            cells.append(f'<td class="yes" aria-label="{name}: included">Yes</td>')
+        elif value is False:
+            cells.append(f'<td class="no" aria-label="{name}: not included"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td>')
+        else:
+            cells.append(f'<td aria-label="{name}: {H.escape(str(value))}">{value}</td>')
+    return "".join(cells)
+
 PLAN_SAME = '''<ul class="same-list" data-rise>
           <li>Free shipping in the lower 48</li>
           <li>The field guide and the fold-out map</li>
@@ -1012,7 +1021,7 @@ PLAN_SAME = '''<ul class="same-list" data-rise>
           <li>Skip, pause or cancel any month</li>
         </ul>'''
 
-plans = f'''{page_head(("Three sizes.", "Same city."), "Three boxes from the same city each month. Here is what every one of them holds, whichever size you take.", aside=PLAN_SAME)}
+plans = f'''{page_head(("One city.", "Three ways in."), "Choose how much of each place you want to bring home. Every plan follows the same route, with a different-sized box.", aside=PLAN_SAME)}
 
     <section class="section section--tight center" aria-label="Plans">
       <div class="container">
@@ -1021,31 +1030,35 @@ plans = f'''{page_head(("Three sizes.", "Same city."), "Three boxes from the sam
           <button type="button" data-billing="annual" aria-pressed="false">Yearly <span class="save">save 15%</span></button>
         </div>
         <div class="plans" data-rise-group>
-{plan_card("Postcard", 29, "A small taste of each city. Good for trying us out, or as a gift.", ["Field guide and fold-out map", "Maker cards", "Free shipping"], "cream", "postcard", "4&ndash;5")}
-{plan_card("Neighborhood", 49, "Our main box, with room for food, a craft and something to do.", ["Everything in Postcard", "An at-home experience", "Swaps for allergies and diets"], "navy", "neighborhood", "7&ndash;9", True)}
-{plan_card("Grand Tour", 79, "The whole city, for big households and people who want it all.", ["Everything in Neighborhood", "Live online maker workshop", "One limited-edition item"], "sky", "grandtour", "10&ndash;12")}
+{plan_card("Postcard", 29, "A small taste of each city, for trying Marlowby or sending as a gift.", "postcard", "4&ndash;5")}
+{plan_card("Neighborhood", 49, "Our main box, with room for food, a craft and something to do.", "neighborhood", "7&ndash;9", True)}
+{plan_card("Grand Tour", 79, "The whole city, for big households and people who want to explore it all.", "grandtour", "10&ndash;12")}
         </div>
-        <p class="note-small" style="margin-top:28px">Reserve before January 1, 2027 and you keep these prices for as long as you stay subscribed. Every plan can ship every month or every other month, and if you don&rsquo;t love your first box we refund it.</p>
+        <p class="note-small plans-note">Reserve before January 1, 2027 and keep this price while subscribed. Ship monthly or every other month. If your first box misses, we&rsquo;ll refund it.</p>
       </div>
     </section>
 
     <section class="section" aria-labelledby="compare-title">
       <div class="container">
-        <div class="section-title cmp-title"><h2 id="compare-title" data-lines>{lines("Side by side")}</h2></div>
+        <div class="section-title cmp-title"><h2 id="compare-title" data-lines>{lines("Compare the boxes")}</h2><p>Every box follows the same city. The extras build as you go.</p></div>
         <div class="table-wrap" data-rise>
           <table class="compare">
             <caption class="visually-hidden">What each Marlowby plan includes</caption>
             <thead><tr><th scope="col">Included</th><th scope="col">Postcard</th><th scope="col">Neighborhood</th><th scope="col">Grand Tour</th></tr></thead>
             <tbody>
-              <tr class="cmp-figure"><th scope="row">Local goods per box</th><td>4&ndash;5</td><td>7&ndash;9</td><td>10&ndash;12</td></tr>
-              <tr><th scope="row"><a class="link" href="guide-savannah.html">Field guide</a> and map</th>{YES}{YES}{YES}</tr>
-              <tr><th scope="row">Free shipping (lower 48)</th>{YES}{YES}{YES}</tr>
-              <tr><th scope="row">Skip or pause any month</th>{YES}{YES}{YES}</tr>
-              <tr><th scope="row">At-home experience</th>{NO}{YES}{YES}</tr>
-              <tr><th scope="row">Allergy and diet swaps</th>{NO}{YES}{YES}</tr>
-              <tr><th scope="row">Live maker workshop</th>{NO}{NO}{YES}</tr>
-              <tr><th scope="row">Limited-edition item</th>{NO}{NO}{YES}</tr>
-              <tr class="cmp-figure"><th scope="row">Discount on reorders from makers</th><td>5%</td><td>10%</td><td>15%</td></tr>
+              <tr class="cmp-section"><th colspan="4">In every box</th></tr>
+              <tr class="cmp-figure"><th scope="row">Local goods per box</th>{plan_cells("4&ndash;5", "7&ndash;9", "10&ndash;12")}</tr>
+              <tr><th scope="row"><a class="link" href="guide-savannah.html">Field guide</a> and map</th>{plan_cells(True, True, True)}</tr>
+              <tr><th scope="row">Cards introducing each maker</th>{plan_cells(True, True, True)}</tr>
+              <tr><th scope="row">Free shipping (lower 48)</th>{plan_cells(True, True, True)}</tr>
+              <tr><th scope="row">Skip or pause any month</th>{plan_cells(True, True, True)}</tr>
+              <tr class="cmp-section"><th colspan="4">More to explore</th></tr>
+              <tr><th scope="row">At-home experience</th>{plan_cells(False, True, True)}</tr>
+              <tr><th scope="row">Allergy and diet swaps</th>{plan_cells(False, True, True)}</tr>
+              <tr><th scope="row">Live maker workshop</th>{plan_cells(False, False, True)}</tr>
+              <tr><th scope="row">Limited-edition item</th>{plan_cells(False, False, True)}</tr>
+              <tr class="cmp-section"><th colspan="4">When you shop with a maker</th></tr>
+              <tr class="cmp-figure"><th scope="row">Discount on reorders from makers</th>{plan_cells("5%", "10%", "15%")}</tr>
             </tbody>
           </table>
         </div>
@@ -1116,7 +1129,7 @@ PLAN_LD = jsonld({"@context": "https://schema.org", "@type": "ItemList",
       ("Grand Tour", 79, "Ten to twelve local goods, everything in Neighborhood, plus a live maker workshop.")])]})
 
 page("plans.html", "Plans & Pricing | Marlowby",
-     "Compare the Marlowby Postcard, Neighborhood and Grand Tour boxes, with monthly, yearly and gift options.", plans, three=True,
+     "Compare the Marlowby Postcard, Neighborhood and Grand Tour boxes, with monthly, yearly and gift options.", plans, '<link rel="stylesheet" href="css/plans.css?v={VER}">', three=True,
      seo=PLAN_LD + crumbs(("Home", "index.html"), ("Plans", "plans.html")))
 
 # ================================================================== CITIES
@@ -1182,9 +1195,25 @@ votes = "\n".join(f'''          <div class="vote-item" data-city="{city}" data-v
             <div class="vote-bar" aria-hidden="true"><span></span></div>
           </div>''' for _, _, _, city, n in VOTES)
 
-cities = f'''    <section class="c-hero">
+_route_tabs = []
+for i, c in enumerate(CITIES):
+    if c[4] == "Oct":
+        _route_tabs.append('''          <a class="c-route-tab c-route-tab--vote" href="#vote-title">
+            <span>Sep</span><strong>Your pick</strong>
+          </a>''')
+    _route_tabs.append(
+        f'''          <button class="c-route-tab{" is-active" if i == 0 else ""}" type="button"
+                  data-route-key="{c[0]}" aria-pressed="{"true" if i == 0 else "false"}">
+            <span>{c[4]}</span><strong>{c[3].split(", ")[0]}</strong>
+          </button>''')
+route_tabs = "\n".join(_route_tabs)
+
+cities = f'''<div class="city-route-page">
+    <section class="c-hero">
+      <img class="c-hero-photo" src="img/cities/sav.jpg" alt="" width="800" height="400" fetchpriority="high">
       <div class="container c-hero-grid">
         <div class="c-hero-copy">
+          <p class="c-eyebrow">Marlowby &middot; The 2027 route</p>
           <h1 data-lines>{lines("Twelve cities.", "Twelve boxes.", "One <em>a month.</em>")}</h1>
           <p class="lead" data-rise>This is where Marlowby goes in 2027. Each box is filled by shops from one city and ships on the 1st.</p>
           <div class="c-actions" data-rise><a class="btn btn--primary" href="join.html">Reserve a box</a><a class="link" href="#calendar">See every month</a></div>
@@ -1198,21 +1227,50 @@ cities = f'''    <section class="c-hero">
       </div>
     </section>
 
-    <section class="section section--tight" aria-labelledby="map-title">
-      <div class="container map-layout">
+    <section class="c-journey" aria-labelledby="journey-title">
+      <div class="container">
+        <header class="c-journey-head" data-rise>
+          <p class="c-eyebrow">A year of local places</p>
+          <h2 id="journey-title">Some cities on the route</h2>
+          <p>Choose a stop to see what we&rsquo;re bringing home from that city.</p>
+        </header>
+        <nav class="c-route-tabs" aria-label="Choose a 2027 city">
+{route_tabs}
+        </nav>
+        <article class="map-detail c-journey-card" id="map-detail" aria-live="polite" aria-labelledby="journey-city" data-rise>
+          <div class="c-journey-copy">
+            <div class="month"><strong class="m-mo">{sav[4]}</strong> <small class="m-yr">{sav[5]}</small></div>
+            <p class="c-journey-kicker">Box No. 01 &middot; The first stop</p>
+            <h3 id="journey-city">{sav[3]}</h3>
+            <p class="c-journey-description">{sav[7]}</p>
+            <a class="link md-more" href="{city_url(sav[3])}">Open the Savannah box</a>
+            <a class="btn btn--light btn--sm" href="join.html">Reserve a box</a>
+          </div>
+          <div class="md-img">{detail_imgs}</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="c-promises" aria-label="What makes a Marlowby city box">
+      <div class="container c-promises-grid">
+        <article><span>01</span><h3>One city at a time</h3><p>Each box is built around the places and small shops in one city.</p></article>
+        <article><span>02</span><h3>Local makers first</h3><p>We buy directly from the independent businesses we feature.</p></article>
+        <article><span>03</span><h3>A guide to go with it</h3><p>Every stop comes with a field guide and a map to explore.</p></article>
+        <article><span>04</span><h3>Your pace, your route</h3><p>Skip a month or change your delivery schedule when you need to.</p></article>
+      </div>
+    </section>
+
+    <section class="section c-route-map" aria-labelledby="map-title">
+      <div class="container">
+        <div class="c-section-head" data-rise>
+          <p class="c-eyebrow">The long way around</p>
+          <h2 id="map-title">Follow the route</h2>
+          <p>Select a pin to explore a stop, or browse the calendar below.</p>
+        </div>
         <div class="map-card" data-rise>
-          <div class="map-top"><h2 id="map-title">Follow the route</h2><p class="muted"><span class="map-hint-wide">Select a pin to see that box.</span><span class="map-hint-narrow">Every stop is listed month by month below.</span></p></div>
           {big_map()}
           <div class="map-legend"><span class="l-now">First box</span><span class="l-soon">Coming in 2027</span><span class="l-vote">Up for a vote</span></div>
         </div>
-        <aside class="map-detail" id="map-detail" aria-live="polite" data-rise>
-          <div class="md-img">{detail_imgs}</div>
-          <div class="month"><strong class="m-mo">{sav[4]}</strong> <small class="m-yr">{sav[5]}</small></div>
-          <h3>{sav[3]}</h3>
-          <p>{sav[7]}</p>
-          <a class="link md-more" href="{city_url(sav[3])}">Open the {sav[3].split(", ")[0]} box</a>
-          <a class="btn btn--light btn--sm" href="join.html">Reserve a box</a>
-        </aside>
       </div>
     </section>
 
@@ -1245,7 +1303,8 @@ cities = f'''    <section class="c-hero">
       </div>
     </section>
 
-{CTA}'''
+{CTA}
+</div>'''
 page("cities.html", "2027 Route & Box Calendar | Marlowby",
      "See Marlowby's 2027 city route on an interactive map, preview each month's box and vote for September's city.", cities,
      f'\n  <link rel="stylesheet" href="css/pages.css?v={VER}">', three=True,
@@ -1388,8 +1447,8 @@ faq = f'''{page_head(("Questions,", "answered."), "Boxes, shipping, your account
         <div class="tile tile--sky split">
           <div>
             <h2 id="contact-title" data-lines>{lines("Write to us.")}</h2>
-            <p class="lead">Questions, city ideas or maker partnerships. We answer within one business day.</p>
-            <p><strong>hello@marlowby.example</strong><br>Monday to Friday, 9 a.m. to 6 p.m. Eastern</p>
+            <p class="lead">Questions, city ideas or maker partnerships. This concept form shows the intended interaction; it does not send or store messages.</p>
+            <p><strong>Example address:</strong> hello@marlowby.example</p>
           </div>
           <form id="contact-form" novalidate>
             <div class="field" data-required><label for="c-name">Name</label><input id="c-name" name="name" required autocomplete="name" aria-describedby="e-c-name"><p class="error" id="e-c-name">Please enter your name.</p></div>
@@ -1417,7 +1476,7 @@ state_opts = "".join(f"<option>{s}</option>" for s in STATES)
 interests = ["Sweets", "Savory snacks", "Coffee & tea", "Home goods", "Art & prints", "Music", "History", "Outdoors"]
 interest_html = "".join(f'<label><input type="checkbox" name="interests" value="{i}"><span>{i.replace("&", "&amp;")}</span></label>' for i in interests)
 
-join = f'''{page_head(("Reserve your", "first box."), "Takes about two minutes. Nothing is charged until launch, and we email you before your first box ships.")}
+join = f'''{page_head(("Preview your", "first box."), "Explore the reservation flow for this concept site. The form does not send or store your information, and no payment is collected.")}
 
     <section class="section section--tight">
       <div class="container">
@@ -1494,15 +1553,15 @@ join = f'''{page_head(("Reserve your", "first box."), "Takes about two minutes. 
                 <label for="terms" id="terms-label" style="font-weight:500;flex:1">I understand my plan renews until I cancel, and nothing is charged until my first box ships.</label>
                 <p class="error" id="e-terms" style="flex-basis:100%">Please tick this box to continue.</p>
               </div>
-              <div class="form-nav"><button type="button" class="btn btn--outline" data-prev>Back</button><button type="submit" class="btn btn--primary">Reserve my box</button></div>
+              <div class="form-nav"><button type="button" class="btn btn--outline" data-prev>Back</button><button type="submit" class="btn btn--primary">Preview reservation</button></div>
             </div>
           </form>
         </div>
 
         <div class="tile form-card success" id="join-success" hidden>
           <img src="img/mark.svg" alt="" width="120" height="130">
-          <h2 tabindex="-1">You&rsquo;re in, <span class="success-name"></span>!</h2>
-          <p class="lead" style="margin-inline:auto">Your spot is saved. Look for the Savannah reveal in your inbox on December 20.</p>
+          <h2 tabindex="-1">Demo complete, <span class="success-name"></span>.</h2>
+          <p class="lead" style="margin-inline:auto">This is a concept demo. No reservation or personal information was sent or saved.</p>
           <a class="btn btn--primary" href="cities.html">See the 2027 route</a>
         </div>
       </div>
@@ -1807,7 +1866,7 @@ page("search.html", "Search | Marlowby",
 # significant word, hanging indent, double spaced, "---" for a repeated author.
 # AI prompts follow the BPA AI Usage & Citation Policy (2026-27, Level 2):
 #   "Prompt description" prompt. Tool, Version, Developer, Date, URL.
-TEAM_NAME = "Marlowby Web Design Team"   # team: replace with your team's name
+TEAM_NAME = "Marlowby Web Design Team"   # team: replace with your team's registered name before submission
 TEAM = []   # team: fill in to show a roles table, e.g. [("Page layout", "Jane Doe"), ...]
 CC = "<em>Claude Code</em>, {v} version, Anthropic, {d}, claude.com/claude-code."
 WORKS = [
@@ -1826,10 +1885,13 @@ WORKS = [
   "“Build the digital city field guide from the site overhaul brief” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
   "“Open a card on each thing in the box, make the top layer a real map of Savannah, use the realistic box everywhere and model the rest of the goods” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
   "“Use the transitions.dev library, rebuild the scroll animation as one continuous first-person unboxing, and make the box and products look realistic” prompt. " + CC.format(v="Claude Opus 5.5", d="6 Dec. 2026"),
+  "“Bring the Atlas Coffee Club’s editorial structure to the Cities page and refine the item renders to match the box photography” prompt. OpenAI Codex, GPT-6, OpenAI, 14 Dec. 2026, openai.com/codex.",
+  "“Review the attached rubric against the entire Marlowby site, fix inaccurate interaction and accessibility claims, and document verification limits” prompt. OpenAI Codex, GPT-6, OpenAI, 14 Dec. 2026, openai.com/codex.",
   # design and market research
   "<em>MotionSites</em>, motionsites.ai. Studied for scroll-animation ideas only. Accessed 6 Dec. 2026.",
   "<em>Transitions.dev</em>, transitions.dev. Interface transition timings and techniques. Accessed 6 Dec. 2026.",
-  "<em>Atlas Coffee Club</em>, atlascoffeeclub.com. Accessed 25 Nov. 2026.",
+  "<em>Atlas Coffee Club</em>. “Our Coffee.” atlascoffeeclub.com/pages/our-coffee. Studied for page structure and visual direction only. Accessed 14 Dec. 2026.",
+  "Apple. “Compare iPhone Models.” <em>Apple</em>, www.apple.com/iphone/compare/. Studied for product comparison layout only. Accessed 14 Dec. 2026.",
   "<em>Bella Kitchenware</em>, bellakitchenware.com. Accessed 7 Nov. 2026.",
   "<em>Bokksu</em>, www.bokksu.com. Accessed 25 Nov. 2026.",
   "<em>Explore Local Box</em>, www.explorelocalbox.com. Accessed 25 Nov. 2026.",
@@ -1883,7 +1945,7 @@ roles_html = ("" if not TEAM else
   '        <h2 id="roles-title">Team roles</h2>\n        <dl class="roles">'
   + "".join(f"<dt>{r}</dt><dd>{n}</dd>" for r, n in TEAM) + "</dl>\n      </div>\n    </section>")
 
-credits = f'''{page_head(("Works", "cited."), "Every source, tool and AI assistant used to make this site, cited in MLA format as the BPA Style &amp; Reference Manual and AI Usage &amp; Citation Policy require.")}
+credits = f'''{page_head(("Works", "cited."), "Sources, tools, AI use and self-created work documented for the Marlowby website. Review these records against the full team history before submission.")}
 
     <section class="section section--tight" aria-labelledby="note-title">
       <div class="container" style="max-width:880px">
@@ -1907,7 +1969,7 @@ credits = f'''{page_head(("Works", "cited."), "Every source, tool and AI assista
       <div class="container" style="max-width:880px">
         <div class="tile tile--cream">
           <h2 id="ai-title" class="wc-note-h">Generative AI use</h2>
-          <p>This event is AI Policy Level 2: generative AI may support the entry, and every use is disclosed and cited. Claude, made by Anthropic, was used through Claude Code to audit the site against the rubric and the Style &amp; Reference Manual; to write and edit HTML, CSS, JavaScript and the Python build script; to code the 3D box-opening scene and the What&rsquo;s Inside illustrations; to research comparable subscription-box websites; and to draft and edit copy. Each AI-assisted change is recorded with its date in the site&rsquo;s public Git history. The same uses are listed on the team&rsquo;s AI Usage &amp; Documentation Form.</p>
+          <p>This event is AI Policy Level 2: generative AI may support the entry, with use disclosed and cited. Claude, made by Anthropic, was used through Claude Code to audit the site against the rubric and the Style &amp; Reference Manual; to write and edit HTML, CSS, JavaScript and the Python build script; to code the 3D box-opening scene and the What&rsquo;s Inside illustrations; to research comparable subscription-box websites; and to draft and edit copy. OpenAI Codex (GPT-6) was used on 14 December 2026 to refine the Cities page and item imagery, review the supplied rubric, correct inaccurate interaction and accessibility claims, and document verification limits. These records are a project citation list; the team must reconcile them with its complete AI history and submit the official AI Usage &amp; Documentation Form, with the required disclosure from each team member.</p>
         </div>
       </div>
     </section>{roles_html}'''
@@ -1917,12 +1979,12 @@ page("credits.html", "Works Cited | Marlowby",
 
 # ================================================================== ACCESSIBILITY
 A11Y = [
-  ("Readable for low vision", "Text meets WCAG 2.2 AA contrast. Every color pair was measured, including text over the hero sky, where a scrim keeps the headline readable as clouds drift behind it. Pages reflow at 400% zoom without sideways scrolling."),
-  ("Usable without a mouse", "Every link, button, map pin and form control works from the keyboard, with a visible focus ring. A skip link jumps past the menu. Buttons and links are at least 44 by 44 pixels for touch."),
-  ("Clear to screen readers", "Headings follow in order on every page. Images have text alternatives, and the 3D scenes, which are decorative, are hidden from screen readers with a written description in their place. Search results, FAQ filters, votes and form errors are announced as they change."),
-  ("Calm motion", "If your device asks for reduced motion, the scroll effects, the rotating city name and the box animations stay still. The scrolling announcement bar has a pause button."),
-  ("Forms that explain themselves", "Every field has a visible label. Errors appear next to the field and are linked to it, and checkout states every charge and renewal before you agree to it."),
-  ("Works on more devices", "Box photos are ordinary image files, so they appear without WebGL. The site is tested in Chrome and in Safari&rsquo;s WebKit engine, and keeps working offline after your first visit."),
+  ("Readable for low vision", "The layout uses responsive type, clear color roles and a darkened image overlay behind the home headline. Contrast and zoom behavior still need a final independent audit."),
+  ("Usable without a mouse", "Pages include a skip link and visible keyboard focus styles. Keyboard operation should be checked across every interactive component before submission."),
+  ("Clear to screen readers", "The pages use landmarks, headings, labels and live status regions for changing results. A full screen-reader review has not yet been completed."),
+  ("Calm motion", "Motion styles include reduced-motion preferences. The route ticker also includes a pause control; these behaviors should be checked on supported browsers."),
+  ("Forms that explain themselves", "Form fields have labels and inline validation. The reservation, newsletter and contact flows are concept demos and do not transmit or save entered information."),
+  ("Works on more devices", "The site includes responsive layouts, locally hosted assets and image fallbacks for the 3D scenes. Browser and offline behavior should be rechecked on the presentation device."),
 ]
 a11y_items = "\n".join(f'''          <li><h3>{t}</h3><p>{d}</p></li>''' for t, d in A11Y)
 a11y = f'''{page_head(("Built for", "everyone."), "Marlowby aims to meet WCAG 2.2 Level AA, the standard behind the ADA guidance for websites. Here is what that means on this site and how we checked it.")}
@@ -1940,13 +2002,13 @@ a11y = f'''{page_head(("Built for", "everyone."), "Marlowby aims to meet WCAG 2.
       <div class="container" style="max-width:880px">
         <div class="tile tile--sky">
           <h2 id="test-title" class="wc-note-h">How we checked</h2>
-          <p>Every page passes the W3C HTML validator with no errors and scores 100 for accessibility in Google Lighthouse. We tested keyboard use by hand, measured contrast for each color pair, and checked the site in Chrome and Safari&rsquo;s WebKit engine, with motion on and off.</p>
-          <p>Automated tools catch only part of the picture. The site has not yet been reviewed by a person who uses a screen reader every day. If anything gets in your way, <a class="link" href="faq.html#contact">tell us</a> and we will fix it.</p>
+          <p>This page describes the accessibility features built into the site; it does not claim WCAG conformance or a perfect automated score. Contrast, keyboard flow, zoom, screen-reader output and browser compatibility still need to be checked with the final submission build and presentation device.</p>
+          <p>Automated tools catch only part of the picture. The site has not yet been reviewed by a person who uses a screen reader every day. The contact form is a concept demo and does not send messages.</p>
         </div>
       </div>
     </section>'''
 page("accessibility.html", "Accessibility | Marlowby",
-     "How the Marlowby website meets WCAG 2.2 AA: contrast, keyboard use, screen readers, reduced motion, forms and testing.", a11y,
+     "Accessibility features in the Marlowby website, with current testing limits and next steps.", a11y,
      seo=crumbs(("Home", "index.html"), ("Accessibility", "accessibility.html")))
 
 # ================================================================== 404
