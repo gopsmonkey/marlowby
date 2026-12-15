@@ -29,7 +29,8 @@
   --gutter: clamp(16px, 2.2vw, 28px);
   --max: 1320px;
 
-  --display: "Gabarito", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --display: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --numeric: "Instrument Serif", Georgia, serif;
   --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
