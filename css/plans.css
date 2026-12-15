@@ -3,17 +3,18 @@
 .plans {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
-  gap: 0;
+  gap: clamp(12px, 1.8vw, 22px);
   margin-top: 34px;
 }
 .plan {
   min-width: 0;
   text-align: left;
-  padding: 18px clamp(18px, 2.4vw, 34px) 28px;
-  border-left: 1px solid var(--line);
+  padding: 20px clamp(18px, 2.4vw, 34px) 28px;
+  border: 1px solid #cfdbef;
+  border-radius: 22px;
+  background: #eaf1fc;
 }
-.plan:first-child { border-left: 0; }
-.plan--pick { background: transparent; border-radius: 0; }
+.plan--pick { background: #d8e6fa; border-color: #aebfe0; box-shadow: 0 16px 38px rgba(20,35,79,.1); }
 .plan .plan-img {
   height: auto;
   aspect-ratio: 1.32;
@@ -22,7 +23,7 @@
   overflow: hidden;
   margin: 0 0 25px;
   border-radius: 20px;
-  background: linear-gradient(145deg, #fff 8%, var(--sky-soft) 100%);
+  background: linear-gradient(145deg, #dce8f8 8%, #cbdcf5 100%);
 }
 .plan .plan-img img {
   width: 100%;
@@ -65,6 +66,10 @@
   padding: 7px 12px;
 }
 .plans-note { max-width: 70ch; margin: 24px auto 0; color: var(--muted); }
+.plans-compare-card { padding: clamp(18px, 3vw, 36px); background: #e3ecfa; border: 1px solid #cfdbef; }
+.plans-compare-card .section-title { padding-inline: 0; }
+.plans-compare-card .table-wrap { border-radius: 14px; background: rgba(255,255,255,.44); }
+.plans-compare-card .compare thead th { background: #e3ecfa; }
 
 .cmp-title { margin: 0 0 26px; }
 .cmp-title h2 { margin-bottom: 8px; }
@@ -101,8 +106,7 @@
 
 @media (max-width: 980px) {
   .plans { grid-template-columns: 1fr; max-width: 700px; margin-inline: auto; }
-  .plan, .plan:first-child { border-left: 0; border-top: 1px solid var(--line); }
-  .plan:first-child { border-top: 0; }
+  .plan, .plan:first-child { border: 1px solid #cfdbef; }
   .plan { padding: 24px 18px 30px; }
   .plan .plan-img { max-width: 420px; width: 100%; margin-inline: auto; }
   .plan-desc { min-height: 0; }
@@ -110,7 +114,7 @@
   .plan-cta { max-width: 420px; width: 100%; margin-inline: auto; }
 }
 @media (max-width: 560px) {
-  .plan { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 16px; padding: 22px 0; }
+  .plan { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 16px; padding: 16px; }
   .plan .plan-img { grid-area: 1 / 1 / span 4 / 2; width: 112px; height: 126px; aspect-ratio: auto; margin: 0; border-radius: 14px; align-self: start; }
   .plan .plan-img img { padding: 0; }
   .plan--pick .plan-flag { position: static; grid-column: 2; justify-self: start; transform: none; margin: 0 0 4px; }

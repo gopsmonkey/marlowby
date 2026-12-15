@@ -31,12 +31,11 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://gopsmonkey.github.io/marlowby/"},{"@type":"ListItem","position":2,"name":"Plans","item":"https://gopsmonkey.github.io/marlowby/plans.html"}]}</script>
   <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSerif-latin-9.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="css/styles.css?v=160"><link rel="stylesheet" href="css/plans.css?v=160">
-  <link rel="stylesheet" href="css/type.css?v=160">
+  <link rel="stylesheet" href="css/styles.css?v=161"><link rel="stylesheet" href="css/plans.css?v=161">
+  <link rel="stylesheet" href="css/type.css?v=161">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -147,6 +146,7 @@
 
     <section class="section" aria-labelledby="compare-title">
       <div class="container">
+        <div class="tile tile--sky plans-compare-card">
         <div class="section-title cmp-title"><h2 id="compare-title" data-lines><span class="line"><span>Compare the boxes</span></span></h2><p>Every box follows the same city. The extras build as you go.</p></div>
         <div class="table-wrap" data-rise>
           <table class="compare">
@@ -168,6 +168,7 @@
               <tr class="cmp-figure"><th scope="row">Discount on reorders from makers</th><td aria-label="Postcard: 5%">5%</td><td aria-label="Neighborhood: 10%">10%</td><td aria-label="Grand Tour: 15%">15%</td></tr>
             </tbody>
           </table>
+        </div>
         </div>
       </div>
     </section>
@@ -222,10 +223,11 @@
 
     <section class="section section--tight">
       <div class="container">
-        <div class="tile tile--navy cta" data-rise>
+        <div class="tile tile--navy cta cta--plans" data-rise><div class="dispatch-plane" aria-hidden="true"><span></span><svg viewBox="0 0 64 40"><path d="M2 21 60 2 43 37 31 25 21 32 23 22 2 21Z"/><path d="m23 22 37-20-29 23"/></svg></div>
           <h2 data-lines><span class="line"><span>The first boxes</span></span><span class="line"><span>are being packed.</span></span></h2>
           <div>
             <p class="lead">Join this month and the price you start at is the price you keep. Your card is charged the day your box leaves the shop.</p>
+            <div class="box-factory" aria-hidden="true"><span class="factory-caption">Packing in Savannah</span><div class="factory-belt"><i></i><i></i><i></i><b></b></div></div>
             <div class="cta-btns">
               <a class="btn btn--light" href="join.html">Save me a box</a>
               <a class="btn btn--ghost" href="plans.html#gifts">Send one as a gift</a>
@@ -281,7 +283,7 @@
   <script src="vendor/js/gsap.min.js"></script>
   <script src="vendor/js/ScrollTrigger.min.js"></script>
   <script src="vendor/js/lenis.min.js"></script>
-  <script src="js/main.js?v=160"></script>
-  <script src="js/motion.js?v=160"></script>
+  <script src="js/main.js?v=161"></script>
+  <script src="js/motion.js?v=161"></script>
 </body>
 </html>

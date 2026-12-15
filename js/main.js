@@ -7,6 +7,30 @@
     addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
   }
 
+  /* The September route tab is an in-page action; give the vote section a
+     deliberate, slow landing, while keeping an instant path for reduced motion. */
+  document.querySelectorAll('a[href="#vote-title"]').forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const target = document.getElementById("vote-title");
+      if (!target) return;
+      event.preventDefault();
+      history.replaceState(null, "", "#vote-title");
+      const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const start = window.scrollY;
+      const end = Math.max(0, target.getBoundingClientRect().top + start - 88);
+      if (reduce) { window.scrollTo(0, end); return; }
+      const began = performance.now();
+      const duration = 1350;
+      const frame = (now) => {
+        const t = Math.min(1, (now - began) / duration);
+        const eased = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        window.scrollTo(0, start + (end - start) * eased);
+        if (t < 1) requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+  });
+
   /* ---------- Mobile navigation ---------- */
   const toggle = document.querySelector(".nav-toggle");
   const links = document.querySelector(".nav-links");
@@ -195,7 +219,7 @@
   if (map) {
     const detail = document.getElementById("map-detail");
     const pins = map.querySelectorAll(".pin");
-    const routeTabs = document.querySelectorAll(".c-route-tab");
+    const routeTabs = document.querySelectorAll(".c-route-tab[data-route-key]");
     const show = (pin) => {
       pins.forEach((p) => p.classList.remove("active"));
       pin.classList.add("active");
@@ -212,9 +236,9 @@
       const more = detail.querySelector(".md-more");
       if (more && pin.dataset.href) {
         more.href = pin.dataset.href;
-        more.textContent = `Open the ${pin.dataset.city.split(",")[0]} box`;
+        more.textContent = `See ${pin.dataset.city.split(",")[0]} box contents`;
       }
-      detail.querySelectorAll("img[data-key]").forEach((img) => { img.hidden = img.dataset.key !== pin.dataset.key; });
+      detail.querySelectorAll(".md-city-photo[data-key]").forEach((photo) => { photo.hidden = photo.dataset.key !== pin.dataset.key; });
       // Draw only the leg leaving this city, so the route reads as a next step
       // rather than as eleven crossing lines.
       map.querySelectorAll(".arcs path").forEach((a) => {
@@ -225,9 +249,8 @@
       const pin = map.querySelector(`.pin[data-key="${tab.dataset.routeKey}"]`);
       if (pin) show(pin);
     }));
-    // Matches the CSS breakpoint: where the pins are too small to be a legal
-    // target they stop being focusable too, and the calendar below is the
-    // accessible route. Both must agree, so the width lives in one place here.
+    // The route tabs remain available as an accessible alternative to small
+    // map pins on narrow screens.
     const narrow = matchMedia("(max-width: 640px)");
     const setReach = () => {
       map.setAttribute("aria-hidden", narrow.matches ? "true" : "false");
