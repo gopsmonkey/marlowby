@@ -244,7 +244,7 @@
 .bx-item:nth-child(6n)   .bx-art { background: var(--g-amber); }
 .bx-item:hover .bx-art svg { transform: translateY(-5px) rotate(-3deg) scale(1.04); }
 
-.bx-cat { font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: var(--blue-ink); margin: 0 0 4px; }
+.bx-cat { font-family: var(--body); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: var(--blue-ink); margin: 0 0 4px; }
 .bx-name { font-size: 1.05rem; line-height: 1.2; margin: 0 0 3px; min-height: 2.4em; text-wrap: balance; }
 .bx-maker { font-size: .9rem; color: var(--muted); margin: 0; }
 .bx-note { margin: 28px 0 0; }
@@ -305,7 +305,7 @@
 .os-card.is-on > :nth-child(3) { animation-delay: .08s; }
 @keyframes os-rise { from { opacity: 0; transform: translateY(12px); filter: blur(3px); } }
 .os-k { font: 700 .78rem/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--blue-ink); display: flex; gap: 10px; align-items: center; }
-.os-n { font-family: var(--mono); color: var(--muted); letter-spacing: 0; }
+.os-n { font-family: var(--body); color: var(--muted); letter-spacing: 0; }
 .os-t { font: 900 clamp(1.35rem, 2.4vw, 1.75rem)/1.1 var(--display); letter-spacing: -.02em; color: var(--navy); margin-top: 10px !important; }
 .os-d { color: var(--muted); font-size: .98rem; margin-top: 8px !important; }
 
@@ -331,7 +331,7 @@
 .open-labels::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: var(--studio, 0);
   background: radial-gradient(ellipse 75% 70% at 50% 40%, transparent 45%, rgba(34, 26, 16, .38)); }
 @media (prefers-reduced-motion: reduce) { .open-leaders line, .open-leaders circle { transition: none; } }
-.ol-cat { font: 500 .66rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--blue-ink); }
+.ol-cat { font: 500 .66rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--blue-ink); }
 .ol-label b { font: 900 .98rem/1.15 var(--display); color: var(--navy); margin-top: 5px; transition: color .2s ease; }
 .ol-mk { font-size: .8rem; color: var(--muted); margin-top: 2px; }
 .ol-label.is-hot b { color: var(--blue); }
@@ -380,19 +380,14 @@
 }
 .open-reveal { margin: 0; text-align: center; display: grid; }
 .open-reveal > span { grid-area: 1 / 1; opacity: 0; transition: opacity .45s ease, transform .55s cubic-bezier(.2, .8, .2, 1), filter .45s ease; }
+/* Held still. This carried a looping shimmer gradient across the text, which
+   implied the reader was waiting for something to load. Nothing is loading:
+   the reveal is driven by their own scrolling, so the motion reported nothing
+   and the gradient fill was decoration. Plain type, one step down in contrast. */
 .or-ask {
-  font-family: var(--mono); font-size: clamp(.82rem, 1.5vw, 1rem); letter-spacing: .04em; align-self: end;
-  /* transitions.dev "Shimmer text": a masked gradient sweeps across while we wait */
-  background: linear-gradient(90deg, var(--muted) 0 40%, var(--navy) 50%, var(--muted) 60% 100%) 0 0 / 250% 100%;
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  animation: or-shimmer 2s linear infinite;
+  font-size: clamp(.95rem, 1.6vw, 1.15rem); align-self: end;
+  color: var(--muted);
 }
-@keyframes or-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
-.or-dots { display: inline-flex; gap: 3px; margin-left: 4px; vertical-align: 1px; color: var(--muted); }
-.or-dots i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; animation: or-pulse 1.4s infinite; }
-.or-dots i:nth-child(2) { animation-delay: .18s; }
-.or-dots i:nth-child(3) { animation-delay: .36s; }
-@keyframes or-pulse { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
 .or-city {
   font-family: var(--display); font-weight: 900; letter-spacing: -.025em;
   font-size: clamp(1.9rem, 5vw, 3.6rem); line-height: 1.05; color: var(--navy);
@@ -410,8 +405,7 @@
 @media (prefers-reduced-motion: reduce) {
   .open-reveal > span, .os-card, .ol-label > * { transition: none; }
   .os-card.is-on > * { animation: none; }
-  .or-ask { animation: none; }
-  .or-dots i, .oh-mouse i { animation: none; opacity: .6; }
+  .oh-mouse i { animation: none; opacity: .6; }
 }
 
 /* Mobile hero card: the gift link gets its own row under the button.
@@ -482,7 +476,7 @@
 .route-card h3 a:hover { text-decoration: underline; text-decoration-color: var(--amber); text-decoration-thickness: 3px; text-underline-offset: 5px; }
 
 /* How it works: the Savannah example under each part of the box */
-.ex-label { font-family: var(--mono); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: var(--blue-ink); margin: 14px 0 8px; }
+.ex-label { font-family: var(--body); font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; color: var(--blue-ink); margin: 14px 0 8px; }
 .bx-grid--mini { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
 .bx-grid--mini .bx-art { margin-bottom: 8px; }
 .bx-grid--mini .bx-cat { display: none; }
@@ -510,7 +504,7 @@
 }
 .pp-tab:hover { border-color: var(--blue); }
 .pp-tab.is-on { background: var(--navy); border-color: var(--navy); color: #fff; }
-.pp-tab-price { font-family: var(--mono); font-size: .84rem; opacity: .75; }
+.pp-tab-price { font-family: var(--body); font-size: .84rem; opacity: .75; }
 
 .pp-summary {
   grid-area: summary;
@@ -520,9 +514,9 @@
   padding: 24px;
 }
 .pp-count { margin: 0 0 4px; font-size: 1rem; }
-.pp-count strong { font-size: 1.5rem; font-family: var(--mono); }
+.pp-count strong { font-size: 1.5rem; font-family: var(--body); }
 .pp-extra { margin: 0 0 16px; font-size: .9rem; color: var(--muted); }
-.pp-price { margin: 0 0 18px; font-family: var(--mono); font-size: 2rem; font-weight: 500; }
+.pp-price { margin: 0 0 18px; font-family: var(--body); font-size: 2rem; font-weight: 500; }
 .pp-per { font-size: .9rem; opacity: .6; }
 .pp-summary .btn { width: 100%; justify-content: center; }
 
@@ -619,7 +613,7 @@
 @media (max-width: 560px) { .ol-exit span { display: none; } .ol-exit { padding: 10px; } }
 @media (prefers-reduced-motion: reduce) { .ol-exit { transition: none; } }
 .ol-card-cat {
-  margin: 0 0 4px; font-family: var(--mono); font-size: .68rem;
+  margin: 0 0 4px; font-family: var(--body); font-size: .68rem;
   letter-spacing: .08em; text-transform: uppercase; color: var(--blue-ink);
 }
 .ol-card-name { margin: 0 0 10px; font-size: 1.22rem; line-height: 1.16; letter-spacing: -.02em; }
@@ -668,7 +662,7 @@
   background: #FFFCF6; color: var(--navy); border: 1px solid rgba(20, 35, 79, .08);
   box-shadow: 0 24px 50px -28px rgba(20, 35, 79, .45); padding: 20px 20px 18px;
 }
-.promo-k { margin: 0; display: flex; align-items: center; gap: 8px; font: 500 .72rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.promo-k { margin: 0; display: flex; align-items: center; gap: 8px; font: 500 .72rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
 .promo-live { width: 7px; height: 7px; border-radius: 50%; background: #2F9E5B; box-shadow: 0 0 0 0 rgba(47, 158, 91, .5); animation: live 2.4s ease-out infinite; }
 @keyframes live { 70% { box-shadow: 0 0 0 7px rgba(47, 158, 91, 0); } 100% { box-shadow: 0 0 0 0 rgba(47, 158, 91, 0); } }
 .promo-goods { list-style: none; margin: 16px 0 0; padding: 0; display: flex; align-items: center; }
@@ -722,7 +716,7 @@
 .how2-coin figcaption {
   position: absolute; left: 50%; bottom: -12px; translate: -50% 0; white-space: nowrap;
   background: #fff; border: 1px solid rgba(20, 35, 79, .1); border-radius: 8px; padding: 6px 10px;
-  font: 500 .68rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--navy);
+  font: 500 .68rem/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--navy);
 }
 .how2-steps li:hover .how2-coin { transform: translateY(-6px) rotate(-2deg); }
 .how2-steps h3 { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 8px; font-size: 1.12rem; }
@@ -780,7 +774,7 @@
 .home-hero-photo::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgba(10,22,53,.88)); }
 .home-hero-photo img { width: 100%; height: 100%; object-fit: cover; }
 .home-hero-photo figcaption { position: absolute; z-index: 1; left: clamp(18px, 3vw, 32px); right: 18px; bottom: clamp(18px, 3vw, 28px); display: grid; gap: 4px; color: #fff; }
-.home-hero-photo figcaption span { font: 500 .72rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #f8d783; }
+.home-hero-photo figcaption span { font: 500 .72rem/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; color: #f8d783; }
 .home-hero-photo figcaption strong { font: 600 clamp(1.5rem, 2.6vw, 2.2rem)/1.1 var(--display); }
 .home-hero-photo figcaption a { margin-top: 4px; color: #dce5f8; font-size: .72rem; text-underline-offset: 3px; }
 @media (max-width: 760px) {

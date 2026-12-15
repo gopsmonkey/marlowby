@@ -51,16 +51,6 @@
     });
   }
 
-  /* ---------- Ticker pause (hover alone fails keyboard and touch users) ---------- */
-  document.querySelectorAll(".ticker-toggle").forEach((btn) => {
-    const bar = btn.closest(".ticker");
-    btn.addEventListener("click", () => {
-      const paused = bar.classList.toggle("is-paused");
-      btn.setAttribute("aria-pressed", String(paused));
-      btn.setAttribute("aria-label", paused ? "Play the scrolling messages" : "Pause the scrolling messages");
-    });
-  });
-
   /* ---------- What's inside: play each item's story once it is on screen ---------- */
   if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const bxIO = new IntersectionObserver((entries) => entries.forEach((e) => {
