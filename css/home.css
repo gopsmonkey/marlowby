@@ -764,3 +764,27 @@
 .ol-label.is-on { opacity: 1; scale: 1; transition-delay: var(--d, 0ms); }
 .ol-label.is-hot { background: #fff; box-shadow: 0 0 0 2px var(--amber), 0 12px 26px -12px rgba(20, 35, 79, .5); }
 .open-labels::before { display: none; }
+
+/* A quieter, photo-led entry replaces the full-screen box-opening sequence. */
+.home-hero { position: relative; overflow: hidden; padding: clamp(50px, 8vw, 104px) 0; color: #fff; background: #14234f; }
+.home-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(80% 110% at 100% 0%, rgba(63,111,209,.32), transparent 72%); }
+.home-hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .82fr); gap: clamp(28px, 6vw, 80px); align-items: center; }
+.home-hero-copy { max-width: 680px; }
+.home-hero-copy .c-eyebrow { margin: 0 0 14px; color: var(--amber); font-size: .78rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+.home-hero-copy h1 { max-width: 8ch; margin: 0 0 20px; color: #fff; font-size: clamp(3.3rem, 7vw, 6.4rem); line-height: .98; }
+.home-hero-copy .lead { max-width: 42ch; color: #dce5f8; font-size: clamp(1.05rem, 1.4vw, 1.2rem); }
+.home-hero-copy .c-actions { margin-top: 28px; }
+.home-hero-copy .btn--primary { color: var(--navy); background: var(--amber); }
+.home-hero-copy .link { color: #fff; }
+.home-hero-photo { position: relative; margin: 0; aspect-ratio: 1.06; border-radius: 24px; overflow: hidden; background: #30467e; box-shadow: 0 28px 60px rgba(0,0,0,.22); }
+.home-hero-photo::after { content: ""; position: absolute; inset: 35% 0 0; background: linear-gradient(transparent, rgba(10,22,53,.88)); }
+.home-hero-photo img { width: 100%; height: 100%; object-fit: cover; }
+.home-hero-photo figcaption { position: absolute; z-index: 1; left: clamp(18px, 3vw, 32px); right: 18px; bottom: clamp(18px, 3vw, 28px); display: grid; gap: 4px; color: #fff; }
+.home-hero-photo figcaption span { font: 500 .72rem/1.2 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #f8d783; }
+.home-hero-photo figcaption strong { font: 600 clamp(1.5rem, 2.6vw, 2.2rem)/1.1 var(--display); }
+.home-hero-photo figcaption a { margin-top: 4px; color: #dce5f8; font-size: .72rem; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  .home-hero-grid { grid-template-columns: 1fr; }
+  .home-hero-copy h1 { font-size: clamp(3.2rem, 15vw, 5.2rem); }
+  .home-hero-photo { width: min(100%, 520px); margin-inline: auto; aspect-ratio: 1.25; }
+}

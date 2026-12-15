@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "160"  # bump to make browsers reload css/js
+VER = "161"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -180,7 +180,6 @@ def page(filename, title, desc, body, extra_css="", three=False, seo="", robots=
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">{seo_tags(filename, title, desc, seo, robots)}
   <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSerif-latin-9.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{FONTS}">
@@ -267,6 +266,7 @@ CTA = '''    <section class="section section--tight">
           <h2 data-lines><span class="line"><span>The first boxes</span></span><span class="line"><span>are being packed.</span></span></h2>
           <div>
             <p class="lead">Join this month and the price you start at is the price you keep. Your card is charged the day your box leaves the shop.</p>
+            <div class="box-factory" aria-hidden="true"><span class="factory-caption">Packing in Savannah</span><div class="factory-belt"><i></i><i></i><i></i><b></b></div></div>
             <div class="cta-btns">
               <a class="btn btn--light" href="join.html">Save me a box</a>
               <a class="btn btn--ghost" href="plans.html#gifts">Send one as a gift</a>
@@ -740,30 +740,20 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
     </section>'''
 
 
-PROMO_ITEMS = [("praline", "Benne pralines"), ("sauce", "Pepper sauce"), ("candle", "Saltmarsh candle"),
-               ("grits", "Stone-ground grits"), ("coaster", "Sweetgrass coaster")]
-PROMO_NAMES = ", ".join(n for _, n in PROMO_ITEMS) + " and the field guide"
-PROMO_GOODS = "\n".join(f'                <li style="--i:{i}" data-name="{n}">{item_img(k, "")}</li>' for i, (k, n) in enumerate(PROMO_ITEMS))
-
-HERO_INTRO = f'''
-          <div class="open-intro">
-            <div class="oi-copy">
-              <h1 class="sky-title" id="hero-title" data-lines><span class="visually-hidden">A new U.S. city at your door, every month.</span><span aria-hidden="true">{lines("A new city", "at your door:")}<span class="line"><span class="rotator">{ROT}</span></span></span></h1>
-              <p class="oi-lead">Every month, one U.S. city in a box, filled by its independent shops and makers. Keep the boxes. They stack.</p>
-            </div>
-            <aside class="promo oi-promo" aria-label="First box">
-              <p class="promo-k"><span class="promo-live" aria-hidden="true"></span>Box No. 01 &middot; ships Jan 1</p>
-              <ul class="promo-goods" aria-label="In the first box: {PROMO_NAMES}">
-{PROMO_GOODS}
-                <li class="pg-more" aria-hidden="true">+1</li>
-              </ul>
-              <p class="promo-title">Five local shops are filling the first box right now.</p>
-              <a class="btn btn--primary btn--block" href="join.html">Save me a January box</a>
-              <a class="promo-gift link" href="join.html?gift=1">or put someone else&rsquo;s name on it</a>
-            </aside>
-          </div>'''
-
-home = f'''{open_zone(CITIES[0], "", "", "This month&rsquo;s city is", hid="hero-title", intro=HERO_INTRO)}
+home = f'''<section class="home-hero" aria-labelledby="hero-title">
+      <div class="container home-hero-grid">
+        <div class="home-hero-copy">
+          <p class="c-eyebrow">A year of local places</p>
+          <h1 id="hero-title" data-lines>{lines("A new city", "at your door.")}</h1>
+          <p class="lead">Each month, a small box of food, useful things and stories from independent shops in one American city.</p>
+          <div class="c-actions"><a class="btn btn--primary" href="plans.html">Find your box</a><a class="link" href="cities.html">Explore the cities</a></div>
+        </div>
+        <figure class="home-hero-photo">
+          <img src="img/cities/sav.jpg" alt="Forsyth Park fountain in Savannah, the first city on the route" width="800" height="600" fetchpriority="high">
+          <figcaption><span>Box No. 01</span><strong>Savannah, Georgia</strong><a href="credits.html#photo-sav">Photo by Jennifer Morrow &middot; CC BY 2.0</a></figcaption>
+        </figure>
+      </div>
+    </section>
 
 {EXTRA_SHOTS}
     <section class="section section--tight" aria-labelledby="plan-pick-title">
@@ -915,12 +905,14 @@ page("index.html", "Marlowby | A new U.S. city in a box, every month",
 hiw = f'''{page_head(("A city, packed", "into a box."), "Here is what happens between a city and your front door, and what you will find when you open the lid.")}
 
     <section class="section section--tight" aria-labelledby="steps-title">
-      <h2 id="steps-title" class="visually-hidden">Four steps</h2>
-      <div class="container cards cards--4" data-rise-group>
+      <div class="container tile tile--sky hiw-flow-card">
+      <h2 id="steps-title" class="hiw-flow-title">A city, packed into a box</h2>
+      <div class="cards cards--4" data-rise-group>
         <div class="tile tile--sky"><div class="step-img">{shot("neighborhood", "")}</div><span class="num">1</span><h3>Pick a size</h3><p>Postcard, Neighborhood or Grand Tour. Pay monthly, or yearly and save 15%.</p><p class="step-aside">Change size whenever you like. The new size starts with the next box, not this one.</p></div>
         <div class="tile tile--cream"><div class="step-img">{skyline_img("sav", "The Savannah skyline, drawn for Marlowby")}</div><span class="num">2</span><h3>We go to the city</h3><p>Weeks on the ground before anything is bought, and every maker paid in full up front.</p><p class="step-aside">How that works is below.</p></div>
         <div class="tile tile--amber"><div class="step-img">{shot("grandtour-b", "")}</div><span class="num">3</span><h3>It ships on the 1st</h3><p>Free shipping in the lower 48. Arrives in 3 to 6 business days, with tracking.</p><p class="step-aside">Every box ships the same day, so the city is a surprise for everyone at once.</p></div>
         <div class="tile tile--navy"><div class="step-img">{item_img("guide", "The Savannah field guide")}</div><span class="num">4</span><h3>Open it up</h3><p>Taste it, use it, read the stories, then plan a trip if you fall for the place.</p><p class="step-aside">The field guide stays useful after the food is gone.</p></div>
+      </div>
       </div>
     </section>
 
@@ -1025,6 +1017,10 @@ PLAN_SAME = '''<ul class="same-list" data-rise>
           <li>A card naming every maker, paid up front</li>
           <li>Skip, pause or cancel any month</li>
         </ul>'''
+CTA_PLANS = CTA.replace(
+    '<div class="tile tile--navy cta" data-rise>',
+    '<div class="tile tile--navy cta cta--plans" data-rise><div class="dispatch-plane" aria-hidden="true"><span></span><svg viewBox="0 0 64 40"><path d="M2 21 60 2 43 37 31 25 21 32 23 22 2 21Z"/><path d="m23 22 37-20-29 23"/></svg></div>'
+)
 
 plans = f'''{page_head(("One city.", "Three ways in."), "Choose how much of each place you want to bring home. Every plan follows the same route, with a different-sized box.", aside=PLAN_SAME)}
 
@@ -1045,6 +1041,7 @@ plans = f'''{page_head(("One city.", "Three ways in."), "Choose how much of each
 
     <section class="section" aria-labelledby="compare-title">
       <div class="container">
+        <div class="tile tile--sky plans-compare-card">
         <div class="section-title cmp-title"><h2 id="compare-title" data-lines>{lines("Compare the boxes")}</h2><p>Every box follows the same city. The extras build as you go.</p></div>
         <div class="table-wrap" data-rise>
           <table class="compare">
@@ -1066,6 +1063,7 @@ plans = f'''{page_head(("One city.", "Three ways in."), "Choose how much of each
               <tr class="cmp-figure"><th scope="row">Discount on reorders from makers</th>{plan_cells("5%", "10%", "15%")}</tr>
             </tbody>
           </table>
+        </div>
         </div>
       </div>
     </section>
@@ -1118,7 +1116,7 @@ plans = f'''{page_head(("One city.", "Three ways in."), "Choose how much of each
       </div>
     </section>
 
-{CTA}'''
+{CTA_PLANS}'''
 PLAN_LD = jsonld({"@context": "https://schema.org", "@type": "ItemList",
   "name": "Marlowby subscription plans",
   "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": {
@@ -1159,6 +1157,36 @@ def city_shot(i, c, extra=""):
     return (f'<img data-shot="city" data-city="{name}" data-state="{ABBR[state]}" data-num="{box_no(c)}" data-accent="{acc}" '
             f'data-ink="{ink}" src="img/mark.svg" alt="The {name} box" width="960" height="800"{extra}>')
 
+def city_photo_img(c, extra=""):
+    key = c[0]
+    title, author, license, source, path = CITY_PHOTO_META[key]
+    return f'<img src="{path}" alt="{H.escape(title)}" width="1400" height="900" loading="lazy" decoding="async"{extra}>'
+
+def city_photo_figure(c, hidden=False):
+    key = c[0]
+    title, author, license, source, path = CITY_PHOTO_META[key]
+    return f'''<figure class="md-city-photo" data-key="{key}"{" hidden" if hidden else ""}>
+      {city_photo_img(c)}<figcaption><a href="credits.html#photo-{key}">Photo: {author} &middot; {license}</a></figcaption>
+    </figure>'''
+
+CITY_BOX_ITEMS = {
+  "sav": ["Benne pralines", "Saltmarsh candle", "Pepper sauce", "Sweetgrass coaster", "Savannah field guide", "Fold-out squares map"],
+  "sf": ["Red and green chile blends", "Hand-thrown mug", "Piñon coffee", "Canyon Road gallery walk", "Santa Fe field guide", "Fold-out city map"],
+  "det": ["Screen-printed tote", "Small-batch coffee", "Soul-food spice rub", "Neighborhood playlist", "Detroit field guide", "Fold-out city map"],
+  "pme": ["Sea-salt caramels", "Wild blueberry jam", "Hand-dyed wool coasters", "Lighthouse trail guide", "Portland field guide", "Fold-out harbor map"],
+  "ash": ["Wildflower honey", "Hand-forged bottle opener", "Mountain herbal tea", "Blue Ridge trail map", "Asheville field guide", "Maker story cards"],
+  "tuc": ["Mesquite cookie mix", "Prickly-pear syrup", "Beaded artist keychain", "Stargazing guide", "Tucson field guide", "Fold-out desert map"],
+  "msp": ["Wild rice soup mix", "Lake-life enamel pin", "Cardamom cookies", "Chain of Lakes bike map", "Minneapolis field guide", "Maker story cards"],
+  "boi": ["Huckleberry chocolate", "River-float field guide", "Locally roasted coffee", "Leather bookmark", "Boise city guide", "Fold-out river map"],
+  "hdr": ["Columbia Gorge pear butter", "Dried-apple chips", "Hand-turned maple spoon", "Fruit Loop trail map", "Hood River field guide", "Maker story cards"],
+  "lou": ["Modjeska caramels", "Benedictine spread mix", "Stoneware mug", "Shotgun-house postcards", "Louisville field guide", "Maker story cards"],
+  "lan": ["Lititz hand-twisted pretzels", "Apple butter", "Quilt-block pot holder", "Winter market map", "Lancaster field guide", "Maker story cards"],
+}
+
+def city_box_list(key, cls="city-goods-grid", limit=None):
+    items = CITY_BOX_ITEMS[key][:limit] if limit else CITY_BOX_ITEMS[key]
+    return f'<ul class="{cls}">' + "".join(f'<li><span class="goods-check" aria-hidden="true">&bull;</span>{H.escape(item)}</li>' for item in items) + "</ul>"
+
 def route_arcs():
     out = []
     for (k1, x1, y1, *_), (k2, x2, y2, *_) in zip(CITIES, CITIES[1:]):
@@ -1175,7 +1203,7 @@ def big_map():
     return svg
 
 sav = CITIES[0]
-detail_imgs = "".join(city_shot(i, c, f' data-key="{c[0]}"' + ("" if i == 0 else " hidden")) for i, c in enumerate(CITIES))
+detail_imgs = "".join(city_photo_figure(c, i != 0) for i, c in enumerate(CITIES))
 
 cal_rows = "\n".join(f'''          <li class="cal-row{" is-now" if c[6] == "now" else ""}">
             <div class="cal-when"><span class="cal-mo">{c[4]}</span><span class="cal-yr">{c[5]}</span></div>
@@ -1225,9 +1253,10 @@ cities = f'''<div class="city-route-page">
         </div>
         <article class="tile tile--navy c-now" data-rise aria-labelledby="now-title">
           <div class="c-now-top"><span class="pill pill--amber">Box No. 01 &middot; January</span><span class="c-count">Ships in <strong id="countdown" data-launch="2027-01-01T00:00:00">soon</strong></span></div>
-          <div class="c-now-img">{city_shot(0, sav)}<span class="burst" aria-hidden="true">First<br>box!</span></div>
+          <div class="c-now-img">{city_photo_img(sav, ' loading="eager" fetchpriority="high"')}<span class="burst" aria-hidden="true">First<br>box!</span></div>
           <h2 id="now-title">Savannah, Georgia</h2>
-          {chips(sav[7], "chips chips--dark")}
+          <p class="route-photo-credit"><a href="credits.html#photo-sav">Photo by Jennifer Morrow &middot; CC BY 2.0</a></p>
+          {city_box_list("sav", "chips chips--dark", 3)}
         </article>
       </div>
     </section>
@@ -1248,7 +1277,7 @@ cities = f'''<div class="city-route-page">
             <p class="c-journey-kicker">Box No. 01 &middot; The first stop</p>
             <h3 id="journey-city">{sav[3]}</h3>
             <p class="c-journey-description">{sav[7]}</p>
-            <a class="link md-more" href="{city_url(sav[3])}">Open the Savannah box</a>
+            <a class="link md-more" href="{city_url(sav[3])}">See box contents</a>
             <a class="btn btn--light btn--sm" href="join.html">Reserve a box</a>
           </div>
           <div class="md-img">{detail_imgs}</div>
@@ -1752,7 +1781,7 @@ for _i, _c in enumerate(CITIES):
     _info = CITY_INFO[_k]
     _url = city_url(_city)
     _prev, _next = CITIES[_i - 1], CITIES[(_i + 1) % len(CITIES)]
-    _items = "".join(f"<li>{it}</li>" for it in city_items(_desc))
+    _items = city_box_list(_k)
     _photo_title, _photo_author, _photo_license, _photo_url, _photo_path = CITY_PHOTO_META[_k]
     _makers = "\n".join(f'''          <li class="maker"><span class="mk-pin" aria-hidden="true">{PIN}</span><div><h3>{mn}</h3><p>{what} &middot; <span class="muted">{where}</span></p></div></li>'''
                         for mn, what, where in _info["makers"])
@@ -1773,15 +1802,15 @@ for _i, _c in enumerate(CITIES):
       </div>
     </section>
 
-{open_zone(_c, lines("Open the box.", "<em>" + _name + " comes out.</em>"), f"Scroll to lift the flaps. Every Marlowby box is a city you can open: this one is {_name}, Box No. {box_no(_c)}.", f"Box No. {box_no(_c)} is")}
-
-    <section class="section" aria-labelledby="inbox-title">
-      <div class="container split">
-        <div>
-          <h2 id="inbox-title" data-lines>{lines("In the box")}</h2>
-          <p class="lead" data-rise>Every item comes from an independent business in {_name}, bought at a fair price before the box ships. Previews may change as we sign on makers.</p>
+    <section class="section section--tight city-preview" aria-labelledby="inbox-title">
+      <div class="container tile tile--sky city-preview-card">
+        <div class="city-preview-head">
+          <p class="c-eyebrow">Box No. {box_no(_c)} &middot; {_MONTH_NAME[_mo]} {_yr}</p>
+          <h2 id="inbox-title" data-lines>Inside the {_name} box</h2>
+          <p class="lead">A quick look at six local picks from this stop, including the guide and map.</p>
         </div>
-        <ul class="chips chips--big" data-rise-group>{_items}</ul>
+        {_items}
+        <p class="note-small city-preview-note">Contents are early previews and may change as makers are confirmed. Plan sizes include different numbers of goods.</p>
       </div>
     </section>
 

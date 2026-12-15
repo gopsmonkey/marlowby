@@ -30,13 +30,12 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://gopsmonkey.github.io/marlowby/"},{"@type":"ListItem","position":2,"name":"Cities","item":"https://gopsmonkey.github.io/marlowby/cities.html"}]}</script>
   <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSerif-latin-9.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="css/styles.css?v=160">
-  <link rel="stylesheet" href="css/pages.css?v=160">
-  <link rel="stylesheet" href="css/type.css?v=160">
+  <link rel="stylesheet" href="css/styles.css?v=161">
+  <link rel="stylesheet" href="css/pages.css?v=161">
+  <link rel="stylesheet" href="css/type.css?v=161">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -85,9 +84,10 @@
         </div>
         <article class="tile tile--navy c-now" data-rise aria-labelledby="now-title">
           <div class="c-now-top"><span class="pill pill--amber">Box No. 01 &middot; January</span><span class="c-count">Ships in <strong id="countdown" data-launch="2027-01-01T00:00:00">soon</strong></span></div>
-          <div class="c-now-img"><img src="img/shots/city-01.webp" alt="The Savannah box" width="960" height="800" loading="lazy" decoding="async"><span class="burst" aria-hidden="true">First<br>box!</span></div>
+          <div class="c-now-img"><img src="img/cities/sav.jpg" alt="Forsyth Park Fountain" width="1400" height="900" loading="lazy" decoding="async" loading="eager" fetchpriority="high"><span class="burst" aria-hidden="true">First<br>box!</span></div>
           <h2 id="now-title">Savannah, Georgia</h2>
-          <ul class="chips chips--dark"><li>Lowcountry pralines</li><li>A candle poured by a shop on Broughton Street</li><li>Small-batch hot sauce</li><li>A walking map of the historic squares</li></ul>
+          <p class="route-photo-credit"><a href="credits.html#photo-sav">Photo by Jennifer Morrow &middot; CC BY 2.0</a></p>
+          <ul class="chips chips--dark"><li><span class="goods-check" aria-hidden="true">&bull;</span>Benne pralines</li><li><span class="goods-check" aria-hidden="true">&bull;</span>Saltmarsh candle</li><li><span class="goods-check" aria-hidden="true">&bull;</span>Pepper sauce</li></ul>
         </article>
       </div>
     </section>
@@ -154,10 +154,32 @@
             <p class="c-journey-kicker">Box No. 01 &middot; The first stop</p>
             <h3 id="journey-city">Savannah, Georgia</h3>
             <p class="c-journey-description">Lowcountry pralines, a candle poured by a shop on Broughton Street, small-batch hot sauce and a walking map of the historic squares.</p>
-            <a class="link md-more" href="city-savannah.html">Open the Savannah box</a>
+            <a class="link md-more" href="city-savannah.html">See box contents</a>
             <a class="btn btn--light btn--sm" href="join.html">Reserve a box</a>
           </div>
-          <div class="md-img"><img src="img/shots/city-01.webp" alt="The Savannah box" width="960" height="800" loading="lazy" decoding="async" data-key="sav"><img src="img/shots/city-02.webp" alt="The Santa Fe box" width="960" height="800" loading="lazy" decoding="async" data-key="sf" hidden><img src="img/shots/city-03.webp" alt="The Detroit box" width="960" height="800" loading="lazy" decoding="async" data-key="det" hidden><img src="img/shots/city-04.webp" alt="The Portland box" width="960" height="800" loading="lazy" decoding="async" data-key="pme" hidden><img src="img/shots/city-05.webp" alt="The Asheville box" width="960" height="800" loading="lazy" decoding="async" data-key="ash" hidden><img src="img/shots/city-06.webp" alt="The Tucson box" width="960" height="800" loading="lazy" decoding="async" data-key="tuc" hidden><img src="img/shots/city-07.webp" alt="The Minneapolis box" width="960" height="800" loading="lazy" decoding="async" data-key="msp" hidden><img src="img/shots/city-08.webp" alt="The Boise box" width="960" height="800" loading="lazy" decoding="async" data-key="boi" hidden><img src="img/shots/city-10.webp" alt="The Hood River box" width="960" height="800" loading="lazy" decoding="async" data-key="hdr" hidden><img src="img/shots/city-11.webp" alt="The Louisville box" width="960" height="800" loading="lazy" decoding="async" data-key="lou" hidden><img src="img/shots/city-12.webp" alt="The Lancaster box" width="960" height="800" loading="lazy" decoding="async" data-key="lan" hidden></div>
+          <div class="md-img"><figure class="md-city-photo" data-key="sav">
+      <img src="img/cities/sav.jpg" alt="Forsyth Park Fountain" width="1400" height="900" loading="lazy" decoding="async"><figcaption><a href="credits.html#photo-sav">Photo: Jennifer Morrow &middot; CC BY 2.0</a></figcaption>
+    </figure><figure class="md-city-photo" data-key="sf" hidden>
+      <img src="img/city-photos/sf.jpg" alt="Santa Fe, New Mexico" width="1400" height="900" loading="lazy" decoding="async"><figcaption><a href="credits.html#photo-sf">Photo: MARELBU &middot; CC BY 3.0</a></figcaption>
+    </figure><figure class="md-city-photo" data-key="det" hidden>
+      <img src="img/city-photos/det.jpg" alt="Downtown Detroit" width="1400" height="900" loading="lazy" decoding="async"><figcaption><a href="credits.html#photo-det">Photo: David Tansey &middot; CC BY 2.0</a></figcaption>
+    </figure><figure class="md-city-photo" data-key="pme" hidden>
+      <img src="img/city-photos/pme.jpg" alt="Portland Harbor" width="1400" height="900" loading="lazy" decoding="async"><figcaption><a href="credits.html#photo-pme">Photo: RussellStone &middot; CC BY 4.0</a></figcaption>
+    </figure><figure class="md-city-photo" data-key="ash" hidden>
+      <img src="img/city-photos/ash.jpg" alt="Downtown Asheville" width="1400" height="900" loading="lazy" decoding="async"><figcaption><a href="credits.html#photo-ash">Photo: mdl70 &middot; CC BY-SA 2.0</a></figcaption>
+    </figure><figure class="md-city-photo" data-key="tuc" hidden>
+      <img src="img/city-photos/tuc.jpg" alt="Downtown Tucson" width="1400" height="900" loading="lazy" decoding="async"><figcaption><a href="credits.html#photo-tuc">Photo: davidpinter &middot; CC BY 3.0</a></figcaption>
+    </figure><figure class="md-city-photo" data-key="msp" hidden>
+      <img src="img/city-photos/msp.jpg" alt="Minneapolis skyline" width="1400" height="900" loading="lazy" decoding="async"><figcaption><a href="credits.html#photo-msp">Photo: Bobak Ha’Eri &middot; CC BY 3.0</a></figcaption>
+    </figure><figure class="md-city-photo" data-key="boi" hidden>
+      <img src="img/city-photos/boi.jpg" alt="Boise, Idaho" width="1400" height="900" loading="lazy" decoding="async"><figcaption><a href="credits.html#photo-boi">Photo: Jyoni Shuler &middot; CC BY-SA 4.0</a></figcaption>
+    </figure><figure class="md-city-photo" data-key="hdr" hidden>
+      <img src="img/city-photos/hdr.jpg" alt="Hood River, Oregon" width="1400" height="900" loading="lazy" decoding="async"><figcaption><a href="credits.html#photo-hdr">Photo: Travisthurston &middot; CC BY-SA 3.0</a></figcaption>
+    </figure><figure class="md-city-photo" data-key="lou" hidden>
+      <img src="img/city-photos/lou.jpg" alt="Louisville Downtown" width="1400" height="900" loading="lazy" decoding="async"><figcaption><a href="credits.html#photo-lou">Photo: Aroun Kesavaraj &middot; CC BY-SA 4.0</a></figcaption>
+    </figure><figure class="md-city-photo" data-key="lan" hidden>
+      <img src="img/city-photos/lan.jpg" alt="Lancaster Pennsylvania downtown" width="1400" height="900" loading="lazy" decoding="async"><figcaption><a href="credits.html#photo-lan">Photo: Randolph Carney &middot; CC BY-SA 3.0</a></figcaption>
+    </figure></div>
         </article>
       </div>
     </section>
@@ -289,6 +311,7 @@
           <h2 data-lines><span class="line"><span>The first boxes</span></span><span class="line"><span>are being packed.</span></span></h2>
           <div>
             <p class="lead">Join this month and the price you start at is the price you keep. Your card is charged the day your box leaves the shop.</p>
+            <div class="box-factory" aria-hidden="true"><span class="factory-caption">Packing in Savannah</span><div class="factory-belt"><i></i><i></i><i></i><b></b></div></div>
             <div class="cta-btns">
               <a class="btn btn--light" href="join.html">Save me a box</a>
               <a class="btn btn--ghost" href="plans.html#gifts">Send one as a gift</a>
@@ -345,7 +368,7 @@
   <script src="vendor/js/gsap.min.js"></script>
   <script src="vendor/js/ScrollTrigger.min.js"></script>
   <script src="vendor/js/lenis.min.js"></script>
-  <script src="js/main.js?v=160"></script>
-  <script src="js/motion.js?v=160"></script>
+  <script src="js/main.js?v=161"></script>
+  <script src="js/motion.js?v=161"></script>
 </body>
 </html>
