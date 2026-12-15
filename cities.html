@@ -30,11 +30,12 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://gopsmonkey.github.io/marlowby/"},{"@type":"ListItem","position":2,"name":"Cities","item":"https://gopsmonkey.github.io/marlowby/cities.html"}]}</script>
   <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/InstrumentSerif-latin-9.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="css/styles.css?v=157">
-  <link rel="stylesheet" href="css/pages.css?v=157">
-  <link rel="stylesheet" href="css/type.css?v=157">
+  <link rel="stylesheet" href="css/styles.css?v=158">
+  <link rel="stylesheet" href="css/pages.css?v=158">
+  <link rel="stylesheet" href="css/type.css?v=158">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -71,9 +72,12 @@
     </div>
   </header>
   <main id="main">
+<div class="city-route-page">
     <section class="c-hero">
+      <img class="c-hero-photo" src="img/cities/sav.jpg" alt="" width="800" height="400" fetchpriority="high">
       <div class="container c-hero-grid">
         <div class="c-hero-copy">
+          <p class="c-eyebrow">Marlowby &middot; The 2027 route</p>
           <h1 data-lines><span class="line"><span>Twelve cities.</span></span><span class="line"><span>Twelve boxes.</span></span><span class="line"><span>One <em>a month.</em></span></span></h1>
           <p class="lead" data-rise>This is where Marlowby goes in 2027. Each box is filled by shops from one city and ships on the 1st.</p>
           <div class="c-actions" data-rise><a class="btn btn--primary" href="join.html">Reserve a box</a><a class="link" href="#calendar">See every month</a></div>
@@ -87,64 +91,147 @@
       </div>
     </section>
 
-    <section class="section section--tight" aria-labelledby="map-title">
-      <div class="container map-layout">
+    <section class="c-journey" aria-labelledby="journey-title">
+      <div class="container">
+        <header class="c-journey-head" data-rise>
+          <p class="c-eyebrow">A year of local places</p>
+          <h2 id="journey-title">Some cities on the route</h2>
+          <p>Choose a stop to see what we&rsquo;re bringing home from that city.</p>
+        </header>
+        <nav class="c-route-tabs" aria-label="Choose a 2027 city">
+          <button class="c-route-tab is-active" type="button"
+                  data-route-key="sav" aria-pressed="true">
+            <span>Jan</span><strong>Savannah</strong>
+          </button>
+          <button class="c-route-tab" type="button"
+                  data-route-key="sf" aria-pressed="false">
+            <span>Feb</span><strong>Santa Fe</strong>
+          </button>
+          <button class="c-route-tab" type="button"
+                  data-route-key="det" aria-pressed="false">
+            <span>Mar</span><strong>Detroit</strong>
+          </button>
+          <button class="c-route-tab" type="button"
+                  data-route-key="pme" aria-pressed="false">
+            <span>Apr</span><strong>Portland</strong>
+          </button>
+          <button class="c-route-tab" type="button"
+                  data-route-key="ash" aria-pressed="false">
+            <span>May</span><strong>Asheville</strong>
+          </button>
+          <button class="c-route-tab" type="button"
+                  data-route-key="tuc" aria-pressed="false">
+            <span>Jun</span><strong>Tucson</strong>
+          </button>
+          <button class="c-route-tab" type="button"
+                  data-route-key="msp" aria-pressed="false">
+            <span>Jul</span><strong>Minneapolis</strong>
+          </button>
+          <button class="c-route-tab" type="button"
+                  data-route-key="boi" aria-pressed="false">
+            <span>Aug</span><strong>Boise</strong>
+          </button>
+          <a class="c-route-tab c-route-tab--vote" href="#vote-title">
+            <span>Sep</span><strong>Your pick</strong>
+          </a>
+          <button class="c-route-tab" type="button"
+                  data-route-key="hdr" aria-pressed="false">
+            <span>Oct</span><strong>Hood River</strong>
+          </button>
+          <button class="c-route-tab" type="button"
+                  data-route-key="lou" aria-pressed="false">
+            <span>Nov</span><strong>Louisville</strong>
+          </button>
+          <button class="c-route-tab" type="button"
+                  data-route-key="lan" aria-pressed="false">
+            <span>Dec</span><strong>Lancaster</strong>
+          </button>
+        </nav>
+        <article class="map-detail c-journey-card" id="map-detail" aria-live="polite" aria-labelledby="journey-city" data-rise>
+          <div class="c-journey-copy">
+            <div class="month"><strong class="m-mo">Jan</strong> <small class="m-yr">2027</small></div>
+            <p class="c-journey-kicker">Box No. 01 &middot; The first stop</p>
+            <h3 id="journey-city">Savannah, Georgia</h3>
+            <p class="c-journey-description">Lowcountry pralines, a candle poured by a shop on Broughton Street, small-batch hot sauce and a walking map of the historic squares.</p>
+            <a class="link md-more" href="city-savannah.html">Open the Savannah box</a>
+            <a class="btn btn--light btn--sm" href="join.html">Reserve a box</a>
+          </div>
+          <div class="md-img"><img src="img/shots/city-01.webp" alt="The Savannah box" width="960" height="800" loading="lazy" decoding="async" data-key="sav"><img src="img/shots/city-02.webp" alt="The Santa Fe box" width="960" height="800" loading="lazy" decoding="async" data-key="sf" hidden><img src="img/shots/city-03.webp" alt="The Detroit box" width="960" height="800" loading="lazy" decoding="async" data-key="det" hidden><img src="img/shots/city-04.webp" alt="The Portland box" width="960" height="800" loading="lazy" decoding="async" data-key="pme" hidden><img src="img/shots/city-05.webp" alt="The Asheville box" width="960" height="800" loading="lazy" decoding="async" data-key="ash" hidden><img src="img/shots/city-06.webp" alt="The Tucson box" width="960" height="800" loading="lazy" decoding="async" data-key="tuc" hidden><img src="img/shots/city-07.webp" alt="The Minneapolis box" width="960" height="800" loading="lazy" decoding="async" data-key="msp" hidden><img src="img/shots/city-08.webp" alt="The Boise box" width="960" height="800" loading="lazy" decoding="async" data-key="boi" hidden><img src="img/shots/city-10.webp" alt="The Hood River box" width="960" height="800" loading="lazy" decoding="async" data-key="hdr" hidden><img src="img/shots/city-11.webp" alt="The Louisville box" width="960" height="800" loading="lazy" decoding="async" data-key="lou" hidden><img src="img/shots/city-12.webp" alt="The Lancaster box" width="960" height="800" loading="lazy" decoding="async" data-key="lan" hidden></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="c-promises" aria-label="What makes a Marlowby city box">
+      <div class="container c-promises-grid">
+        <article><span>01</span><h3>One city at a time</h3><p>Each box is built around the places and small shops in one city.</p></article>
+        <article><span>02</span><h3>Local makers first</h3><p>We buy directly from the independent businesses we feature.</p></article>
+        <article><span>03</span><h3>A guide to go with it</h3><p>Every stop comes with a field guide and a map to explore.</p></article>
+        <article><span>04</span><h3>Your pace, your route</h3><p>Skip a month or change your delivery schedule when you need to.</p></article>
+      </div>
+    </section>
+
+    <section class="section c-route-map" aria-labelledby="map-title">
+      <div class="container">
+        <div class="c-section-head" data-rise>
+          <p class="c-eyebrow">The long way around</p>
+          <h2 id="map-title">Follow the route</h2>
+          <p>Select a pin to explore a stop, or browse the calendar below.</p>
+        </div>
         <div class="map-card" data-rise>
-          <div class="map-top"><h2 id="map-title">Follow the route</h2><p class="muted"><span class="map-hint-wide">Select a pin to see that box.</span><span class="map-hint-narrow">Every stop is listed month by month below.</span></p></div>
           <svg class="us-map" viewBox="0 0 930 470" role="group" aria-label="Map of the United States with the 2027 box cities. Select a city to see what is in its box.">
           <polygon points="12,39 42,28 470,28 476,21 556,46 631,73 651,82 666,136 721,131 755,125 783,100 837,100 873,57 894,62 907,104 857,125 849,143 860,158 837,167 800,179 784,210 775,219 767,244 775,275 738,300 718,312 691,334 684,363 705,429 699,456 677,442 663,408 649,372 622,375 581,363 556,366 560,388 544,384 491,375 473,384 439,410 436,444 403,415 374,374 349,388 326,377 294,338 268,338 225,347 166,325 130,325 108,298 76,287 56,251 46,230 26,194 20,156 16,136 23,78" fill="#E4EDFB" stroke="#AFCBF3" stroke-width="3" stroke-linejoin="round"/>
           <g class="arcs" fill="none" stroke="#14234F" stroke-width="2.4" stroke-dasharray="3 7" stroke-linecap="round"><path data-arc="sav" d="M688 332 Q496 181 304 267"/><path data-arc="sf" d="M304 267 Q482 67 659 149"/><path data-arc="det" d="M659 149 Q758 79 856 123"/><path data-arc="pme" d="M856 123 Q760 70 665 269"/><path data-arc="ash" d="M665 269 Q446 171 226 330"/><path data-arc="tuc" d="M226 330 Q362 21 499 100"/><path data-arc="msp" d="M499 100 Q322 22 144 125"/><path data-arc="boi" d="M144 125 Q100 68 55 89"/><path data-arc="hdr" d="M55 89 Q336 -38 616 222"/><path data-arc="lou" d="M616 222 Q690 156 765 190"/></g>
-          <g class="pin active" data-key="sav" tabindex="0" role="button" aria-label="Savannah, Georgia, Jan 2027 box" data-city="Savannah, Georgia" data-month="Jan" data-year="2027" data-desc="Lowcountry pralines, a candle poured by a shop on Broughton Street, small-batch hot sauce and a walking map of the historic squares." data-href="city-savannah.html">
+          <g class="pin active" data-key="sav" data-box="01" tabindex="0" role="button" aria-label="Savannah, Georgia, Jan 2027 box" data-city="Savannah, Georgia" data-month="Jan" data-year="2027" data-desc="Lowcountry pralines, a candle poured by a shop on Broughton Street, small-batch hot sauce and a walking map of the historic squares." data-href="city-savannah.html">
             <circle class="pin-hit" cx="688" cy="324" r="22" fill="transparent"/>
             <circle class="dot" cx="688" cy="332" r="10" fill="#F7B731" stroke="#14234F" stroke-width="3"/>
             <text x="688" y="312" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">01</tspan> Savannah</text>
           </g>
-          <g class="pin" data-key="sf" tabindex="0" role="button" aria-label="Santa Fe, New Mexico, Feb 2027 box" data-city="Santa Fe, New Mexico" data-month="Feb" data-year="2027" data-desc="Red and green chile blends, a hand-thrown mug from a local studio, piñon coffee and a pass to an online gallery walk on Canyon Road." data-href="city-santa-fe.html">
+          <g class="pin" data-key="sf" data-box="02" tabindex="0" role="button" aria-label="Santa Fe, New Mexico, Feb 2027 box" data-city="Santa Fe, New Mexico" data-month="Feb" data-year="2027" data-desc="Red and green chile blends, a hand-thrown mug from a local studio, piñon coffee and a pass to an online gallery walk on Canyon Road." data-href="city-santa-fe.html">
             <circle class="pin-hit" cx="304" cy="259" r="22" fill="transparent"/>
             <circle class="dot" cx="304" cy="267" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
             <text x="304" y="247" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">02</tspan> Santa Fe</text>
           </g>
-          <g class="pin" data-key="det" tabindex="0" role="button" aria-label="Detroit, Michigan, Mar 2027 box" data-city="Detroit, Michigan" data-month="Mar" data-year="2027" data-desc="A screen-printed tote, small-batch coffee, a soul-food spice rub and a playlist picked by neighborhood musicians." data-href="city-detroit.html">
+          <g class="pin" data-key="det" data-box="03" tabindex="0" role="button" aria-label="Detroit, Michigan, Mar 2027 box" data-city="Detroit, Michigan" data-month="Mar" data-year="2027" data-desc="A screen-printed tote, small-batch coffee, a soul-food spice rub and a playlist picked by neighborhood musicians." data-href="city-detroit.html">
             <circle class="pin-hit" cx="659" cy="141" r="22" fill="transparent"/>
             <circle class="dot" cx="659" cy="149" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
             <text x="659" y="129" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">03</tspan> Detroit</text>
           </g>
-          <g class="pin" data-key="pme" tabindex="0" role="button" aria-label="Portland, Maine, Apr 2027 box" data-city="Portland, Maine" data-month="Apr" data-year="2027" data-desc="Sea-salt caramels, wild blueberry jam, hand-dyed wool coasters and a lighthouse trail guide." data-href="city-portland.html">
+          <g class="pin" data-key="pme" data-box="04" tabindex="0" role="button" aria-label="Portland, Maine, Apr 2027 box" data-city="Portland, Maine" data-month="Apr" data-year="2027" data-desc="Sea-salt caramels, wild blueberry jam, hand-dyed wool coasters and a lighthouse trail guide." data-href="city-portland.html">
             <circle class="pin-hit" cx="856" cy="115" r="22" fill="transparent"/>
             <circle class="dot" cx="856" cy="123" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
             <text x="856" y="103" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">04</tspan> Portland</text>
           </g>
-          <g class="pin" data-key="ash" tabindex="0" role="button" aria-label="Asheville, North Carolina, May 2027 box" data-city="Asheville, North Carolina" data-month="May" data-year="2027" data-desc="Wildflower honey, a hand-forged bottle opener, herbal tea from a mountain farm and a trail map." data-href="city-asheville.html">
+          <g class="pin" data-key="ash" data-box="05" tabindex="0" role="button" aria-label="Asheville, North Carolina, May 2027 box" data-city="Asheville, North Carolina" data-month="May" data-year="2027" data-desc="Wildflower honey, a hand-forged bottle opener, herbal tea from a mountain farm and a trail map." data-href="city-asheville.html">
             <circle class="pin-hit" cx="665" cy="261" r="22" fill="transparent"/>
             <circle class="dot" cx="665" cy="269" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
             <text x="665" y="249" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">05</tspan> Asheville</text>
           </g>
-          <g class="pin" data-key="tuc" tabindex="0" role="button" aria-label="Tucson, Arizona, Jun 2027 box" data-city="Tucson, Arizona" data-month="Jun" data-year="2027" data-desc="Mesquite cookie mix, prickly-pear syrup, a beaded keychain by a local artist and a stargazing guide." data-href="city-tucson.html">
+          <g class="pin" data-key="tuc" data-box="06" tabindex="0" role="button" aria-label="Tucson, Arizona, Jun 2027 box" data-city="Tucson, Arizona" data-month="Jun" data-year="2027" data-desc="Mesquite cookie mix, prickly-pear syrup, a beaded keychain by a local artist and a stargazing guide." data-href="city-tucson.html">
             <circle class="pin-hit" cx="226" cy="322" r="22" fill="transparent"/>
             <circle class="dot" cx="226" cy="330" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
             <text x="226" y="310" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">06</tspan> Tucson</text>
           </g>
-          <g class="pin" data-key="msp" tabindex="0" role="button" aria-label="Minneapolis, Minnesota, Jul 2027 box" data-city="Minneapolis, Minnesota" data-month="Jul" data-year="2027" data-desc="Wild rice soup mix, a lake-life enamel pin, cardamom cookies and a Chain of Lakes bike map." data-href="city-minneapolis.html">
+          <g class="pin" data-key="msp" data-box="07" tabindex="0" role="button" aria-label="Minneapolis, Minnesota, Jul 2027 box" data-city="Minneapolis, Minnesota" data-month="Jul" data-year="2027" data-desc="Wild rice soup mix, a lake-life enamel pin, cardamom cookies and a Chain of Lakes bike map." data-href="city-minneapolis.html">
             <circle class="pin-hit" cx="499" cy="92" r="22" fill="transparent"/>
             <circle class="dot" cx="499" cy="100" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
             <text x="499" y="80" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">07</tspan> Minneapolis</text>
           </g>
-          <g class="pin" data-key="boi" tabindex="0" role="button" aria-label="Boise, Idaho, Aug 2027 box" data-city="Boise, Idaho" data-month="Aug" data-year="2027" data-desc="Huckleberry chocolate, a river-float field guide, locally roasted coffee and a leather bookmark." data-href="city-boise.html">
+          <g class="pin" data-key="boi" data-box="08" tabindex="0" role="button" aria-label="Boise, Idaho, Aug 2027 box" data-city="Boise, Idaho" data-month="Aug" data-year="2027" data-desc="Huckleberry chocolate, a river-float field guide, locally roasted coffee and a leather bookmark." data-href="city-boise.html">
             <circle class="pin-hit" cx="144" cy="117" r="22" fill="transparent"/>
             <circle class="dot" cx="144" cy="125" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
             <text x="144" y="105" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">08</tspan> Boise</text>
           </g>
-          <g class="pin" data-key="hdr" tabindex="0" role="button" aria-label="Hood River, Oregon, Oct 2027 box" data-city="Hood River, Oregon" data-month="Oct" data-year="2027" data-desc="Pear butter from a Columbia Gorge orchard, dried-apple chips, a hand-turned maple spoon and a fruit-loop trail map." data-href="city-hood-river.html">
+          <g class="pin" data-key="hdr" data-box="10" tabindex="0" role="button" aria-label="Hood River, Oregon, Oct 2027 box" data-city="Hood River, Oregon" data-month="Oct" data-year="2027" data-desc="Pear butter from a Columbia Gorge orchard, dried-apple chips, a hand-turned maple spoon and a fruit-loop trail map." data-href="city-hood-river.html">
             <circle class="pin-hit" cx="55" cy="81" r="22" fill="transparent"/>
             <circle class="dot" cx="55" cy="89" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
             <text x="55" y="69" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">10</tspan> Hood River</text>
           </g>
-          <g class="pin" data-key="lou" tabindex="0" role="button" aria-label="Louisville, Kentucky, Nov 2027 box" data-city="Louisville, Kentucky" data-month="Nov" data-year="2027" data-desc="Modjeska caramels from a candy maker on Frankfort Avenue, a Benedictine spread mix, a stoneware mug and a shotgun-house postcard set." data-href="city-louisville.html">
+          <g class="pin" data-key="lou" data-box="11" tabindex="0" role="button" aria-label="Louisville, Kentucky, Nov 2027 box" data-city="Louisville, Kentucky" data-month="Nov" data-year="2027" data-desc="Modjeska caramels from a candy maker on Frankfort Avenue, a Benedictine spread mix, a stoneware mug and a shotgun-house postcard set." data-href="city-louisville.html">
             <circle class="pin-hit" cx="616" cy="214" r="22" fill="transparent"/>
             <circle class="dot" cx="616" cy="222" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
             <text x="616" y="202" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">11</tspan> Louisville</text>
           </g>
-          <g class="pin" data-key="lan" tabindex="0" role="button" aria-label="Lancaster, Pennsylvania, Dec 2027 box" data-city="Lancaster, Pennsylvania" data-month="Dec" data-year="2027" data-desc="Hand-twisted pretzels from a Lititz bakery, apple butter, a quilt-block pot holder and a winter market map." data-href="city-lancaster.html">
+          <g class="pin" data-key="lan" data-box="12" tabindex="0" role="button" aria-label="Lancaster, Pennsylvania, Dec 2027 box" data-city="Lancaster, Pennsylvania" data-month="Dec" data-year="2027" data-desc="Hand-twisted pretzels from a Lititz bakery, apple butter, a quilt-block pot holder and a winter market map." data-href="city-lancaster.html">
             <circle class="pin-hit" cx="765" cy="182" r="22" fill="transparent"/>
             <circle class="dot" cx="765" cy="190" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
             <text x="765" y="170" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">12</tspan> Lancaster</text>
@@ -156,14 +243,6 @@
         </svg>
           <div class="map-legend"><span class="l-now">First box</span><span class="l-soon">Coming in 2027</span><span class="l-vote">Up for a vote</span></div>
         </div>
-        <aside class="map-detail" id="map-detail" aria-live="polite" data-rise>
-          <div class="md-img"><img src="img/shots/city-01.webp" alt="The Savannah box" width="960" height="800" loading="lazy" decoding="async" data-key="sav"><img src="img/shots/city-02.webp" alt="The Santa Fe box" width="960" height="800" loading="lazy" decoding="async" data-key="sf" hidden><img src="img/shots/city-03.webp" alt="The Detroit box" width="960" height="800" loading="lazy" decoding="async" data-key="det" hidden><img src="img/shots/city-04.webp" alt="The Portland box" width="960" height="800" loading="lazy" decoding="async" data-key="pme" hidden><img src="img/shots/city-05.webp" alt="The Asheville box" width="960" height="800" loading="lazy" decoding="async" data-key="ash" hidden><img src="img/shots/city-06.webp" alt="The Tucson box" width="960" height="800" loading="lazy" decoding="async" data-key="tuc" hidden><img src="img/shots/city-07.webp" alt="The Minneapolis box" width="960" height="800" loading="lazy" decoding="async" data-key="msp" hidden><img src="img/shots/city-08.webp" alt="The Boise box" width="960" height="800" loading="lazy" decoding="async" data-key="boi" hidden><img src="img/shots/city-10.webp" alt="The Hood River box" width="960" height="800" loading="lazy" decoding="async" data-key="hdr" hidden><img src="img/shots/city-11.webp" alt="The Louisville box" width="960" height="800" loading="lazy" decoding="async" data-key="lou" hidden><img src="img/shots/city-12.webp" alt="The Lancaster box" width="960" height="800" loading="lazy" decoding="async" data-key="lan" hidden></div>
-          <div class="month"><strong class="m-mo">Jan</strong> <small class="m-yr">2027</small></div>
-          <h3>Savannah, Georgia</h3>
-          <p>Lowcountry pralines, a candle poured by a shop on Broughton Street, small-batch hot sauce and a walking map of the historic squares.</p>
-          <a class="link md-more" href="city-savannah.html">Open the Savannah box</a>
-          <a class="btn btn--light btn--sm" href="join.html">Reserve a box</a>
-        </aside>
       </div>
     </section>
 
@@ -300,6 +379,7 @@
         </div>
       </div>
     </section>
+</div>
   </main>
   <footer class="site-footer">
     <div class="container">
@@ -347,7 +427,7 @@
   <script src="vendor/js/gsap.min.js"></script>
   <script src="vendor/js/ScrollTrigger.min.js"></script>
   <script src="vendor/js/lenis.min.js"></script>
-  <script src="js/main.js?v=157"></script>
-  <script src="js/motion.js?v=157"></script>
+  <script src="js/main.js?v=158"></script>
+  <script src="js/motion.js?v=158"></script>
 </body>
 </html>

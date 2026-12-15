@@ -147,7 +147,7 @@
         input.focus();
         return;
       }
-      msg.textContent = "You're on the list! Watch your inbox for our launch postcard.";
+      msg.textContent = "Demo only: no email address was saved or added to a list.";
       form.reset();
     });
   });
@@ -195,13 +195,20 @@
   if (map) {
     const detail = document.getElementById("map-detail");
     const pins = map.querySelectorAll(".pin");
+    const routeTabs = document.querySelectorAll(".c-route-tab");
     const show = (pin) => {
       pins.forEach((p) => p.classList.remove("active"));
       pin.classList.add("active");
+      routeTabs.forEach((tab) => {
+        const active = tab.dataset.routeKey === pin.dataset.key;
+        tab.classList.toggle("is-active", active);
+        tab.setAttribute("aria-pressed", String(active));
+      });
       detail.querySelector(".m-mo").textContent = pin.dataset.month;
       detail.querySelector(".m-yr").textContent = pin.dataset.year;
       detail.querySelector("h3").textContent = pin.dataset.city;
-      detail.querySelector("p").textContent = pin.dataset.desc;
+      detail.querySelector(".c-journey-description").textContent = pin.dataset.desc;
+      detail.querySelector(".c-journey-kicker").textContent = `Box No. ${pin.dataset.box} · ${pin.dataset.month} ${pin.dataset.year}`;
       const more = detail.querySelector(".md-more");
       if (more && pin.dataset.href) {
         more.href = pin.dataset.href;
@@ -214,6 +221,10 @@
         a.classList.toggle("is-on", a.dataset.arc === pin.dataset.key);
       });
     };
+    routeTabs.forEach((tab) => tab.addEventListener("click", () => {
+      const pin = map.querySelector(`.pin[data-key="${tab.dataset.routeKey}"]`);
+      if (pin) show(pin);
+    }));
     // Matches the CSS breakpoint: where the pins are too small to be a legal
     // target they stop being focusable too, and the calendar below is the
     // accessible route. Both must agree, so the width lives in one place here.
@@ -386,7 +397,7 @@
         bad[0].querySelector("input, textarea").focus();
         return;
       }
-      msg.textContent = "Thanks! We will reply within one business day.";
+      msg.textContent = "Demo only: your message was not sent or stored.";
       contact.reset();
       fields.forEach((f) => f.querySelector("[aria-invalid]")?.setAttribute("aria-invalid", "false"));
     });
