@@ -299,7 +299,8 @@ def us_map():
     pins = []
     for k, x, y, city, mo, yr, status, desc in CITIES:
         color = "#F7B731" if status == "now" else "#3F6FD1"
-        pins.append(f'''          <g class="pin{" active" if status == "now" else ""}" data-key="{k}" data-box="{_MONTHS.index(mo) + 1:02d}" tabindex="0" role="button" aria-label="{city}, {mo} {yr} box" data-city="{city}" data-month="{mo}" data-year="{yr}" data-desc="{H.escape(desc)}" data-href="{city_url(city)}">
+        open_at = f"{yr}-{_MONTHS.index(mo) + 1:02d}-01T00:00:00"
+        pins.append(f'''          <g class="pin{" active" if status == "now" else ""}" data-key="{k}" data-box="{_MONTHS.index(mo) + 1:02d}" tabindex="0" role="button" aria-label="{city}, {mo} {yr} box" data-city="{city}" data-month="{mo}" data-year="{yr}" data-desc="{H.escape(desc)}" data-open-at="{open_at}">
             <circle class="pin-hit" cx="{x}" cy="{y - 8}" r="22" fill="transparent"/>
             <circle class="dot" cx="{x}" cy="{y}" r="10" fill="{color}" stroke="#14234F" stroke-width="3"/>
             <text x="{x}" y="{y - 20}" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">{_MONTHS.index(mo) + 1:02d}</tspan> {city.split(",")[0]}</text>
@@ -1277,7 +1278,11 @@ cities = f'''<div class="city-route-page">
             <p class="c-journey-kicker">Box No. 01 &middot; The first stop</p>
             <h3 id="journey-city">{sav[3]}</h3>
             <p class="c-journey-description">{sav[7]}</p>
-            <a class="link md-more" href="{city_url(sav[3])}">See box contents</a>
+            <div class="city-open-countdown" aria-label="Countdown until this city box opens">
+              <span>Box opens in</span>
+              <strong id="route-open-countdown" data-open-at="2027-01-01T00:00:00" role="timer">Calculating&hellip;</strong>
+              <time id="route-open-date" datetime="2027-01-01">January 1, 2027</time>
+            </div>
             <a class="btn btn--light btn--sm" href="join.html">Reserve a box</a>
           </div>
           <div class="md-img">{detail_imgs}</div>
