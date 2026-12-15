@@ -433,14 +433,13 @@ fieldset { border: 0; margin: 0 0 16px; padding: 0; }
 :root {
   --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --g-navy: radial-gradient(120% 90% at 100% 0%, #2f4aa0 0%, rgba(47, 74, 160, 0) 55%),
-            radial-gradient(90% 80% at 0% 100%, #1c3584 0%, rgba(28, 53, 132, 0) 60%), #14234f;
-  --g-blue: linear-gradient(140deg, #3360c4 0%, #4f80e0 55%, #86aaf0 100%);
-  --g-amber: linear-gradient(160deg, #fde3a6 0%, #fdeccb 55%, #fcead6 100%);
-  --g-sky: linear-gradient(160deg, #dbe7fa 0%, #e9effb 50%, #f7efe6 100%);
-  --g-cream: linear-gradient(160deg, #fcead6 0%, #fdf3e7 100%);
-  --g-ink: linear-gradient(100deg, #3f6fd1 0%, #6e97ea 50%, #3f6fd1 100%);
-  --g-spark: linear-gradient(100deg, #f7b731 0%, #ffd77a 55%, #f9a826 100%);
+  --g-navy: #14234f;
+  --g-blue: #3360c4;
+  --g-amber: #FCE6B4;
+  --g-sky: #E3ECFA;
+  --g-cream: #F8EBDB;
+  --g-ink: linear-gradient(#3f6fd1, #3f6fd1);
+  --g-spark: linear-gradient(#f7b731, #f7b731);
 }
 
 /* Accent phrase in headings */
@@ -466,9 +465,9 @@ h1 em, h2 em {
 .tile--amber { background: var(--g-amber); }
 .tile--sky { background: var(--g-sky); }
 .tile--cream { background: var(--g-cream); }
-.btn--primary { background: linear-gradient(180deg, #24397c 0%, #14234f 100%); }
-.btn--primary:hover { background: linear-gradient(180deg, #5582e0 0%, #3f6fd1 100%); }
-.cal-row.is-now { background: linear-gradient(90deg, #fde3a6 0%, rgba(253, 233, 188, .35) 70%, rgba(253, 233, 188, 0) 100%); }
+.btn--primary { background: #14234f; }
+.btn--primary:hover { background: #3f6fd1; }
+.cal-row.is-now { background: #FCE6B4; }
 .money-bar span { position: relative; }
 .money-bar span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, .06)); }
 
@@ -476,8 +475,7 @@ h1 em, h2 em {
 .c-hero, .a-hero { position: relative; isolation: isolate; }
 .c-hero::before, .a-hero::before {
   content: ""; position: absolute; z-index: -1; inset: -120px 0 -40px; pointer-events: none;
-  background: radial-gradient(40% 55% at 18% 45%, rgba(175, 203, 243, .55), rgba(175, 203, 243, 0) 70%),
-              radial-gradient(30% 45% at 78% 30%, rgba(247, 183, 49, .18), rgba(247, 183, 49, 0) 70%);
+  display: none;   /* flat page colour: no glow behind heroes */
 }
 
 /* Starburst sticker */
@@ -709,14 +707,7 @@ img.revealed { animation: reveal .4s var(--ease-out) both; }
   .slide-pill, .drum-reel, .toast, .tilt, .pin-tip, .ticker-toggle svg { transition: none !important; }
 }
 
-/* ---------- Quality pass (docs/research/APPLIED.md) ----------
-   The top bar states three facts and holds still: looping decorative
-   motion competes with the page (NN/g, animation in UX). */
-.ticker-track { animation: none; width: auto; justify-content: center; }
-.ticker-track > div + div, .ticker span:nth-child(n+4), .ticker-toggle { display: none; }
-.ticker span { padding: 9px 18px; }
-.ticker span + span { border-left: 1px solid rgba(255, 255, 255, .16); }
-@media (max-width: 760px) { .ticker span:nth-child(n+2) { display: none; } .ticker span { border: 0; } }
+/* ---------- Quality pass (docs/research/APPLIED.md) ---------- */
 
 /* Plan cards: the box is drawn at its real relative size, so the three
    plans differ at a glance instead of repeating one picture. */
@@ -832,3 +823,13 @@ img.revealed { animation: reveal .4s var(--ease-out) both; }
 @media (max-width: 620px) {
   [aria-labelledby="steps-title"] .step-img { height: 104px; }
 }
+
+/* Two ways in at the foot of a page: join, or give one (Atlas pairs its
+   sign-up and gift buttons the same way). */
+.cta-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+.btn--ghost { background: transparent; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .55); }
+.btn--ghost:hover { background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1.5px #fff; }
+/* "Learn more" link: the arrow slides on hover (transitions.dev) */
+.link-more { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--navy); text-decoration: none; padding-bottom: 3px; border-bottom: 2px solid var(--amber); white-space: nowrap; }
+.link-more span { transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+.link-more:hover span { transform: translateX(5px); }
