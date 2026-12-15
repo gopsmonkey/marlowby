@@ -33,9 +33,9 @@
   <link rel="preload" href="vendor/fonts/InstrumentSerif-latin-9.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="css/styles.css?v=178">
-  <link rel="stylesheet" href="css/pages.css?v=178">
-  <link rel="stylesheet" href="css/type.css?v=178">
+  <link rel="stylesheet" href="css/styles.css?v=179">
+  <link rel="stylesheet" href="css/pages.css?v=179">
+  <link rel="stylesheet" href="css/type.css?v=179">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -205,68 +205,111 @@
           <p>Select a pin to explore a stop on the route.</p>
         </div>
         <div class="map-card" data-rise>
-          <svg class="us-map" viewBox="0 0 930 470" role="group" aria-label="Map of the United States with the 2027 box cities. Select a city to see what is in its box.">
-          <polygon points="12,39 42,28 470,28 476,21 556,46 631,73 651,82 666,136 721,131 755,125 783,100 837,100 873,57 894,62 907,104 857,125 849,143 860,158 837,167 800,179 784,210 775,219 767,244 775,275 738,300 718,312 691,334 684,363 705,429 699,456 677,442 663,408 649,372 622,375 581,363 556,366 560,388 544,384 491,375 473,384 439,410 436,444 403,415 374,374 349,388 326,377 294,338 268,338 225,347 166,325 130,325 108,298 76,287 56,251 46,230 26,194 20,156 16,136 23,78" fill="#E4EDFB" stroke="#AFCBF3" stroke-width="3" stroke-linejoin="round"/>
-          <g class="arcs" fill="none" stroke="#14234F" stroke-width="2.4" stroke-dasharray="3 7" stroke-linecap="round"><path data-arc="sav" d="M688 332 Q496 181 304 267"/><path data-arc="sf" d="M304 267 Q482 67 659 149"/><path data-arc="det" d="M659 149 Q758 79 856 123"/><path data-arc="pme" d="M856 123 Q760 70 665 269"/><path data-arc="ash" d="M665 269 Q446 171 226 330"/><path data-arc="tuc" d="M226 330 Q362 21 499 100"/><path data-arc="msp" d="M499 100 Q322 22 144 125"/><path data-arc="boi" d="M144 125 Q100 68 55 89"/><path data-arc="hdr" d="M55 89 Q336 -38 616 222"/><path data-arc="lou" d="M616 222 Q690 156 765 190"/></g>
+          <svg class="us-map" viewBox="0 0 930 470" role="group" aria-label="Illustrated 2027 Marlowby route map. Select a numbered stop to see that city's box.">
+          <defs>
+            <linearGradient id="route-ocean" x2="0" y2="1"><stop stop-color="#e9f1fb"/><stop offset="1" stop-color="#dce8f6"/></linearGradient>
+            <linearGradient id="route-land" x2=".8" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#f2e5cf"/></linearGradient>
+            <filter id="route-shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#233966" flood-opacity=".16"/></filter>
+            <clipPath id="route-land-clip"><path d="M 59 66 C 78 50 103 43 137 43 L 444 43 C 456 42 462 31 474 31 C 487 33 495 45 510 49 L 548 53 C 567 58 582 67 602 70 L 638 77 C 650 80 663 87 672 96 L 682 111 L 712 110 L 744 104 C 759 102 769 91 783 88 L 810 88 C 820 80 834 63 846 57 C 860 51 875 55 884 66 C 897 79 902 95 897 109 L 885 123 L 870 135 L 875 151 C 879 162 870 172 857 178 L 835 187 C 822 194 815 208 810 222 L 802 242 L 793 255 L 796 271 C 794 282 784 289 773 296 L 759 306 C 751 319 746 331 748 346 L 758 374 C 764 390 771 408 765 420 C 760 430 750 429 742 421 C 731 409 727 392 718 376 L 701 346 C 691 329 676 319 659 313 L 638 306 L 620 312 L 599 305 L 578 313 L 557 306 L 536 302 L 522 311 L 502 306 L 485 313 L 467 306 L 450 303 L 435 316 L 418 331 L 403 343 L 391 345 L 379 333 L 366 316 L 353 310 L 340 322 L 325 320 L 311 305 L 295 296 L 277 297 L 259 305 L 242 312 L 225 308 L 207 300 L 192 288 L 177 280 L 164 268 L 149 263 L 137 248 L 122 237 L 114 220 L 101 211 L 94 194 L 82 184 L 77 167 L 65 150 L 64 132 L 57 114 L 60 96 L 53 81 Z"/></clipPath>
+          </defs>
+          <rect class="map-field" x="4" y="4" width="922" height="462" rx="18" fill="url(#route-ocean)"/>
+          <g class="map-grid" aria-hidden="true"><path d="M 20 112 H 910 M 20 207 H 910 M 20 302 H 910 M 20 397 H 910"/><path d="M 210 15 V 455 M 400 15 V 455 M 590 15 V 455 M 780 15 V 455"/></g>
+          <path class="map-land-shadow" d="M 59 66 C 78 50 103 43 137 43 L 444 43 C 456 42 462 31 474 31 C 487 33 495 45 510 49 L 548 53 C 567 58 582 67 602 70 L 638 77 C 650 80 663 87 672 96 L 682 111 L 712 110 L 744 104 C 759 102 769 91 783 88 L 810 88 C 820 80 834 63 846 57 C 860 51 875 55 884 66 C 897 79 902 95 897 109 L 885 123 L 870 135 L 875 151 C 879 162 870 172 857 178 L 835 187 C 822 194 815 208 810 222 L 802 242 L 793 255 L 796 271 C 794 282 784 289 773 296 L 759 306 C 751 319 746 331 748 346 L 758 374 C 764 390 771 408 765 420 C 760 430 750 429 742 421 C 731 409 727 392 718 376 L 701 346 C 691 329 676 319 659 313 L 638 306 L 620 312 L 599 305 L 578 313 L 557 306 L 536 302 L 522 311 L 502 306 L 485 313 L 467 306 L 450 303 L 435 316 L 418 331 L 403 343 L 391 345 L 379 333 L 366 316 L 353 310 L 340 322 L 325 320 L 311 305 L 295 296 L 277 297 L 259 305 L 242 312 L 225 308 L 207 300 L 192 288 L 177 280 L 164 268 L 149 263 L 137 248 L 122 237 L 114 220 L 101 211 L 94 194 L 82 184 L 77 167 L 65 150 L 64 132 L 57 114 L 60 96 L 53 81 Z" transform="translate(0 7)"/>
+          <path class="map-land" d="M 59 66 C 78 50 103 43 137 43 L 444 43 C 456 42 462 31 474 31 C 487 33 495 45 510 49 L 548 53 C 567 58 582 67 602 70 L 638 77 C 650 80 663 87 672 96 L 682 111 L 712 110 L 744 104 C 759 102 769 91 783 88 L 810 88 C 820 80 834 63 846 57 C 860 51 875 55 884 66 C 897 79 902 95 897 109 L 885 123 L 870 135 L 875 151 C 879 162 870 172 857 178 L 835 187 C 822 194 815 208 810 222 L 802 242 L 793 255 L 796 271 C 794 282 784 289 773 296 L 759 306 C 751 319 746 331 748 346 L 758 374 C 764 390 771 408 765 420 C 760 430 750 429 742 421 C 731 409 727 392 718 376 L 701 346 C 691 329 676 319 659 313 L 638 306 L 620 312 L 599 305 L 578 313 L 557 306 L 536 302 L 522 311 L 502 306 L 485 313 L 467 306 L 450 303 L 435 316 L 418 331 L 403 343 L 391 345 L 379 333 L 366 316 L 353 310 L 340 322 L 325 320 L 311 305 L 295 296 L 277 297 L 259 305 L 242 312 L 225 308 L 207 300 L 192 288 L 177 280 L 164 268 L 149 263 L 137 248 L 122 237 L 114 220 L 101 211 L 94 194 L 82 184 L 77 167 L 65 150 L 64 132 L 57 114 L 60 96 L 53 81 Z" filter="url(#route-shadow)"/>
+          <g class="map-relief" clip-path="url(#route-land-clip)" aria-hidden="true">
+            <path d="M 70 120 C 160 78 230 142 315 108 S 478 76 565 116 S 720 146 874 102"/>
+            <path d="M 55 145 C 150 104 230 170 320 136 S 475 102 564 142 S 735 169 884 127"/>
+            <path d="M 50 170 C 145 130 232 194 325 164 S 477 128 568 169 S 743 194 891 151"/>
+            <path d="M 70 220 C 180 176 275 243 365 208 S 530 181 612 220 S 752 242 854 208"/>
+            <path d="M 82 246 C 190 204 285 270 374 235 S 538 207 620 246 S 756 270 844 236"/>
+            <path d="M 120 302 C 215 266 310 320 402 291 S 554 266 634 301 S 744 318 814 294"/>
+            <path d="M 173 340 C 248 315 322 360 399 335 S 544 310 610 342 S 700 354 765 337"/>
+            <path d="M 228 110 C 242 180 222 234 248 300 M 392 52 C 412 121 385 199 410 272 M 544 60 C 565 128 542 196 565 270 M 684 108 C 700 160 682 211 707 267"/>
+          </g>
+          <g class="map-borders" clip-path="url(#route-land-clip)" aria-hidden="true"><path d="M 146 46 V 254 M 201 45 V 283 M 252 44 V 295 M 302 43 V 293 M 352 43 V 308 M 404 43 V 318 M 456 45 V 303 M 507 49 V 306 M 558 55 V 309 M 608 70 V 308 M 657 83 V 315 M 704 109 V 345 M 756 104 V 312 M 805 88 V 271 M 72 134 H 879 M 83 185 H 839 M 106 238 H 813 M 143 286 H 765 M 221 322 H 700"/></g>
+          <g class="arcs" fill="none" aria-hidden="true"><path data-arc="sav" d="M688 332 Q496 181 304 267"/><path data-arc="sf" d="M304 267 Q482 67 659 149"/><path data-arc="det" d="M659 149 Q758 79 856 123"/><path data-arc="pme" d="M856 123 Q760 70 665 269"/><path data-arc="ash" d="M665 269 Q446 171 226 330"/><path data-arc="tuc" d="M226 330 Q362 21 499 100"/><path data-arc="msp" d="M499 100 Q322 22 144 125"/><path data-arc="boi" d="M144 125 Q100 68 55 89"/><path data-arc="hdr" d="M55 89 Q336 -38 616 222"/><path data-arc="lou" d="M616 222 Q690 156 765 190"/></g>
           <g class="pin active" data-key="sav" data-box="01" tabindex="0" role="button" aria-label="Savannah, Georgia, Jan 2027 box" data-city="Savannah, Georgia" data-month="Jan" data-year="2027" data-desc="Lowcountry pralines, a candle poured by a shop on Broughton Street, small-batch hot sauce and a walking map of the historic squares." data-open-at="2027-01-01T00:00:00">
-            <circle class="pin-hit" cx="688" cy="324" r="22" fill="transparent"/>
-            <circle class="dot" cx="688" cy="332" r="10" fill="#F7B731" stroke="#14234F" stroke-width="3"/>
-            <text x="688" y="312" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">01</tspan> Savannah</text>
+            <circle class="pin-hit" cx="688" cy="332" r="25" fill="transparent"/>
+            <circle class="dot-ring" cx="688" cy="332" r="14"/>
+            <circle class="dot" cx="688" cy="332" r="9" fill="#F7B731"/>
+            <text class="pin-number" x="688" y="335" text-anchor="middle">01</text>
+            <text class="pin-label" x="688" y="310" text-anchor="middle">Savannah</text>
           </g>
           <g class="pin" data-key="sf" data-box="02" tabindex="0" role="button" aria-label="Santa Fe, New Mexico, Feb 2027 box" data-city="Santa Fe, New Mexico" data-month="Feb" data-year="2027" data-desc="Red and green chile blends, a hand-thrown mug from a local studio, piñon coffee and a pass to an online gallery walk on Canyon Road." data-open-at="2027-02-01T00:00:00">
-            <circle class="pin-hit" cx="304" cy="259" r="22" fill="transparent"/>
-            <circle class="dot" cx="304" cy="267" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
-            <text x="304" y="247" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">02</tspan> Santa Fe</text>
+            <circle class="pin-hit" cx="304" cy="267" r="25" fill="transparent"/>
+            <circle class="dot-ring" cx="304" cy="267" r="14"/>
+            <circle class="dot" cx="304" cy="267" r="9" fill="#3F6FD1"/>
+            <text class="pin-number" x="304" y="270" text-anchor="middle">02</text>
+            <text class="pin-label" x="304" y="245" text-anchor="middle">Santa Fe</text>
           </g>
           <g class="pin" data-key="det" data-box="03" tabindex="0" role="button" aria-label="Detroit, Michigan, Mar 2027 box" data-city="Detroit, Michigan" data-month="Mar" data-year="2027" data-desc="A screen-printed tote, small-batch coffee, a soul-food spice rub and a playlist picked by neighborhood musicians." data-open-at="2027-03-01T00:00:00">
-            <circle class="pin-hit" cx="659" cy="141" r="22" fill="transparent"/>
-            <circle class="dot" cx="659" cy="149" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
-            <text x="659" y="129" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">03</tspan> Detroit</text>
+            <circle class="pin-hit" cx="659" cy="149" r="25" fill="transparent"/>
+            <circle class="dot-ring" cx="659" cy="149" r="14"/>
+            <circle class="dot" cx="659" cy="149" r="9" fill="#3F6FD1"/>
+            <text class="pin-number" x="659" y="152" text-anchor="middle">03</text>
+            <text class="pin-label" x="659" y="127" text-anchor="middle">Detroit</text>
           </g>
           <g class="pin" data-key="pme" data-box="04" tabindex="0" role="button" aria-label="Portland, Maine, Apr 2027 box" data-city="Portland, Maine" data-month="Apr" data-year="2027" data-desc="Sea-salt caramels, wild blueberry jam, hand-dyed wool coasters and a lighthouse trail guide." data-open-at="2027-04-01T00:00:00">
-            <circle class="pin-hit" cx="856" cy="115" r="22" fill="transparent"/>
-            <circle class="dot" cx="856" cy="123" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
-            <text x="856" y="103" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">04</tspan> Portland</text>
+            <circle class="pin-hit" cx="856" cy="123" r="25" fill="transparent"/>
+            <circle class="dot-ring" cx="856" cy="123" r="14"/>
+            <circle class="dot" cx="856" cy="123" r="9" fill="#3F6FD1"/>
+            <text class="pin-number" x="856" y="126" text-anchor="middle">04</text>
+            <text class="pin-label" x="856" y="101" text-anchor="middle">Portland</text>
           </g>
           <g class="pin" data-key="ash" data-box="05" tabindex="0" role="button" aria-label="Asheville, North Carolina, May 2027 box" data-city="Asheville, North Carolina" data-month="May" data-year="2027" data-desc="Wildflower honey, a hand-forged bottle opener, herbal tea from a mountain farm and a trail map." data-open-at="2027-05-01T00:00:00">
-            <circle class="pin-hit" cx="665" cy="261" r="22" fill="transparent"/>
-            <circle class="dot" cx="665" cy="269" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
-            <text x="665" y="249" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">05</tspan> Asheville</text>
+            <circle class="pin-hit" cx="665" cy="269" r="25" fill="transparent"/>
+            <circle class="dot-ring" cx="665" cy="269" r="14"/>
+            <circle class="dot" cx="665" cy="269" r="9" fill="#3F6FD1"/>
+            <text class="pin-number" x="665" y="272" text-anchor="middle">05</text>
+            <text class="pin-label" x="665" y="247" text-anchor="middle">Asheville</text>
           </g>
           <g class="pin" data-key="tuc" data-box="06" tabindex="0" role="button" aria-label="Tucson, Arizona, Jun 2027 box" data-city="Tucson, Arizona" data-month="Jun" data-year="2027" data-desc="Mesquite cookie mix, prickly-pear syrup, a beaded keychain by a local artist and a stargazing guide." data-open-at="2027-06-01T00:00:00">
-            <circle class="pin-hit" cx="226" cy="322" r="22" fill="transparent"/>
-            <circle class="dot" cx="226" cy="330" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
-            <text x="226" y="310" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">06</tspan> Tucson</text>
+            <circle class="pin-hit" cx="226" cy="330" r="25" fill="transparent"/>
+            <circle class="dot-ring" cx="226" cy="330" r="14"/>
+            <circle class="dot" cx="226" cy="330" r="9" fill="#3F6FD1"/>
+            <text class="pin-number" x="226" y="333" text-anchor="middle">06</text>
+            <text class="pin-label" x="226" y="308" text-anchor="middle">Tucson</text>
           </g>
           <g class="pin" data-key="msp" data-box="07" tabindex="0" role="button" aria-label="Minneapolis, Minnesota, Jul 2027 box" data-city="Minneapolis, Minnesota" data-month="Jul" data-year="2027" data-desc="Wild rice soup mix, a lake-life enamel pin, cardamom cookies and a Chain of Lakes bike map." data-open-at="2027-07-01T00:00:00">
-            <circle class="pin-hit" cx="499" cy="92" r="22" fill="transparent"/>
-            <circle class="dot" cx="499" cy="100" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
-            <text x="499" y="80" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">07</tspan> Minneapolis</text>
+            <circle class="pin-hit" cx="499" cy="100" r="25" fill="transparent"/>
+            <circle class="dot-ring" cx="499" cy="100" r="14"/>
+            <circle class="dot" cx="499" cy="100" r="9" fill="#3F6FD1"/>
+            <text class="pin-number" x="499" y="103" text-anchor="middle">07</text>
+            <text class="pin-label" x="499" y="78" text-anchor="middle">Minneapolis</text>
           </g>
           <g class="pin" data-key="boi" data-box="08" tabindex="0" role="button" aria-label="Boise, Idaho, Aug 2027 box" data-city="Boise, Idaho" data-month="Aug" data-year="2027" data-desc="Huckleberry chocolate, a river-float field guide, locally roasted coffee and a leather bookmark." data-open-at="2027-08-01T00:00:00">
-            <circle class="pin-hit" cx="144" cy="117" r="22" fill="transparent"/>
-            <circle class="dot" cx="144" cy="125" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
-            <text x="144" y="105" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">08</tspan> Boise</text>
+            <circle class="pin-hit" cx="144" cy="125" r="25" fill="transparent"/>
+            <circle class="dot-ring" cx="144" cy="125" r="14"/>
+            <circle class="dot" cx="144" cy="125" r="9" fill="#3F6FD1"/>
+            <text class="pin-number" x="144" y="128" text-anchor="middle">08</text>
+            <text class="pin-label" x="144" y="103" text-anchor="middle">Boise</text>
           </g>
           <g class="pin" data-key="hdr" data-box="10" tabindex="0" role="button" aria-label="Hood River, Oregon, Oct 2027 box" data-city="Hood River, Oregon" data-month="Oct" data-year="2027" data-desc="Pear butter from a Columbia Gorge orchard, dried-apple chips, a hand-turned maple spoon and a fruit-loop trail map." data-open-at="2027-10-01T00:00:00">
-            <circle class="pin-hit" cx="55" cy="81" r="22" fill="transparent"/>
-            <circle class="dot" cx="55" cy="89" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
-            <text x="55" y="69" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">10</tspan> Hood River</text>
+            <circle class="pin-hit" cx="55" cy="89" r="25" fill="transparent"/>
+            <circle class="dot-ring" cx="55" cy="89" r="14"/>
+            <circle class="dot" cx="55" cy="89" r="9" fill="#3F6FD1"/>
+            <text class="pin-number" x="55" y="92" text-anchor="middle">10</text>
+            <text class="pin-label" x="55" y="67" text-anchor="middle">Hood River</text>
           </g>
           <g class="pin" data-key="lou" data-box="11" tabindex="0" role="button" aria-label="Louisville, Kentucky, Nov 2027 box" data-city="Louisville, Kentucky" data-month="Nov" data-year="2027" data-desc="Modjeska caramels from a candy maker on Frankfort Avenue, a Benedictine spread mix, a stoneware mug and a shotgun-house postcard set." data-open-at="2027-11-01T00:00:00">
-            <circle class="pin-hit" cx="616" cy="214" r="22" fill="transparent"/>
-            <circle class="dot" cx="616" cy="222" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
-            <text x="616" y="202" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">11</tspan> Louisville</text>
+            <circle class="pin-hit" cx="616" cy="222" r="25" fill="transparent"/>
+            <circle class="dot-ring" cx="616" cy="222" r="14"/>
+            <circle class="dot" cx="616" cy="222" r="9" fill="#3F6FD1"/>
+            <text class="pin-number" x="616" y="225" text-anchor="middle">11</text>
+            <text class="pin-label" x="616" y="200" text-anchor="middle">Louisville</text>
           </g>
           <g class="pin" data-key="lan" data-box="12" tabindex="0" role="button" aria-label="Lancaster, Pennsylvania, Dec 2027 box" data-city="Lancaster, Pennsylvania" data-month="Dec" data-year="2027" data-desc="Hand-twisted pretzels from a Lititz bakery, apple butter, a quilt-block pot holder and a winter market map." data-open-at="2027-12-01T00:00:00">
-            <circle class="pin-hit" cx="765" cy="182" r="22" fill="transparent"/>
-            <circle class="dot" cx="765" cy="190" r="10" fill="#3F6FD1" stroke="#14234F" stroke-width="3"/>
-            <text x="765" y="170" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">12</tspan> Lancaster</text>
+            <circle class="pin-hit" cx="765" cy="190" r="25" fill="transparent"/>
+            <circle class="dot-ring" cx="765" cy="190" r="14"/>
+            <circle class="dot" cx="765" cy="190" r="9" fill="#3F6FD1"/>
+            <text class="pin-number" x="765" y="193" text-anchor="middle">12</text>
+            <text class="pin-label" x="765" y="168" text-anchor="middle">Lancaster</text>
           </g>
           <circle class="pin-vote" cx="549" cy="371" r="8" fill="#fff" stroke="#5B6585" stroke-width="2.5" stroke-dasharray="4 3" aria-hidden="true"><title>New Orleans, Louisiana &#8211; up for the September vote</title></circle>
           <circle class="pin-vote" cx="479" cy="206" r="8" fill="#fff" stroke="#5B6585" stroke-width="2.5" stroke-dasharray="4 3" aria-hidden="true"><title>Kansas City, Missouri &#8211; up for the September vote</title></circle>
           <circle class="pin-vote" cx="811" cy="109" r="8" fill="#fff" stroke="#5B6585" stroke-width="2.5" stroke-dasharray="4 3" aria-hidden="true"><title>Burlington, Vermont &#8211; up for the September vote</title></circle>
           <circle class="pin-vote" cx="418" cy="381" r="8" fill="#fff" stroke="#5B6585" stroke-width="2.5" stroke-dasharray="4 3" aria-hidden="true"><title>San Antonio, Texas &#8211; up for the September vote</title></circle>
+          <g class="map-compass" transform="translate(874 394)" aria-hidden="true"><circle r="22"/><path d="M0-16 5 0 0 16-5 0Z"/><text y="-27" text-anchor="middle">N</text></g>
         </svg>
           <div class="map-legend"><span class="l-now">First box</span><span class="l-soon">Coming in 2027</span><span class="l-vote">Up for a vote</span></div>
         </div>
@@ -322,7 +365,6 @@
       <path class="truck-detail" d="M12 18h54M12 24h54"/>
       <circle class="truck-wheel" cx="25" cy="44" r="7"/><circle class="truck-wheel" cx="78" cy="44" r="7"/><circle class="truck-wheel" cx="101" cy="44" r="7"/>
       <circle class="truck-hub" cx="25" cy="44" r="2.5"/><circle class="truck-hub" cx="78" cy="44" r="2.5"/><circle class="truck-hub" cx="101" cy="44" r="2.5"/>
-      <path class="truck-spokes" d="M25 38v12m-6-6h12M78 38v12m-6-6h12M101 38v12m-6-6h12"/>
       <path class="truck-light" d="M108 36h3"/>
     </svg><svg class="route-truck" style="--truck-i:1" viewBox="0 0 124 58" aria-hidden="true">
       <rect class="truck-cargo" x="4" y="10" width="71" height="32" rx="2"/>
@@ -331,7 +373,6 @@
       <path class="truck-detail" d="M12 18h54M12 24h54"/>
       <circle class="truck-wheel" cx="25" cy="44" r="7"/><circle class="truck-wheel" cx="78" cy="44" r="7"/><circle class="truck-wheel" cx="101" cy="44" r="7"/>
       <circle class="truck-hub" cx="25" cy="44" r="2.5"/><circle class="truck-hub" cx="78" cy="44" r="2.5"/><circle class="truck-hub" cx="101" cy="44" r="2.5"/>
-      <path class="truck-spokes" d="M25 38v12m-6-6h12M78 38v12m-6-6h12M101 38v12m-6-6h12"/>
       <path class="truck-light" d="M108 36h3"/>
     </svg><svg class="route-truck" style="--truck-i:2" viewBox="0 0 124 58" aria-hidden="true">
       <rect class="truck-cargo" x="4" y="10" width="71" height="32" rx="2"/>
@@ -340,7 +381,6 @@
       <path class="truck-detail" d="M12 18h54M12 24h54"/>
       <circle class="truck-wheel" cx="25" cy="44" r="7"/><circle class="truck-wheel" cx="78" cy="44" r="7"/><circle class="truck-wheel" cx="101" cy="44" r="7"/>
       <circle class="truck-hub" cx="25" cy="44" r="2.5"/><circle class="truck-hub" cx="78" cy="44" r="2.5"/><circle class="truck-hub" cx="101" cy="44" r="2.5"/>
-      <path class="truck-spokes" d="M25 38v12m-6-6h12M78 38v12m-6-6h12M101 38v12m-6-6h12"/>
       <path class="truck-light" d="M108 36h3"/>
     </svg><svg class="route-truck" style="--truck-i:3" viewBox="0 0 124 58" aria-hidden="true">
       <rect class="truck-cargo" x="4" y="10" width="71" height="32" rx="2"/>
@@ -349,7 +389,6 @@
       <path class="truck-detail" d="M12 18h54M12 24h54"/>
       <circle class="truck-wheel" cx="25" cy="44" r="7"/><circle class="truck-wheel" cx="78" cy="44" r="7"/><circle class="truck-wheel" cx="101" cy="44" r="7"/>
       <circle class="truck-hub" cx="25" cy="44" r="2.5"/><circle class="truck-hub" cx="78" cy="44" r="2.5"/><circle class="truck-hub" cx="101" cy="44" r="2.5"/>
-      <path class="truck-spokes" d="M25 38v12m-6-6h12M78 38v12m-6-6h12M101 38v12m-6-6h12"/>
       <path class="truck-light" d="M108 36h3"/>
     </svg><svg class="route-truck" style="--truck-i:4" viewBox="0 0 124 58" aria-hidden="true">
       <rect class="truck-cargo" x="4" y="10" width="71" height="32" rx="2"/>
@@ -358,7 +397,6 @@
       <path class="truck-detail" d="M12 18h54M12 24h54"/>
       <circle class="truck-wheel" cx="25" cy="44" r="7"/><circle class="truck-wheel" cx="78" cy="44" r="7"/><circle class="truck-wheel" cx="101" cy="44" r="7"/>
       <circle class="truck-hub" cx="25" cy="44" r="2.5"/><circle class="truck-hub" cx="78" cy="44" r="2.5"/><circle class="truck-hub" cx="101" cy="44" r="2.5"/>
-      <path class="truck-spokes" d="M25 38v12m-6-6h12M78 38v12m-6-6h12M101 38v12m-6-6h12"/>
       <path class="truck-light" d="M108 36h3"/>
     </svg><svg class="route-truck" style="--truck-i:5" viewBox="0 0 124 58" aria-hidden="true">
       <rect class="truck-cargo" x="4" y="10" width="71" height="32" rx="2"/>
@@ -367,7 +405,6 @@
       <path class="truck-detail" d="M12 18h54M12 24h54"/>
       <circle class="truck-wheel" cx="25" cy="44" r="7"/><circle class="truck-wheel" cx="78" cy="44" r="7"/><circle class="truck-wheel" cx="101" cy="44" r="7"/>
       <circle class="truck-hub" cx="25" cy="44" r="2.5"/><circle class="truck-hub" cx="78" cy="44" r="2.5"/><circle class="truck-hub" cx="101" cy="44" r="2.5"/>
-      <path class="truck-spokes" d="M25 38v12m-6-6h12M78 38v12m-6-6h12M101 38v12m-6-6h12"/>
       <path class="truck-light" d="M108 36h3"/>
     </svg></div>
             <div class="cta-btns">
@@ -426,7 +463,7 @@
   <script src="vendor/js/gsap.min.js"></script>
   <script src="vendor/js/ScrollTrigger.min.js"></script>
   <script src="vendor/js/lenis.min.js"></script>
-  <script src="js/main.js?v=178"></script>
-  <script src="js/motion.js?v=178"></script>
+  <script src="js/main.js?v=179"></script>
+  <script src="js/motion.js?v=179"></script>
 </body>
 </html>
