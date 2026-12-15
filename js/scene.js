@@ -2315,40 +2315,9 @@
     const CITY_UP = RIM - 10, CITY_DOWN = RIM - 420;
     city.scale.setScalar(CITY_SCALE);
     city.position.y = CITY_DOWN;
-    city.visible = false;   // the skyline stays built for the product shots; the box now holds a toaster
+    city.visible = false;   // the pop-up skyline remains built for product shots
 
-    /* ---- the toaster: sits in the box under the fill, comes up at the end and
-       pops out a photo card of the month's city ---- */
-    const clipMat = (Ctor, o) => new Ctor(Object.assign({ clippingPlanes: [rimClip] }, o));
-    const enamel = clipMat(THREE.MeshPhysicalMaterial, { color: srgb("#DCC9A4"), roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.06, bumpMap: grain("enamel", 256, 256, 0.18), bumpScale: 0.04, envMapIntensity: 1.1 });
-    const chrome = clipMat(THREE.MeshStandardMaterial, { color: srgb("#F2F3F5"), metalness: 1, roughness: 0.1, envMapIntensity: 2.2, roughnessMap: grain("brush", 256, 256, 0.25, true) });
-    const blackPlastic = clipMat(THREE.MeshStandardMaterial, { color: srgb("#17181A"), roughness: 0.55 });
-    const TW = 264, TD = 150, TH = 178;
-    const toaster = new THREE.Group();
-    const rb = (w, h, d, rad, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.RoundedBoxGeometry(w, h, d, 3, rad), mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; toaster.add(m); return m; };
-    rb(TW + 8, 12, TD + 8, 4, chrome, 0, 6, 0);                       // chrome plinth
-    rb(TW, TH - 12, TD, 24, enamel, 0, 12 + (TH - 12) / 2, 0);        // enamel shell
-    rb(TW + 1.6, 7, TD + 1.6, 24, chrome, 0, 30, 0);                  // chrome belt
-    [-30, 30].forEach((z) => {                                        // two slots with chrome surrounds
-      rb(214, 4, 40, 6, chrome, 0, TH + 0.4, z);
-      rb(200, 4.6, 22, 3, blackPlastic, 0, TH + 0.8, z);
-    });
-    rb(2.4, 74, 9, 1, blackPlastic, TW / 2 + 0.6, 82, 0);             // lever track on the side
-    const lever = rb(34, 14, 28, 5, chrome, TW / 2 + 16, 52, 0);
-    const knob = new THREE.Mesh(new THREE.CylinderGeometry(15, 16, 11, 40), chrome);
-    knob.rotation.x = Math.PI / 2; knob.position.set(TW / 2 - 44, 60, TD / 2 + 4); toaster.add(knob);
-    rb(3, 10, 2, 1, blackPlastic, TW / 2 - 44, 70, TD / 2 + 10);      // knob pointer
-    const badge = new THREE.Mesh(new THREE.PlaneGeometry(96, 24), clipMat(THREE.MeshStandardMaterial, { metalness: 0.9, roughness: 0.25, map: canvasTexture("toaster-badge", 384, 96, (c, w, h) => {
-      const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, "#F4F5F6"); gr.addColorStop(0.5, "#A9AEB4"); gr.addColorStop(1, "#E9EBED");
-      c.fillStyle = gr; c.fillRect(0, 0, w, h);
-      c.fillStyle = "#1F2D52"; c.textAlign = "center"; c.textBaseline = "middle"; spaced(c, "MARLOWBY", w / 2, h / 2 + 2, 42, 900, 0.22, "Gabarito");
-    }) }));
-    badge.position.set(-30, 96, TD / 2 + 0.6); toaster.add(badge);
-    rb(70, 6, 6, 2, blackPlastic, 0, 18, TD / 2 + 3);                // crumb tray pull
-    const TOAST_UP = RIM - 62, TOAST_DOWN = RIM - 340;
-    toaster.position.y = TOAST_DOWN; toaster.visible = false;
-    carton.add(toaster);
-
+    // The city postcard is the first thing out of the open box, before any products.
     // the card: a postcard-weight photo print. The photo comes from img/cities/
     // when the build found one (data-photo); until then a painted stand-in.
     const CW = 176, CH = 118;
@@ -2563,9 +2532,10 @@
       [0.54, V(0, 900, 760), V(0, 80, 0)],
       [0.64, V(0, 500, 1060), V(0, 265, 0)],
       [0.80, V(0, 500, 1060), V(0, 265, 0)],
-      [0.87, V(0, 720, 560), V(0, 130, 0)],
-      [0.95, V(0, 560, 980), V(0, 300, 0)],
-      [1.00, V(0, 520, 1120), V(0, 345, 0)],
+      [0.87, V(0, 500, 1060), V(0, 265, 0)],
+      [0.965, V(0, 500, 1060), V(0, 265, 0)],
+      [0.985, V(0, 720, 560), V(0, 130, 0)],
+      [1.00, V(0, 560, 980), V(0, 300, 0)],
     ];
     const camPos = V(0, 0, 0), camLook = V(0, 0, 0), tmp = V(0, 0, 0);
     function pathAt(o) {
@@ -2581,9 +2551,9 @@
     let aspect = 1;
     function flingFor(i) {
       const R = rng(97 + i * 13);
-      // Give each model a clear beat to leave the crowded box before the next
-      // one starts. Their paths otherwise overlap while all six are airborne.
-      return { t0: 0.53 + i * 0.055 + R() * 0.002, dur: 0.045 + R() * 0.008, arc: 150 + R() * 90,
+      // The postcard clears the box first. Then each product gets its own
+      // launch beat, so objects do not bunch together over the opening.
+      return { t0: 0.705 + i * 0.041 + R() * 0.002, dur: 0.034 + R() * 0.006, arc: 150 + R() * 90,
         sx: (R() - 0.5) * 2.4, sy: (R() - 0.5) * 3.2, sz: (R() - 0.5) * 1.6,
         rx: (R() - 0.5) * 0.3, ry: (R() - 0.5) * 0.7, rz: (R() - 0.5) * 0.32, jx: R() - 0.5, jy: R() - 0.5, ph: R() * 6 };
     }
@@ -2593,18 +2563,18 @@
         const row = Math.floor(i / cols), col = i % cols;
         const count = Math.min(cols, n - row * cols);
         const x = (col - (count - 1) / 2) * 330 + f.jx * 8;
-        const y = 260 + vh / 2 + (rows > 1 ? (0.5 - row) * 190 : 0);
+        const y = 280 + vh / 2 + (rows - 1 - row) * 150;
         const z = (row - (rows - 1) / 2) * 220;
         return V(x, y, z);
       }
       // On narrow screens use two columns and staggered rows. A single arch
       // put neighboring models almost on top of each other in screen space.
-      const cols = Math.min(2, n), rows = Math.ceil(n / cols);
+      const cols = Math.min(aspect >= 0.8 ? 3 : 2, n), rows = Math.ceil(n / cols);
       const row = Math.floor(i / cols), col = i % cols;
       const count = Math.min(cols, n - row * cols);
-      const x = (col - (count - 1) / 2) * 245 + f.jx * 5;
-      const y = 220 + vh / 2 + (rows - 1) * 110 - row * 220;
-      const z = (col - (cols - 1) / 2) * 135;
+      const x = (col - (count - 1) / 2) * (cols === 3 ? 270 : 245) + f.jx * 5;
+      const y = 280 + vh / 2 + (rows - 1 - row) * (cols === 3 ? 170 : 150);
+      const z = (row - (rows - 1) / 2) * 155 + (col - (cols - 1) / 2) * 35;
       return V(x, y, z);
     }
     const easeOutBack = (x) => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
@@ -2692,7 +2662,7 @@
 
       // 4. tossed out: each thing leaves the box on its own arc and its own
       //    beat, tumbling, and settles in a loose spread; later it is tossed back in
-      const back = smooth(0.875, 0.94, o);
+      const back = smooth(0.965, 0.997, o);
       // The selected thing comes forward to the middle of the view. The point
       // is worked out from the camera each frame, because the camera is still
       // moving, and converted into the carton's space, which is where the
@@ -2708,6 +2678,9 @@
       goods.forEach((h, i) => {
         const u = h.userData, f = u.fling || (u.fling = flingFor(i));
         const s = spot(i, goods.length, u.vh, f);
+        // These three pieces have broad, low profiles; lift their resting
+        // points clear of the carton rim so they never clip through the box.
+        s.y += ({ grits: 90, coaster: 150, guide: 165 }[u.it.key] || 0);
         const raw = clamp((o - f.t0) / f.dur);
         const fly = reduce ? smooth(0, 1, raw) : 1 - Math.pow(1 - raw, 2.6);    // fast out of the box, then air drag
         const q = fly * (1 - back);
@@ -2740,7 +2713,7 @@
           h.scale.multiplyScalar(1 + 0.5 * u.foc);
         }
         if (u.dim > 0.002) h.scale.multiplyScalar(1 - 0.34 * u.dim);
-        h.visible = o < 0.862;
+        h.visible = o < 0.995;
       });
       // studio: while the parts float, the porch falls away to a plain backdrop
       const studio = smooth(0.56, 0.64, o) * (1 - smooth(0.8, 0.87, o));
@@ -2755,34 +2728,26 @@
       const seam = smooth(0.80, 0.97, o);
       if (Math.abs(seam - (sticky._seam || 0)) > 0.004 || (seam === 0 && sticky._seam)) { sticky._seam = seam; sticky.style.setProperty("--seam", seam.toFixed(3)); }
 
-      // 5. the toaster comes up out of the fill, the lever springs, a photo
-      //    card of the city pops out and floats up to you
-      const riseT = smooth(0.86, 0.905, o);
-      toaster.visible = riseT > 0.001;
-      toaster.position.y = lerp(TOAST_DOWN, TOAST_UP, easeOut(riseT));
-      // the pop: the lever snaps up, the toaster kicks, and the card jumps
-      // clean out of the slot, flips once at the top of its arc and drops
-      // into place in front of you with a little bounce
-      const fire = clamp((o - 0.912) / 0.012);
-      lever.position.y = lerp(52, 112, reduce ? smooth(0, 1, fire) : elastic(fire));
-      if (!reduce) toaster.position.y -= Math.sin(fire * Math.PI) * 3.5;          // recoil
-      const j = clamp((o - 0.914) / 0.05);                                        // the jump
-      const jE = reduce ? smooth(0, 1, j) : j;
-      const land = clamp((o - 0.964) / 0.022);                                    // the catch
-      card.visible = riseT > 0.6;
-      const slotY = toaster.position.y + TH - CH / 2 - 4;
-      const hero = V(0, TOAST_UP + TH + 96, 150);
-      // straight up first (a fast launch that slows like a real toss), then over to the hero spot
-      const up = reduce ? 0 : 4 * jE * (1 - jE) * 165;
-      card.position.set(lerp(0, hero.x, smooth(0.2, 1, jE)), lerp(slotY, hero.y, smooth(0.15, 1, jE)) + up, lerp(30, hero.z, smooth(0.3, 1, jE)));
-      if (!reduce) card.position.y -= Math.sin(land * Math.PI) * 14 * (1 - land * 0.5);  // settles after the drop
-      if (!reduce) card.position.y += Math.sin(t * 1.1) * 3 * land;
-      card.scale.setScalar(lerp(1, aspect < 0.8 ? 1.25 : 1.6, smooth(0.25, 1, jE)));
+      // 5. The Savannah postcard comes out as soon as the tissue parts. It
+      // clears the rim first, turns toward the viewer, then lifts out of the
+      // product area before the goods begin their staggered reveal.
+      const cardFly = clamp((o - 0.55) / 0.08);
+      const cardExit = smooth(0.65, 0.70, o);
+      card.visible = o >= 0.55 && o < 0.70;
+      const cardStartY = RIM + CH * 0.55 + 8;
+      const cardParkY = RIM + CH * 0.55 + 220;
+      const cardExitY = aspect < 0.8 ? 820 : cardParkY + 90;
+      const cardExitX = aspect >= 1.25 ? -620 : 0;
+      const cardLift = reduce ? smooth(0, 1, cardFly) : easeOut(cardFly);
+      card.position.set(lerp(0, cardExitX, cardExit),
+        lerp(cardStartY, cardParkY, cardLift) + lerp(0, cardExitY - cardParkY, cardExit),
+        lerp(12, 80, cardLift));
+      if (!reduce && cardFly > 0 && cardFly < 1) card.position.y += Math.sin(cardFly * Math.PI) * 34;
+      card.scale.setScalar(lerp(0.9, aspect < 0.8 ? 1.08 : 1.24, cardLift) * (1 - cardExit * 0.22));
       cardAim.position.copy(card.position); cardAim.lookAt(cam.position);
-      card.quaternion.copy(qUp).slerp(cardAim.quaternion, smooth(0.45, 1, jE));
-      if (!reduce && j > 0 && j < 1) {
-        // one end-over-end flip while it is in the air, a touch of roll
-        qTilt.setFromEuler(eTilt.set(easeInOut(smooth(0.08, 0.85, j)) * Math.PI * 2, 0, Math.sin(j * Math.PI) * 0.35));
+      card.quaternion.copy(qUp).slerp(cardAim.quaternion, smooth(0.08, 0.68, cardFly));
+      if (!reduce && cardFly > 0 && cardFly < 1) {
+        qTilt.setFromEuler(eTilt.set(easeInOut(cardFly) * Math.PI, 0, Math.sin(cardFly * Math.PI) * 0.12));
         card.quaternion.multiply(qTilt);
       }
       // 3D tilt: lean toward the pointer, quick in, a slow 1s return
@@ -2792,7 +2757,7 @@
       card.quaternion.multiply(qTilt);
       glare.material.uniforms.uAmt.value += ((tilt.hot ? 0.32 : 0) - glare.material.uniforms.uAmt.value) * 0.12;
       glare.material.uniforms.uPos.value.set(tilt.gx, tilt.gy);
-      const phase = j > 0.5 ? "reveal" : riseT > 0.02 ? "ask" : "none";
+      const phase = o >= 0.55 && o < 0.70 ? "reveal" : o > 0.29 ? "ask" : "none";
       if (stage.dataset.phase !== phase) stage.dataset.phase = phase;
       sticky.classList.toggle("is-started", G > 0.03);
 
@@ -2806,7 +2771,7 @@
       setHouse(1);            // the porch stays put; the goods pop up in front of it
       if (dropCam < 1) {
         const e = easeInOut(dropCam);
-        tmp.set(0, carton.position.y + 210, 0);           // aim a little above the box, so the whole balloon is in frame
+        tmp.set(0, carton.position.y + 390, 0);           // look higher so the balloon clears the sticky header
         camLook.lerp(tmp, 1 - smooth(0.55, 1, dropCam));
         // the camera rides down with it: up in the sky at first, then down past the eaves to the porch
         camPos.lerp(V(0, Math.max(260, carton.position.y - 260), 1750), 1 - e);
@@ -2840,7 +2805,7 @@
       sticky.classList.toggle("is-pointing", !!(hot && hot.userData.it && hot.userData.it.name));
       // the card: 3D tilt toward the pointer, with glare (transitions.dev "3D tilt")
       tilt.hot = 0; tilt.tx = 0; tilt.ty = 0;
-      if (pointer.inside && !reduce && card.visible && card.scale.x > 1.15) {
+      if (pointer.inside && !reduce && card.visible && card.scale.x > 1.02) {
         ray.setFromCamera({ x: pointer.nx, y: pointer.ny }, cam);
         const ch = ray.intersectObject(card, false)[0];
         if (ch && ch.uv) {
