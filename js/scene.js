@@ -2583,7 +2583,7 @@
       const R = rng(97 + i * 13);
       // Give each model a clear beat to leave the crowded box before the next
       // one starts. Their paths otherwise overlap while all six are airborne.
-      return { t0: 0.545 + i * 0.024 + R() * 0.003, dur: 0.042 + R() * 0.012, arc: 140 + R() * 90,
+      return { t0: 0.53 + i * 0.055 + R() * 0.002, dur: 0.045 + R() * 0.008, arc: 150 + R() * 90,
         sx: (R() - 0.5) * 2.4, sy: (R() - 0.5) * 3.2, sz: (R() - 0.5) * 1.6,
         rx: (R() - 0.5) * 0.3, ry: (R() - 0.5) * 0.7, rz: (R() - 0.5) * 0.32, jx: R() - 0.5, jy: R() - 0.5, ph: R() * 6 };
     }
@@ -2592,9 +2592,9 @@
         const cols = Math.min(3, n), rows = Math.ceil(n / cols);
         const row = Math.floor(i / cols), col = i % cols;
         const count = Math.min(cols, n - row * cols);
-        const x = (col - (count - 1) / 2) * 300 + f.jx * 12;
-        const y = 260 + vh / 2 + (rows > 1 ? (0.5 - row) * 150 : 0);
-        const z = (row - (rows - 1) / 2) * 190;
+        const x = (col - (count - 1) / 2) * 330 + f.jx * 8;
+        const y = 260 + vh / 2 + (rows > 1 ? (0.5 - row) * 190 : 0);
+        const z = (row - (rows - 1) / 2) * 220;
         return V(x, y, z);
       }
       // On narrow screens use two columns and staggered rows. A single arch
@@ -2602,9 +2602,9 @@
       const cols = Math.min(2, n), rows = Math.ceil(n / cols);
       const row = Math.floor(i / cols), col = i % cols;
       const count = Math.min(cols, n - row * cols);
-      const x = (col - (count - 1) / 2) * 210 + f.jx * 8;
-      const y = 220 + vh / 2 + (rows - 1) * 82 - row * 164;
-      const z = (col - (cols - 1) / 2) * 110;
+      const x = (col - (count - 1) / 2) * 245 + f.jx * 5;
+      const y = 220 + vh / 2 + (rows - 1) * 110 - row * 220;
+      const z = (col - (cols - 1) / 2) * 135;
       return V(x, y, z);
     }
     const easeOutBack = (x) => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
@@ -2692,7 +2692,7 @@
 
       // 4. tossed out: each thing leaves the box on its own arc and its own
       //    beat, tumbling, and settles in a loose spread; later it is tossed back in
-      const back = smooth(0.79, 0.855, o);
+      const back = smooth(0.875, 0.94, o);
       // The selected thing comes forward to the middle of the view. The point
       // is worked out from the camera each frame, because the camera is still
       // moving, and converted into the carton's space, which is where the
