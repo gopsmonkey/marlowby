@@ -31,10 +31,11 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://gopsmonkey.github.io/marlowby/"},{"@type":"ListItem","position":2,"name":"Plans","item":"https://gopsmonkey.github.io/marlowby/plans.html"}]}</script>
   <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/InstrumentSerif-latin-9.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="css/styles.css?v=130">
-  <link rel="stylesheet" href="css/type.css?v=130">
+  <link rel="stylesheet" href="css/styles.css?v=131"><link rel="stylesheet" href="css/plans.css?v=131">
+  <link rel="stylesheet" href="css/type.css?v=131">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -74,8 +75,8 @@
     <section class="page-head page-head--aside">
       <div class="container">
         <div>
-          <h1 data-lines><span class="line"><span>Three sizes.</span></span><span class="line"><span>Same city.</span></span></h1>
-          <p class="lead" data-rise>Three boxes from the same city each month. Here is what every one of them holds, whichever size you take.</p>
+          <h1 data-lines><span class="line"><span>One city.</span></span><span class="line"><span>Three ways in.</span></span></h1>
+          <p class="lead" data-rise>Choose how much of each place you want to bring home. Every plan follows the same route, with a different-sized box.</p>
         </div>
         <ul class="same-list" data-rise>
           <li>Free shipping in the lower 48</li>
@@ -95,74 +96,75 @@
         <div class="plans" data-rise-group>
           <article class="plan" id="postcard" data-monthly="29">
             
-            <div class="plan-img"><img src="img/shots/postcard.webp" alt="" width="960" height="800" loading="lazy" decoding="async"></div>
+            <div class="plan-img"><img src="img/shots/postcard.webp" alt="" width="960" height="800" loading="eager" decoding="async"></div>
             <h2>The Postcard</h2>
-            <p class="plan-desc">A small taste of each city. Good for trying us out, or as a gift.</p>
+            <p class="plan-desc">A small taste of each city, for trying Marlowby or sending as a gift.</p>
             <div class="plan-stats">
-              <div class="plan-stat"><span class="ps-num">4&ndash;5</span><span class="ps-lab">local goods</span></div>
-              <div class="plan-stat"><span class="ps-num"><span class="amount">$29</span></span><span class="ps-lab">per month</span></div>
+              <div class="plan-stat"><span class="ps-num">4&ndash;5</span><span class="ps-lab">goods per box</span></div>
+              <div class="plan-stat"><span class="ps-num"><span class="amount">$29</span></span><span class="ps-lab">per box</span></div>
             </div>
             <p class="price-note" aria-live="polite"></p>
-            <ul class="rule-list"><li>Field guide and fold-out map</li><li>Maker cards</li><li>Free shipping</li></ul>
             <div class="plan-cta">
               <a class="btn btn--primary btn--block" href="join.html?plan=Postcard">Choose Postcard</a>
-              <a class="btn btn--outline btn--block" href="join.html?plan=Postcard&amp;gift=1">Gift it</a>
+              <a class="plan-gift" href="join.html?plan=Postcard&amp;gift=1">Give this plan as a gift</a>
             </div>
           </article>
           <article class="plan plan--pick" id="neighborhood" data-monthly="49">
             <span class="plan-flag">Most picked</span>
-            <div class="plan-img"><img src="img/shots/neighborhood.webp" alt="" width="960" height="800" loading="lazy" decoding="async"></div>
+            <div class="plan-img"><img src="img/shots/neighborhood.webp" alt="" width="960" height="800" loading="eager" decoding="async"></div>
             <h2>The Neighborhood</h2>
             <p class="plan-desc">Our main box, with room for food, a craft and something to do.</p>
             <div class="plan-stats">
-              <div class="plan-stat"><span class="ps-num">7&ndash;9</span><span class="ps-lab">local goods</span></div>
-              <div class="plan-stat"><span class="ps-num"><span class="amount">$49</span></span><span class="ps-lab">per month</span></div>
+              <div class="plan-stat"><span class="ps-num">7&ndash;9</span><span class="ps-lab">goods per box</span></div>
+              <div class="plan-stat"><span class="ps-num"><span class="amount">$49</span></span><span class="ps-lab">per box</span></div>
             </div>
             <p class="price-note" aria-live="polite"></p>
-            <ul class="rule-list"><li>Everything in Postcard</li><li>An at-home experience</li><li>Swaps for allergies and diets</li></ul>
             <div class="plan-cta">
               <a class="btn btn--primary btn--block" href="join.html?plan=Neighborhood">Choose Neighborhood</a>
-              <a class="btn btn--outline btn--block" href="join.html?plan=Neighborhood&amp;gift=1">Gift it</a>
+              <a class="plan-gift" href="join.html?plan=Neighborhood&amp;gift=1">Give this plan as a gift</a>
             </div>
           </article>
           <article class="plan" id="grandtour" data-monthly="79">
             
-            <div class="plan-img"><img src="img/shots/grandtour.webp" alt="" width="960" height="800" loading="lazy" decoding="async"></div>
+            <div class="plan-img"><img src="img/shots/grandtour.webp" alt="" width="960" height="800" loading="eager" decoding="async"></div>
             <h2>The Grand Tour</h2>
-            <p class="plan-desc">The whole city, for big households and people who want it all.</p>
+            <p class="plan-desc">The whole city, for big households and people who want to explore it all.</p>
             <div class="plan-stats">
-              <div class="plan-stat"><span class="ps-num">10&ndash;12</span><span class="ps-lab">local goods</span></div>
-              <div class="plan-stat"><span class="ps-num"><span class="amount">$79</span></span><span class="ps-lab">per month</span></div>
+              <div class="plan-stat"><span class="ps-num">10&ndash;12</span><span class="ps-lab">goods per box</span></div>
+              <div class="plan-stat"><span class="ps-num"><span class="amount">$79</span></span><span class="ps-lab">per box</span></div>
             </div>
             <p class="price-note" aria-live="polite"></p>
-            <ul class="rule-list"><li>Everything in Neighborhood</li><li>Live online maker workshop</li><li>One limited-edition item</li></ul>
             <div class="plan-cta">
               <a class="btn btn--primary btn--block" href="join.html?plan=Grand%20Tour">Choose Grand Tour</a>
-              <a class="btn btn--outline btn--block" href="join.html?plan=Grand%20Tour&amp;gift=1">Gift it</a>
+              <a class="plan-gift" href="join.html?plan=Grand%20Tour&amp;gift=1">Give this plan as a gift</a>
             </div>
           </article>
         </div>
-        <p class="note-small" style="margin-top:28px">Reserve before January 1, 2027 and you keep these prices for as long as you stay subscribed. Every plan can ship every month or every other month, and if you don&rsquo;t love your first box we refund it.</p>
+        <p class="note-small plans-note">Reserve before January 1, 2027 and keep this price while subscribed. Ship monthly or every other month. If your first box misses, we&rsquo;ll refund it.</p>
       </div>
     </section>
 
     <section class="section" aria-labelledby="compare-title">
       <div class="container">
-        <div class="section-title cmp-title"><h2 id="compare-title" data-lines><span class="line"><span>Side by side</span></span></h2></div>
+        <div class="section-title cmp-title"><h2 id="compare-title" data-lines><span class="line"><span>Compare the boxes</span></span></h2><p>Every box follows the same city. The extras build as you go.</p></div>
         <div class="table-wrap" data-rise>
           <table class="compare">
             <caption class="visually-hidden">What each Marlowby plan includes</caption>
             <thead><tr><th scope="col">Included</th><th scope="col">Postcard</th><th scope="col">Neighborhood</th><th scope="col">Grand Tour</th></tr></thead>
             <tbody>
-              <tr class="cmp-figure"><th scope="row">Local goods per box</th><td>4&ndash;5</td><td>7&ndash;9</td><td>10&ndash;12</td></tr>
-              <tr><th scope="row"><a class="link" href="guide-savannah.html">Field guide</a> and map</th><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-              <tr><th scope="row">Free shipping (lower 48)</th><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-              <tr><th scope="row">Skip or pause any month</th><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-              <tr><th scope="row">At-home experience</th><td class="no"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-              <tr><th scope="row">Allergy and diet swaps</th><td class="no"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-              <tr><th scope="row">Live maker workshop</th><td class="no"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td><td class="no"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td><td class="yes">Yes</td></tr>
-              <tr><th scope="row">Limited-edition item</th><td class="no"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td><td class="no"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td><td class="yes">Yes</td></tr>
-              <tr class="cmp-figure"><th scope="row">Discount on reorders from makers</th><td>5%</td><td>10%</td><td>15%</td></tr>
+              <tr class="cmp-section"><th colspan="4">In every box</th></tr>
+              <tr class="cmp-figure"><th scope="row">Local goods per box</th><td aria-label="Postcard: 4&amp;ndash;5">4&ndash;5</td><td aria-label="Neighborhood: 7&amp;ndash;9">7&ndash;9</td><td aria-label="Grand Tour: 10&amp;ndash;12">10&ndash;12</td></tr>
+              <tr><th scope="row"><a class="link" href="guide-savannah.html">Field guide</a> and map</th><td class="yes" aria-label="Postcard: included">Yes</td><td class="yes" aria-label="Neighborhood: included">Yes</td><td class="yes" aria-label="Grand Tour: included">Yes</td></tr>
+              <tr><th scope="row">Cards introducing each maker</th><td class="yes" aria-label="Postcard: included">Yes</td><td class="yes" aria-label="Neighborhood: included">Yes</td><td class="yes" aria-label="Grand Tour: included">Yes</td></tr>
+              <tr><th scope="row">Free shipping (lower 48)</th><td class="yes" aria-label="Postcard: included">Yes</td><td class="yes" aria-label="Neighborhood: included">Yes</td><td class="yes" aria-label="Grand Tour: included">Yes</td></tr>
+              <tr><th scope="row">Skip or pause any month</th><td class="yes" aria-label="Postcard: included">Yes</td><td class="yes" aria-label="Neighborhood: included">Yes</td><td class="yes" aria-label="Grand Tour: included">Yes</td></tr>
+              <tr class="cmp-section"><th colspan="4">More to explore</th></tr>
+              <tr><th scope="row">At-home experience</th><td class="no" aria-label="Postcard: not included"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td><td class="yes" aria-label="Neighborhood: included">Yes</td><td class="yes" aria-label="Grand Tour: included">Yes</td></tr>
+              <tr><th scope="row">Allergy and diet swaps</th><td class="no" aria-label="Postcard: not included"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td><td class="yes" aria-label="Neighborhood: included">Yes</td><td class="yes" aria-label="Grand Tour: included">Yes</td></tr>
+              <tr><th scope="row">Live maker workshop</th><td class="no" aria-label="Postcard: not included"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td><td class="no" aria-label="Neighborhood: not included"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td><td class="yes" aria-label="Grand Tour: included">Yes</td></tr>
+              <tr><th scope="row">Limited-edition item</th><td class="no" aria-label="Postcard: not included"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td><td class="no" aria-label="Neighborhood: not included"><span aria-hidden="true">&ndash;</span><span class="visually-hidden">No</span></td><td class="yes" aria-label="Grand Tour: included">Yes</td></tr>
+              <tr class="cmp-section"><th colspan="4">When you shop with a maker</th></tr>
+              <tr class="cmp-figure"><th scope="row">Discount on reorders from makers</th><td aria-label="Postcard: 5%">5%</td><td aria-label="Neighborhood: 10%">10%</td><td aria-label="Grand Tour: 15%">15%</td></tr>
             </tbody>
           </table>
         </div>
@@ -275,7 +277,7 @@
   <script src="vendor/js/gsap.min.js"></script>
   <script src="vendor/js/ScrollTrigger.min.js"></script>
   <script src="vendor/js/lenis.min.js"></script>
-  <script src="js/main.js?v=130"></script>
-  <script src="js/motion.js?v=130"></script>
+  <script src="js/main.js?v=131"></script>
+  <script src="js/motion.js?v=131"></script>
 </body>
 </html>

@@ -24,16 +24,23 @@
       THREE, DEG,
       mat,
       M: {
-        STONE: mat("#E7EEFA", 0.86), WHITE: mat("#F6F8FC", 0.8), BRICK: mat("#9FB8E4"), DEEP: mat("#5C84D6"),
-        GLASS: mat("#4A6FC4", 0.35), NAVY: mat("#2B4080", 0.6), GOLD: mat("#F7B731", 0.42), INK: mat("#14234F", 0.7),
-        LEAF: mat("#7FA8C9", 0.9), TRUNK: mat("#6E86B8", 0.9), SKY: mat("#AFCBF3", 0.9), SNOW: mat("#FFFFFF", 0.7),
-        ADOBE: mat("#E6C29C", 0.95), CLAY: mat("#D49A72", 0.95), BARN: mat("#C2614E", 0.85), ROCK: mat("#B8C3D9", 0.95),
+        STONE: mat("#D9D0C2", 0.9), WHITE: mat("#F1EEE7", 0.86), BRICK: mat("#A96854", 0.92), DEEP: mat("#46566B", 0.78),
+        GLASS: mat("#78919A", 0.28), NAVY: mat("#233454", 0.72), GOLD: mat("#C99A42", 0.48), INK: mat("#363B42", 0.82),
+        LEAF: mat("#667A59", 0.96), TRUNK: mat("#725B45", 0.96), SKY: mat("#AFC6D9", 0.9), SNOW: mat("#F7F5EF", 0.78),
+        ADOBE: mat("#C9A17C", 0.96), CLAY: mat("#A9684C", 0.94), BARN: mat("#A94843", 0.9), ROCK: mat("#85857F", 0.96),
       },
-      add(mesh, x, y, z = 0) { mesh.position.set(x, y, z); city.add(mesh); return mesh; },
-      // w/h/d box; trim under 8 units is a plain box, anything bigger gets soft edges
+      add(mesh, x, y, z = 0) {
+        mesh.position.set(x, y, z);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        city.add(mesh);
+        return mesh;
+      },
+      // Small bevels catch the studio light like painted architectural models.
       box(w, h, d, m) {
+        const radius = Math.min(4, Math.min(w, h, d) * 0.055);
         return new THREE.Mesh(geo(`b${w}|${h}|${d}`, () => Math.min(w, h, d) < 8
-          ? new THREE.BoxGeometry(w, h, d) : new THREE.RoundedBoxGeometry(w, h, d, 2, 1.6)), m);
+          ? new THREE.BoxGeometry(w, h, d) : new THREE.RoundedBoxGeometry(w, h, d, 3, radius)), m);
       },
       cyl(rt, rb, h, m, seg = 24) {
         return new THREE.Mesh(geo(`c${rt}|${rb}|${h}|${seg}`, () => new THREE.CylinderGeometry(rt, rb, h, seg)), m);
@@ -53,7 +60,17 @@
         }), m);
       },
       windows(x, w, h, z, { from = 14, step = 22, m = null } = {}) {
-        for (let y = from; y < h - 8; y += step) K.add(K.box(Math.max(4, w * 0.5), 6, 1.6, m || K.M.INK), x, y, z);
+        const cols = Math.max(2, Math.min(7, Math.floor(w / 14)));
+        const gap = Math.max(3, Math.min(6, w * 0.075));
+        const winW = Math.min(7, (w - gap * (cols + 1)) / cols);
+        const winH = Math.min(10, step * 0.48);
+        const pitch = winW + gap;
+        for (let y = from; y < h - 8; y += step) {
+          for (let col = 0; col < cols; col++) {
+            const wx = x + (col - (cols - 1) / 2) * pitch;
+            K.add(K.box(winW, winH, 1.8, m || K.M.INK), wx, y, z);
+          }
+        }
       },
     };
     // a few pieces several cities share
