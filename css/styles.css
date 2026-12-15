@@ -29,6 +29,23 @@
   --gutter: clamp(16px, 2.2vw, 28px);
   --max: 1320px;
 
+  /* Spacing scale. Every margin, padding and gap on the site comes from this
+     list. See docs/research/hierarchy-and-whitespace.md for why a ratio beats
+     picking numbers by eye: the steps alternate about 1.5x and 1.33x so that
+     the gap above a thing is always visibly larger than the gaps inside it,
+     which is what makes a block read as one group. If a gap does not fit,
+     round to the nearest token instead of inventing a value. */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+  --sp-10: 128px;
+
   --display: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --numeric: "Instrument Serif", Georgia, serif;
   --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
