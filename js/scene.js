@@ -2516,22 +2516,28 @@
   function shootGoods(MAKERS) {
     const imgs = [...document.querySelectorAll("img[data-good]")].filter((i) => MAKERS[i.dataset.good]);
     if (!imgs.length) return;
-    const W = 768, H = 1080;                      // portrait, same as the old renders
+    const W = 1152, H = 1620;                     // high-resolution portrait product plates
     const c = document.createElement("canvas"); c.width = W; c.height = H;
     const r = makeRenderer(c, { preserveDrawingBuffer: true });
     r.setPixelRatio(1); r.setSize(W, H, false);
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.toneMappingExposure = 0.98;
 
     const s = new THREE.Scene();
     s.environment = makeEnvironment(r);
+    s.add(new THREE.HemisphereLight(0xFFF8EC, 0x786C5F, 0.62));
     const cam = new THREE.PerspectiveCamera(24, W / H, 1, 3000);
-    const key = keyLight(1.25);
+    const key = keyLight(1.05);
     key.position.copy(KEY_DIR).multiplyScalar(600); key.castShadow = true;
-    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.mapSize.set(4096, 4096);
     Object.assign(key.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, near: 5, far: 2000 });
-    key.shadow.bias = -0.0005; key.shadow.radius = 5;
+    key.shadow.bias = -0.0005; key.shadow.radius = 8;
     s.add(key);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.ShadowMaterial({ opacity: 0.15 }));
+    const fill = new THREE.DirectionalLight(0xE3EAF5, 0.38);
+    fill.position.set(360, 290, 420); s.add(fill);
+    const rim = new THREE.DirectionalLight(0xFFF0D9, 0.28);
+    rim.position.set(-340, 340, -420); s.add(rim);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.ShadowMaterial({ opacity: 0.11 }));
     ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; s.add(ground);
     const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1),
       new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: 0.45, depthWrite: false }));
@@ -2583,20 +2589,35 @@
     const s = new THREE.Scene();
     s.environment = makeEnvironment(r);
     const cam = new THREE.PerspectiveCamera(28, W / H, 1, 6000);
-    s.add(new THREE.HemisphereLight(0xEAF1FF, 0x9FB2CE, 0.55));
-    const key = keyLight(1.15);
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = THREE.PCFSoftShadowMap;
+    s.add(new THREE.HemisphereLight(0xFFF8EC, 0x64594D, 0.72));
+    const key = keyLight(1.8);
     key.position.copy(KEY_DIR).multiplyScalar(900);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    Object.assign(key.shadow.camera, { left: -260, right: 260, top: 300, bottom: -180, near: 10, far: 2200 });
+    key.shadow.bias = -0.00025;
+    key.shadow.radius = 3;
     s.add(key);
-    const fill = new THREE.DirectionalLight(0xDCE6F7, 0.3);
-    fill.position.set(420, 260, -520);
+    const fill = new THREE.DirectionalLight(0xD5E0EC, 0.52);
+    fill.position.set(420, 360, -520);
     s.add(fill);
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(1600, 1600),
+      new THREE.ShadowMaterial({ opacity: 0.12 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -10;
+    ground.receiveShadow = true;
+    s.add(ground);
 
     const geoCache = new Map(), matCache = new Map();
     const mat = (hex, rough) => {
       const k = hex + "|" + rough;
       if (!matCache.has(k)) matCache.set(k, new THREE.MeshStandardMaterial({
-        color: new THREE.Color(hex), roughness: rough === undefined ? 0.82 : rough, metalness: 0,
-        envMapIntensity: 0.35 }));
+        color: srgb(hex), roughness: rough === undefined ? 0.88 : rough, metalness: 0,
+        envMapIntensity: 0.55 }));
       return matCache.get(k);
     };
     const geo = (k, make) => { if (!geoCache.has(k)) geoCache.set(k, make()); return geoCache.get(k); };
@@ -2614,15 +2635,26 @@
       const size = box.getSize(new THREE.Vector3());
       const mid = box.getCenter(new THREE.Vector3());
       g.position.sub(new THREE.Vector3(mid.x, box.min.y, mid.z));
+      const baseWidth = Math.max(size.x * 1.12, 220);
+      const baseDepth = Math.max(size.z * 1.18, 88);
+      const plinth = new THREE.Mesh(
+        new THREE.RoundedBoxGeometry(baseWidth, 9, baseDepth, 3, 4),
+        new THREE.MeshStandardMaterial({ color: srgb("#CBB894"), roughness: 0.92 })
+      );
+      plinth.position.set(0, -5.5, 0);
+      plinth.castShadow = true;
+      plinth.receiveShadow = true;
+      s.add(plinth);
       const tan = Math.tan((cam.fov * Math.PI / 180) / 2);
-      const dist = Math.max(size.y / 2 / tan, size.x / 2 / (tan * cam.aspect)) * 1.18;
-      cam.position.set(0, size.y * 0.52, dist);
-      cam.lookAt(0, size.y * 0.46, 0);
+      const dist = Math.max(size.y / 2 / tan, baseWidth / 2 / (tan * cam.aspect)) * 1.48;
+      cam.position.set(dist * 0.4, size.y * 0.72, dist);
+      cam.lookAt(0, size.y * 0.38, 0);
       cam.updateProjectionMatrix();
 
       r.render(s, cam);
       img.src = c.toDataURL("image/png");
       s.remove(g);
+      s.remove(plinth);
     });
     r.dispose();
   }
