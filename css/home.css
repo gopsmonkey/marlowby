@@ -788,3 +788,16 @@
   .home-hero-copy h1 { font-size: clamp(3.2rem, 15vw, 5.2rem); }
   .home-hero-photo { width: min(100%, 520px); margin-inline: auto; aspect-ratio: 1.25; }
 }
+
+/* The first-visit scene stays focused on its falling box; the city photo
+   replaces the former item collage in the intro card. */
+.oi-city-photo { margin: 14px 0 0; position: relative; overflow: hidden; border-radius: 12px; aspect-ratio: 16 / 10; }
+.oi-city-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.oi-city-photo figcaption { position: absolute; inset: auto 0 0; padding: 24px 12px 10px; color: #fff; font: 600 .78rem/1.2 var(--body); background: linear-gradient(transparent, rgba(20,35,79,.72)); }
+.open-buy { padding: 22px 0 56px; background: #EAF2FC; }
+.open-buy .container { display: flex; justify-content: center; }
+.open-buy-button { width: min(100%, 680px); min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 28px; border-radius: 18px; color: #fff; background: var(--navy); font: 700 clamp(1.15rem, 2.4vw, 1.6rem)/1.15 var(--display); text-decoration: none; box-shadow: 0 12px 28px rgba(20,35,79,.16); transition: transform .2s ease, background .2s ease; }
+.open-buy-button:hover { transform: translateY(-2px); background: #203b70; }
+.open-buy-button span { font: 500 1.7rem/1 var(--body); }
+@media (max-width: 760px) { .open-buy { padding: 18px 0 38px; } .open-buy-button { min-height: 68px; padding: 16px 20px; } }
+@media (prefers-reduced-motion: reduce) { .open-buy-button { transition: none; } }
