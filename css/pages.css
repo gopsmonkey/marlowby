@@ -402,3 +402,8 @@
   .us-map .pin { pointer-events: none; }
   .us-map text { display: none; }
 }
+
+.city-open-countdown { display: grid; gap: 4px; width: 100%; margin: 8px 0 18px; padding: 14px 16px; border: 1px solid #D6E1F2; border-radius: 14px; background: #EEF4FD; }
+.city-open-countdown > span { color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.city-open-countdown strong { color: var(--navy); font: 750 clamp(1.15rem, 2.5vw, 1.55rem)/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+.city-open-countdown time { color: var(--blue-ink); font-size: .82rem; }

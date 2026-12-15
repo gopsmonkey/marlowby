@@ -612,7 +612,7 @@
    card is saying all of this, and a label pinned to a shrunken object in the
    corner only competes with it. */
 .open-labels.is-reading .ol-label > * { opacity: 0; filter: blur(2px); translate: 0 6px; }
-.open-labels.is-reading .ol-label { pointer-events: none; }
+.open-labels.is-reading .ol-label { pointer-events: none; visibility: hidden; }
 .open-labels.is-reading .open-leaders { opacity: 0; transition: opacity .25s ease; }
 .ol-exit:hover { background: #fff; border-color: var(--blue); }
 .ol-exit svg { width: 13px; height: 13px; }
