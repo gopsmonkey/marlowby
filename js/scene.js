@@ -2250,8 +2250,12 @@
       const holder = new THREE.Group();
       holder.add(made.g);
       made.g.position.y = -made.h / 2;                // spin about the middle
+      holder.updateMatrixWorld(true);
+      const modelBounds = new THREE.Box3().setFromObject(holder);
+      const modelSize = modelBounds.getSize(new THREE.Vector3());
+      const modelCenter = modelBounds.getCenter(new THREE.Vector3());
       const [x, y, z, yaw, tilt] = NEST[it.key];
-      holder.userData = { it, i, h: made.h, vh: made.flat ? ({ guide: 160, map: 100, coaster: 110 }[it.key] || 100) : made.h, flat: !!made.flat, lift: (made.lift || []).map(([ob, dy]) => ({ ob, dy, y0: ob.position.y })), nest: new THREE.Vector3(x, y + made.h / 2, z), yaw, tilt, hot: 0, foc: 0, dim: 0 };
+      holder.userData = { it, i, h: made.h, vw: Math.hypot(modelSize.x, modelSize.z), vh: Math.hypot(modelSize.y, modelSize.z), center: modelCenter, flat: !!made.flat, lift: (made.lift || []).map(([ob, dy]) => ({ ob, dy, y0: ob.position.y })), nest: new THREE.Vector3(x, y + made.h / 2, z), yaw, tilt, hot: 0, foc: 0, dim: 0 };
       holder.position.copy(holder.userData.nest);
       carton.add(holder);
       return holder;
@@ -2526,18 +2530,18 @@
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
     const PATH = [
       [0.00, V(0, 640, 940), V(0, 100, 0)],
-      [0.10, V(-60, 600, 720), V(0, 150, 0)],
-      [0.27, V(40, 640, 760), V(0, 130, 0)],
-      [0.46, V(0, 960, 700), V(0, 60, 0)],
-      [0.54, V(0, 900, 760), V(0, 80, 0)],
-      [0.64, V(0, 500, 1060), V(0, 265, 0)],
-      [0.80, V(0, 500, 1060), V(0, 265, 0)],
-      [0.87, V(0, 500, 1060), V(0, 265, 0)],
+      [0.10, V(-60, 620, 1120), V(0, 180, 0)],
+      [0.27, V(40, 650, 1220), V(0, 170, 0)],
+      [0.46, V(0, 880, 1160), V(0, 100, 0)],
+      [0.54, V(0, 850, 1240), V(0, 120, 0)],
+      [0.64, V(0, 700, 1500), V(0, 450, 0)],
+      [0.80, V(0, 700, 1500), V(0, 450, 0)],
+      [0.87, V(0, 700, 1500), V(0, 450, 0)],
       // Keep the spread steady until the final item lands, then pull back and
       // center the whole set for a clean, readable final frame.
-      [0.955, V(0, 500, 1060), V(0, 265, 0)],
-      [0.988, V(0, 700, 1880), V(0, 610, 0)],
-      [1.00, V(0, 700, 1880), V(0, 610, 0)],
+      [0.94, V(0, 700, 1500), V(0, 450, 0)],
+      [0.988, V(0, 0, 0), V(0, 0, 0)],
+      [1.00, V(0, 0, 0), V(0, 0, 0)],
     ];
     const camPos = V(0, 0, 0), camLook = V(0, 0, 0), tmp = V(0, 0, 0);
     function pathAt(o) {
@@ -2551,34 +2555,49 @@
     // where each thing comes to rest after it is tossed out: a loose spread at
     // different heights and depths, every one turned its own way
     let aspect = 1;
+    let layoutSpots = [], layoutHeight = 0, layoutBottom = 300;
+    const finalLook = V(0, 0, 0);
+    function rebuildLayout() {
+      const cols = aspect >= 1.25 ? Math.min(3, goods.length) : Math.min(2, goods.length);
+      const rows = Math.ceil(goods.length / cols);
+      const colWidths = Array(cols).fill(0), rowHeights = Array(rows).fill(0);
+      goods.forEach((h, i) => {
+        const row = Math.floor(i / cols), col = i % cols;
+        colWidths[col] = Math.max(colWidths[col], h.userData.vw);
+        rowHeights[row] = Math.max(rowHeights[row], h.userData.vh);
+      });
+      const gapX = aspect >= 1.25 ? 220 : 180, gapY = 170;
+      const layoutWidth = colWidths.reduce((sum, width) => sum + width, 0) + gapX * Math.max(0, cols - 1);
+      layoutHeight = rowHeights.reduce((sum, height) => sum + height, 0) + gapY * Math.max(0, rows - 1);
+      const colCenters = [], rowCenters = [];
+      let x = -layoutWidth / 2;
+      colWidths.forEach((width, i) => { colCenters[i] = x + width / 2; x += width + gapX; });
+      let y = layoutBottom + layoutHeight;
+      rowHeights.forEach((height, i) => { rowCenters[i] = y - height / 2; y -= height + gapY; });
+      layoutSpots = goods.map((h, i) => {
+        const row = Math.floor(i / cols), col = i % cols, u = h.userData;
+        return V(colCenters[col] - u.center.x, rowCenters[row] - u.center.y, -u.center.z);
+      });
+      finalLook.set(0, layoutBottom + layoutHeight / 2, 0);
+      const tan = Math.tan(cam.fov * Math.PI / 360);
+      const fitHeight = layoutHeight / (2 * tan * 0.78);
+      const fitWidth = layoutWidth / (2 * tan * aspect * 0.78);
+      const distance = Math.max(1500, fitHeight, fitWidth) + 220;
+      PATH[9][1].set(0, finalLook.y + 100, distance);
+      PATH[9][2].copy(finalLook);
+      PATH[10][1].copy(PATH[9][1]);
+      PATH[10][2].copy(finalLook);
+    }
     function flingFor(i) {
       const R = rng(97 + i * 13);
       // The postcard clears the box first. Then each product gets its own
       // launch beat, so objects do not bunch together over the opening.
-      return { t0: 0.705 + i * 0.041 + R() * 0.002, dur: 0.034 + R() * 0.006, arc: 150 + R() * 90,
+      return { t0: 0.69 + i * 0.041, dur: 0.035 + R() * 0.004, arc: 125 + R() * 55,
         sx: (R() - 0.5) * 2.4, sy: (R() - 0.5) * 3.2, sz: (R() - 0.5) * 1.6,
         rx: (R() - 0.5) * 0.16, ry: (R() - 0.5) * 0.36, rz: (R() - 0.5) * 0.14, jx: R() - 0.5, jy: R() - 0.5, ph: R() * 6 };
     }
     function spot(i, n, vh, f) {
-      const cols = aspect >= 1.25 ? Math.min(3, n) : Math.min(2, n);
-      if (cols === 3) {
-        const rows = Math.ceil(n / cols);
-        const row = Math.floor(i / cols), col = i % cols;
-        const count = Math.min(cols, n - row * cols);
-        const x = (col - (count - 1) / 2) * 500 + f.jx * 3;
-        const y = 360 + vh / 2 + (rows - 1 - row) * 220;
-        const z = (row - (rows - 1) / 2) * 90;
-        return V(x, y, z);
-      }
-      // Keep two roomy columns on tablets and phones. The old three-column
-      // fan compressed product silhouettes and their labels into one another.
-      const rows = Math.ceil(n / cols);
-      const row = Math.floor(i / cols), col = i % cols;
-      const count = Math.min(cols, n - row * cols);
-      const x = (col - (count - 1) / 2) * (aspect < 0.8 ? 400 : 480) + f.jx * 2;
-      const y = 360 + vh / 2 + (rows - 1 - row) * 205;
-      const z = (row - (rows - 1) / 2) * 55;
-      return V(x, y, z);
+      return layoutSpots[i] ? layoutSpots[i].clone() : V(0, layoutBottom + vh / 2, 0);
     }
     const easeOutBack = (x) => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
     const elastic = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(2, -9 * x) * Math.cos(x * Math.PI * 2.6);
@@ -2734,9 +2753,9 @@
       // 5. The Savannah postcard comes out as soon as the tissue parts. It
       // clears the rim first, turns toward the viewer, then lifts out of the
       // product area before the goods begin their staggered reveal.
-      const cardFly = clamp((o - 0.55) / 0.08);
-      const cardExit = smooth(0.65, 0.70, o);
-      card.visible = o >= 0.55 && o < 0.70;
+      const cardFly = clamp((o - 0.52) / 0.07);
+      const cardExit = smooth(0.62, 0.68, o);
+      card.visible = o >= 0.52 && o < 0.68;
       const cardStartY = RIM + CH * 0.55 + 8;
       const cardParkY = RIM + CH * 0.55 + 220;
       const cardExitY = aspect < 0.8 ? 820 : cardParkY + 90;
@@ -2760,7 +2779,7 @@
       card.quaternion.multiply(qTilt);
       glare.material.uniforms.uAmt.value += ((tilt.hot ? 0.32 : 0) - glare.material.uniforms.uAmt.value) * 0.12;
       glare.material.uniforms.uPos.value.set(tilt.gx, tilt.gy);
-      const phase = o >= 0.55 && o < 0.73 ? "reveal" : o >= 0.48 && o < 0.55 ? "ask" : "none";
+      const phase = o >= 0.52 && o < 0.68 ? "reveal" : o >= 0.46 && o < 0.52 ? "ask" : "none";
       if (stage.dataset.phase !== phase) stage.dataset.phase = phase;
       sticky.classList.toggle("is-started", G > 0.03);
 
@@ -2831,7 +2850,7 @@
         el.classList.toggle("is-hot", hot === h);
         el.tabIndex = on ? 0 : -1;
         if (!on && !el.classList.contains("was-on")) return;
-        tmp.copy(h.position); tmp.y -= h.userData.vh * 0.5 * h.scale.y + 30;
+        tmp.copy(h.position).add(h.userData.center); tmp.y -= h.userData.vh * 0.5 * h.scale.y + 34;
         carton.localToWorld(tmp); tmp.project(cam);
         // the coaster's tag would sit under the candle's, so it hangs off to the side
         const lx = tmp.x * W2 + W2, ly = -tmp.y * H2 + H2;
@@ -2839,7 +2858,7 @@
         const ld = leadEls[i];
         if (ld) {
           ld.classList.toggle("is-on", on);
-          anchorV.copy(h.position); anchorV.y -= h.userData.vh * 0.5 * h.scale.y * (h.userData.flat ? 0.7 : 0.4);
+          anchorV.copy(h.position).add(h.userData.center); anchorV.y -= h.userData.vh * 0.5 * h.scale.y * (h.userData.flat ? 0.7 : 0.4);
           carton.localToWorld(anchorV); anchorV.project(cam);
           const ax = (anchorV.x * W2 + W2).toFixed(1), ay = (-anchorV.y * H2 + H2).toFixed(1);
           const [ln, dot] = ld.children;
@@ -2858,9 +2877,10 @@
       r.setSize(w, h, false);
       aspect = w / h;
       cam.aspect = aspect;
-      cam.fov = aspect < 0.8 ? 44 : 36;
+      cam.fov = aspect < 1.25 ? 44 : 36;
       view.w = w; view.h = h; view.max = aspect >= 1.25 ? Math.min(w * 0.1, 170) : 0;
       cam.updateProjectionMatrix();
+      rebuildLayout();
     }
     addEventListener("resize", size);
     size();
