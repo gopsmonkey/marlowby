@@ -2533,9 +2533,11 @@
       [0.64, V(0, 500, 1060), V(0, 265, 0)],
       [0.80, V(0, 500, 1060), V(0, 265, 0)],
       [0.87, V(0, 500, 1060), V(0, 265, 0)],
-      [0.965, V(0, 500, 1060), V(0, 265, 0)],
-      [0.985, V(0, 720, 560), V(0, 130, 0)],
-      [1.00, V(0, 560, 980), V(0, 300, 0)],
+      // Keep the spread steady until the final item lands, then pull back and
+      // center the whole set for a clean, readable final frame.
+      [0.955, V(0, 500, 1060), V(0, 265, 0)],
+      [0.988, V(0, 700, 1880), V(0, 610, 0)],
+      [1.00, V(0, 700, 1880), V(0, 610, 0)],
     ];
     const camPos = V(0, 0, 0), camLook = V(0, 0, 0), tmp = V(0, 0, 0);
     function pathAt(o) {
@@ -2555,26 +2557,27 @@
       // launch beat, so objects do not bunch together over the opening.
       return { t0: 0.705 + i * 0.041 + R() * 0.002, dur: 0.034 + R() * 0.006, arc: 150 + R() * 90,
         sx: (R() - 0.5) * 2.4, sy: (R() - 0.5) * 3.2, sz: (R() - 0.5) * 1.6,
-        rx: (R() - 0.5) * 0.3, ry: (R() - 0.5) * 0.7, rz: (R() - 0.5) * 0.32, jx: R() - 0.5, jy: R() - 0.5, ph: R() * 6 };
+        rx: (R() - 0.5) * 0.16, ry: (R() - 0.5) * 0.36, rz: (R() - 0.5) * 0.14, jx: R() - 0.5, jy: R() - 0.5, ph: R() * 6 };
     }
     function spot(i, n, vh, f) {
-      if (aspect >= 1.25) {
-        const cols = Math.min(3, n), rows = Math.ceil(n / cols);
+      const cols = aspect >= 1.25 ? Math.min(3, n) : Math.min(2, n);
+      if (cols === 3) {
+        const rows = Math.ceil(n / cols);
         const row = Math.floor(i / cols), col = i % cols;
         const count = Math.min(cols, n - row * cols);
-        const x = (col - (count - 1) / 2) * 330 + f.jx * 8;
-        const y = 280 + vh / 2 + (rows - 1 - row) * 150;
-        const z = (row - (rows - 1) / 2) * 220;
+        const x = (col - (count - 1) / 2) * 500 + f.jx * 3;
+        const y = 360 + vh / 2 + (rows - 1 - row) * 220;
+        const z = (row - (rows - 1) / 2) * 90;
         return V(x, y, z);
       }
-      // On narrow screens use two columns and staggered rows. A single arch
-      // put neighboring models almost on top of each other in screen space.
-      const cols = Math.min(aspect >= 0.8 ? 3 : 2, n), rows = Math.ceil(n / cols);
+      // Keep two roomy columns on tablets and phones. The old three-column
+      // fan compressed product silhouettes and their labels into one another.
+      const rows = Math.ceil(n / cols);
       const row = Math.floor(i / cols), col = i % cols;
       const count = Math.min(cols, n - row * cols);
-      const x = (col - (count - 1) / 2) * (cols === 3 ? 270 : 245) + f.jx * 5;
-      const y = 280 + vh / 2 + (rows - 1 - row) * (cols === 3 ? 170 : 150);
-      const z = (row - (rows - 1) / 2) * 155 + (col - (cols - 1) / 2) * 35;
+      const x = (col - (count - 1) / 2) * (aspect < 0.8 ? 400 : 480) + f.jx * 2;
+      const y = 360 + vh / 2 + (rows - 1 - row) * 205;
+      const z = (row - (rows - 1) / 2) * 55;
       return V(x, y, z);
     }
     const easeOutBack = (x) => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
@@ -2662,7 +2665,7 @@
 
       // 4. tossed out: each thing leaves the box on its own arc and its own
       //    beat, tumbling, and settles in a loose spread; later it is tossed back in
-      const back = smooth(0.965, 0.997, o);
+      const back = 0;
       // The selected thing comes forward to the middle of the view. The point
       // is worked out from the camera each frame, because the camera is still
       // moving, and converted into the carton's space, which is where the
@@ -2713,7 +2716,7 @@
           h.scale.multiplyScalar(1 + 0.5 * u.foc);
         }
         if (u.dim > 0.002) h.scale.multiplyScalar(1 - 0.34 * u.dim);
-        h.visible = o < 0.995;
+        h.visible = true;
       });
       // studio: while the parts float, the porch falls away to a plain backdrop
       const studio = smooth(0.56, 0.64, o) * (1 - smooth(0.8, 0.87, o));
@@ -2757,7 +2760,7 @@
       card.quaternion.multiply(qTilt);
       glare.material.uniforms.uAmt.value += ((tilt.hot ? 0.32 : 0) - glare.material.uniforms.uAmt.value) * 0.12;
       glare.material.uniforms.uPos.value.set(tilt.gx, tilt.gy);
-      const phase = o >= 0.55 && o < 0.70 ? "reveal" : o > 0.29 ? "ask" : "none";
+      const phase = o >= 0.55 && o < 0.73 ? "reveal" : o >= 0.48 && o < 0.55 ? "ask" : "none";
       if (stage.dataset.phase !== phase) stage.dataset.phase = phase;
       sticky.classList.toggle("is-started", G > 0.03);
 
