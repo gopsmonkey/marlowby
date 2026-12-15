@@ -2579,22 +2579,33 @@
     // where each thing comes to rest after it is tossed out: a loose spread at
     // different heights and depths, every one turned its own way
     let aspect = 1;
-    const ORDER = [0, 3, 1, 5, 2, 6, 4], HI = [55, -5, 110, 15, 90, 0, 45], DEEP = [40, 150, -20, 110, 0, 140, 60];
     function flingFor(i) {
       const R = rng(97 + i * 13);
-      return { t0: 0.545 + ORDER[i % 7] * 0.0075 + R() * 0.004, dur: 0.05 + R() * 0.025, arc: 120 + R() * 110,
+      // Give each model a clear beat to leave the crowded box before the next
+      // one starts. Their paths otherwise overlap while all six are airborne.
+      return { t0: 0.545 + i * 0.024 + R() * 0.003, dur: 0.042 + R() * 0.012, arc: 140 + R() * 90,
         sx: (R() - 0.5) * 2.4, sy: (R() - 0.5) * 3.2, sz: (R() - 0.5) * 1.6,
         rx: (R() - 0.5) * 0.3, ry: (R() - 0.5) * 0.7, rz: (R() - 0.5) * 0.32, jx: R() - 0.5, jy: R() - 0.5, ph: R() * 6 };
     }
     function spot(i, n, vh, f) {
       if (aspect >= 1.25) {
-        const span = aspect < 1.55 ? 720 : 800;
-        const x = (n > 1 ? (i / (n - 1) - 0.5) * span : 0) + f.jx * 50;
-        return V(x, 290 + vh / 2 + HI[i % 7] * 0.9, DEEP[i % 7] - Math.abs(x) * 0.15);
+        const cols = Math.min(3, n), rows = Math.ceil(n / cols);
+        const row = Math.floor(i / cols), col = i % cols;
+        const count = Math.min(cols, n - row * cols);
+        const x = (col - (count - 1) / 2) * 300 + f.jx * 12;
+        const y = 260 + vh / 2 + (rows > 1 ? (0.5 - row) * 150 : 0);
+        const z = (row - (rows - 1) / 2) * 190;
+        return V(x, y, z);
       }
-      const th = n > 1 ? (i / (n - 1) - 0.5) * 2 * 1.38 : 0;          // narrow screens: an arch over the box
-      const rx = aspect < 0.8 ? 270 : 345, ry = aspect < 0.8 ? 300 : 235;
-      return V(Math.sin(th) * rx + f.jx * 30, 250 + Math.cos(th) * ry + vh / 2 + f.jy * 40, 90 - Math.abs(Math.sin(th)) * 40 + f.jy * 60);
+      // On narrow screens use two columns and staggered rows. A single arch
+      // put neighboring models almost on top of each other in screen space.
+      const cols = Math.min(2, n), rows = Math.ceil(n / cols);
+      const row = Math.floor(i / cols), col = i % cols;
+      const count = Math.min(cols, n - row * cols);
+      const x = (col - (count - 1) / 2) * 210 + f.jx * 8;
+      const y = 220 + vh / 2 + (rows - 1) * 82 - row * 164;
+      const z = (col - (cols - 1) / 2) * 110;
+      return V(x, y, z);
     }
     const easeOutBack = (x) => { const c1 = 1.25, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
     const elastic = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(2, -9 * x) * Math.cos(x * Math.PI * 2.6);

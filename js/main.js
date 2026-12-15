@@ -220,6 +220,19 @@
     const detail = document.getElementById("map-detail");
     const pins = map.querySelectorAll(".pin");
     const routeTabs = document.querySelectorAll(".c-route-tab[data-route-key]");
+    const openTimer = document.getElementById("route-open-countdown");
+    const openDate = document.getElementById("route-open-date");
+    const tickOpenTimer = () => {
+      if (!openTimer) return;
+      const diff = new Date(openTimer.dataset.openAt) - new Date();
+      if (diff <= 0) { openTimer.textContent = "Opening now"; openTimer.setAttribute("aria-label", "The city box is opening now"); return; }
+      const days = Math.floor(diff / 864e5);
+      const hours = Math.floor((diff % 864e5) / 36e5);
+      const minutes = Math.floor((diff % 36e5) / 6e4);
+      const seconds = Math.floor((diff % 6e4) / 1000);
+      openTimer.textContent = `${days}d ${String(hours).padStart(2, "0")}h ${String(minutes).padStart(2, "0")}m ${String(seconds).padStart(2, "0")}s`;
+      openTimer.setAttribute("aria-label", `${days} days, ${hours} hours, ${minutes} minutes and ${seconds} seconds`);
+    };
     const show = (pin) => {
       pins.forEach((p) => p.classList.remove("active"));
       pin.classList.add("active");
@@ -233,10 +246,14 @@
       detail.querySelector("h3").textContent = pin.dataset.city;
       detail.querySelector(".c-journey-description").textContent = pin.dataset.desc;
       detail.querySelector(".c-journey-kicker").textContent = `Box No. ${pin.dataset.box} · ${pin.dataset.month} ${pin.dataset.year}`;
-      const more = detail.querySelector(".md-more");
-      if (more && pin.dataset.href) {
-        more.href = pin.dataset.href;
-        more.textContent = `See ${pin.dataset.city.split(",")[0]} box contents`;
+      if (openTimer && pin.dataset.openAt) {
+        openTimer.dataset.openAt = pin.dataset.openAt;
+        const target = new Date(pin.dataset.openAt);
+        if (openDate) {
+          openDate.dateTime = `${pin.dataset.year}-${String(target.getMonth() + 1).padStart(2, "0")}-01`;
+          openDate.textContent = target.toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+        }
+        tickOpenTimer();
       }
       detail.querySelectorAll(".md-city-photo[data-key]").forEach((photo) => { photo.hidden = photo.dataset.key !== pin.dataset.key; });
       // Draw only the leg leaving this city, so the route reads as a next step
@@ -259,6 +276,8 @@
     setReach();
     narrow.addEventListener("change", setReach);
 
+    tickOpenTimer();
+    if (openTimer) setInterval(tickOpenTimer, 1000);
     pins.forEach((pin) => {
       pin.addEventListener("click", () => show(pin));
       pin.addEventListener("focus", () => show(pin));
