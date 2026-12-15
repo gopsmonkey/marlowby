@@ -2771,7 +2771,7 @@
       setHouse(1);            // the porch stays put; the goods pop up in front of it
       if (dropCam < 1) {
         const e = easeInOut(dropCam);
-        tmp.set(0, carton.position.y + 700, 0);          // lower the balloon and carton in the opening frame, below the sticky header
+        tmp.set(0, carton.position.y + 400, 0);          // lower the balloon and carton in the opening frame, below the sticky header
         camLook.lerp(tmp, 1 - smooth(0.55, 1, dropCam));
         // the camera rides down with it: up in the sky at first, then down past the eaves to the porch
         camPos.lerp(V(0, Math.max(260, carton.position.y - 260), 1750), 1 - e);
