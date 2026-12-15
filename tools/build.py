@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "130"  # bump to make browsers reload css/js
+VER = "157"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -45,7 +45,7 @@ def header(active):
         <a class="logo" href="index.html"><img src="img/mark.svg" alt="" width="40" height="43">{wm()}</a>
         <ul class="nav-links" id="nav-links">
 {items}
-          <li class="drawer-promo"><a href="join.html"><small>Box No. 01 &middot; ships Jan 1</small><strong>Savannah, Georgia</strong><span class="link">Reserve a box</span></a></li>
+          <li class="drawer-promo"><a href="join.html"><small>Box No. 01 &middot; ships Jan 1</small><strong>Savannah, Georgia</strong><span class="link">Save me a box</span></a></li>
         </ul>
         <div class="nav-end">
           <a class="nav-search" href="search.html" aria-label="Search Marlowby"{CUR if active == "search.html" else ""}>
@@ -262,10 +262,13 @@ def shot(name, alt, cls=""):
 CTA = '''    <section class="section section--tight">
       <div class="container">
         <div class="tile tile--navy cta" data-rise>
-          <h2 data-lines><span class="line"><span>Savannah ships</span></span><span class="line"><span>January 1.</span></span></h2>
+          <h2 data-lines><span class="line"><span>The first boxes</span></span><span class="line"><span>are being packed.</span></span></h2>
           <div>
-            <p class="lead">Reserve now and keep the launch price for as long as you stay. Nothing is charged until your first box ships.</p>
-            <a class="btn btn--light" href="join.html">Reserve a box</a>
+            <p class="lead">Join this month and the price you start at is the price you keep. Your card is charged the day your box leaves the shop.</p>
+            <div class="cta-btns">
+              <a class="btn btn--light" href="join.html">Save me a box</a>
+              <a class="btn btn--ghost" href="plans.html#gifts">Send one as a gift</a>
+            </div>
           </div>
         </div>
       </div>
@@ -638,7 +641,7 @@ def open_steps(c, labeled, anon=False):
         {"at": 0.11, "k": "Slit the tape", "t": "Every item is from a local shop.", "d": f"Independent {where} shops, bakers and makers fill every box. Keep the box: they stack."},
         {"at": 0.29, "k": "Lift the flaps", "t": f"Five shops. One city.", "d": (f"Five things from five {where} businesses, plus the field guide." if labeled
                                                                                    else f"Every item comes from an independent {where} shop, plus a field guide.")},
-        {"at": 0.53, "k": "What&rsquo;s inside", "t": "Every maker, named.", "d": "Each maker is paid up front and named on a card in the box. Select an item to read what it is and whose it is."},
+        {"at": 0.53, "k": "Meet the makers", "t": "Every piece has a name on it.", "d": "Select one to read who made it, where their shop is, and why it made the box."},
         {"at": 0.84, "k": "Next month", "t": "Then the city comes out.", "d": "Next month another city takes its place."},
     ]
 
@@ -716,11 +719,16 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
           </div>
           <a class="open-skip" href="#after-open-{c[0]}">Skip the unboxing</a>
         </div>
-        <p class="open-fallback">{"A Marlowby box floats down on a bunch of balloons and lands on a doormat. " if intro else ""}A Marlowby box being opened: the paper tape is slit, the flaps fold back, the tissue parts, the goods inside come up one at a time, and then the skyline of {gone} rises out of the box.</p>
+        <p class="open-fallback">{"A Marlowby box floats down under a striped hot air balloon, trailing a flag for every city on the route, and lands on the front porch, by the door. " if intro else ""}A Marlowby box being opened: the paper tape is slit, the flaps fold back, the tissue parts, the goods inside come up one at a time, and then the skyline of {gone} rises out of the box.</p>
       </div>
       <span id="after-open-{c[0]}" class="open-after" tabindex="-1"></span>
     </section>'''
 
+
+PROMO_ITEMS = [("praline", "Benne pralines"), ("sauce", "Pepper sauce"), ("candle", "Saltmarsh candle"),
+               ("grits", "Stone-ground grits"), ("coaster", "Sweetgrass coaster")]
+PROMO_NAMES = ", ".join(n for _, n in PROMO_ITEMS) + " and the field guide"
+PROMO_GOODS = "\n".join(f'                <li style="--i:{i}" data-name="{n}">{item_img(k, "")}</li>' for i, (k, n) in enumerate(PROMO_ITEMS))
 
 HERO_INTRO = f'''
           <div class="open-intro">
@@ -729,10 +737,14 @@ HERO_INTRO = f'''
               <p class="oi-lead">Every month, one U.S. city in a box, filled by its independent shops and makers. Keep the boxes. They stack.</p>
             </div>
             <aside class="promo oi-promo" aria-label="First box">
-              <span class="pill pill--amber">Ships Jan 1, 2027</span>
-              <p class="promo-title">Box No. 01 opens in the scroll below.</p>
-              <a class="btn btn--light btn--block" href="join.html">Reserve a box</a>
-              <a class="promo-gift link" href="join.html?gift=1">or send one as a gift</a>
+              <p class="promo-k"><span class="promo-live" aria-hidden="true"></span>Box No. 01 &middot; ships Jan 1</p>
+              <ul class="promo-goods" aria-label="In the first box: {PROMO_NAMES}">
+{PROMO_GOODS}
+                <li class="pg-more" aria-hidden="true">+1</li>
+              </ul>
+              <p class="promo-title">Five local shops are filling the first box right now.</p>
+              <a class="btn btn--primary btn--block" href="join.html">Save me a January box</a>
+              <a class="promo-gift link" href="join.html?gift=1">or put someone else&rsquo;s name on it</a>
             </aside>
           </div>'''
 
@@ -781,28 +793,40 @@ home = f'''{open_zone(CITIES[0], "", "", "This month&rsquo;s city is", hid="hero
       </div>
     </section>
 
-    <section class="section section--tight" aria-labelledby="how-title">
-      <div class="container feature-grid">
-        <div class="tile tile--sky big" data-rise>
-          <h2 id="how-title" data-lines>{lines("How it works")}</h2>
-          <ol class="steps-big">
-            <li><div><strong>Pick a size</strong>Postcard, Neighborhood or Grand Tour. Pay monthly, or yearly for 15% off.</div></li>
-            <li><div><strong>We go to the city</strong>Our team spends weeks with local shops and buys their goods at fair prices, paid up front.</div></li>
-            <li><div><strong>Your box ships on the 1st</strong>The city is revealed on the 20th of the month before. Skip any month by the 15th.</div></li>
-            <li><div><strong>Open it up</strong>Each box comes with a field guide, a fold-out map and the story behind every item.</div></li>
-          </ol>
-          <a class="btn btn--primary" href="how-it-works.html">More about the box</a>
+    <section class="section how2" aria-labelledby="how-title">
+      <div class="container">
+        <div class="how2-head">
+          <h2 id="how-title" data-lines>{lines("How a month", "<em>comes together.</em>")}</h2>
+          <a class="link-more" href="how-it-works.html">The whole process <span aria-hidden="true">&rarr;</span></a>
         </div>
-        <div class="stack" data-rise-group>
-          <a class="tile tile--amber mini" href="plans.html#gifts">
-            <div><h3>Give it as a gift</h3><p>3, 6 or 12 months, paid once. Gift plans never renew on their own.</p><span class="link">Gift plans</span></div>
-            {shot("stack", "")}
-          </a>
-          <a class="tile tile--cream mini" href="cities.html">
-            <div><h3>See the 2027 route</h3><p>Savannah first, then Santa Fe, Detroit and Portland, Maine.</p><span class="link">Box calendar</span></div>
-            {mini_map()}
-          </a>
-        </div>
+        <ol class="how2-steps" data-rise-group>
+          <li>
+            <figure class="how2-coin">{shot("neighborhood", "")}<figcaption>Any time</figcaption></figure>
+            <h3><span class="how2-n">1</span>Pick a size</h3>
+            <p>Postcard, Neighborhood or Grand Tour. Monthly, or yearly for 15% off.</p>
+          </li>
+          <li>
+            <figure class="how2-coin">{skyline_img("sav", "")}<figcaption>Weeks before</figcaption></figure>
+            <h3><span class="how2-n">2</span>We go to the city</h3>
+            <p>We spend weeks with local shops and pay them in full before anything ships.</p>
+          </li>
+          <li>
+            <figure class="how2-coin">{shot("grandtour-b", "")}<figcaption>The 1st</figcaption></figure>
+            <h3><span class="how2-n">3</span>Every box ships at once</h3>
+            <p>The city is named on the 20th. Skip a month by the 15th if you need to.</p>
+          </li>
+          <li>
+            <figure class="how2-coin">{item_img("guide", "")}<figcaption>At your door</figcaption></figure>
+            <h3><span class="how2-n">4</span>Open it up</h3>
+            <p>A field guide, a fold-out map and a card from every maker come with it.</p>
+          </li>
+        </ol>
+        <ul class="how2-incl" data-rise aria-label="In every box">
+          <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" stroke-dasharray="2.2 2.6"/><path d="M10 13h12l-1.2 9.5H11.2zM13 13v-1.6a3 3 0 0 1 6 0V13"/></svg>Five goods from five local shops</li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" stroke-dasharray="2.2 2.6"/><path d="M9.5 11.5c2.4-.9 4.6-.9 6.5.6 1.9-1.5 4.1-1.5 6.5-.6v10c-2.4-.9-4.6-.9-6.5.6-1.9-1.5-4.1-1.5-6.5-.6zM16 12.1v10.5"/></svg>A field guide written with locals</li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" stroke-dasharray="2.2 2.6"/><path d="M9 11.5l4.5-1.5 5 1.5 4.5-1.5v10.5l-4.5 1.5-5-1.5L9 22zM13.5 10v10.5M18.5 11.5V22"/></svg>A fold-out map of the shops</li>
+          <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" stroke-dasharray="2.2 2.6"/><path d="M10 11h12v10H10zM13 15h6M13 18h4"/></svg>A card from every maker</li>
+        </ul>
       </div>
     </section>
 
