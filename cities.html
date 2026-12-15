@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2027 Route & Box Calendar | Marlowby</title>
+  <title>Cities on the 2027 Route | Marlowby</title>
   <meta name="description" content="See Marlowby's 2027 city route on an interactive map, preview each month's box and vote for September's city.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
@@ -16,26 +16,25 @@
   <meta property="og:site_name" content="Marlowby">
   <meta property="og:locale" content="en_US">
   <meta property="og:url" content="https://gopsmonkey.github.io/marlowby/cities.html">
-  <meta property="og:title" content="2027 Route &amp; Box Calendar | Marlowby">
+  <meta property="og:title" content="Cities on the 2027 Route | Marlowby">
   <meta property="og:description" content="See Marlowby&#x27;s 2027 city route on an interactive map, preview each month&#x27;s box and vote for September&#x27;s city.">
   <meta property="og:image" content="https://gopsmonkey.github.io/marlowby/img/social-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="The Marlowby logo on a blue sky, with the line: a new U.S. city in a box, every month.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="2027 Route &amp; Box Calendar | Marlowby">
+  <meta name="twitter:title" content="Cities on the 2027 Route | Marlowby">
   <meta name="twitter:description" content="See Marlowby&#x27;s 2027 city route on an interactive map, preview each month&#x27;s box and vote for September&#x27;s city.">
   <meta name="twitter:image" content="https://gopsmonkey.github.io/marlowby/img/social-card.png">
   <meta name="robots" content="index, follow">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://gopsmonkey.github.io/marlowby/"},{"@type":"ListItem","position":2,"name":"Cities","item":"https://gopsmonkey.github.io/marlowby/cities.html"}]}</script>
   <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="vendor/fonts/InstrumentSerif-latin-9.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/Fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="css/styles.css?v=131">
-  <link rel="stylesheet" href="css/pages.css?v=131">
-  <link rel="stylesheet" href="css/type.css?v=131">
+  <link rel="stylesheet" href="css/styles.css?v=132">
+  <link rel="stylesheet" href="css/pages.css?v=132">
+  <link rel="stylesheet" href="css/type.css?v=132">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -80,7 +79,7 @@
           <p class="c-eyebrow">Marlowby &middot; The 2027 route</p>
           <h1 data-lines><span class="line"><span>Twelve cities.</span></span><span class="line"><span>Twelve boxes.</span></span><span class="line"><span>One <em>a month.</em></span></span></h1>
           <p class="lead" data-rise>This is where Marlowby goes in 2027. Each box is filled by shops from one city and ships on the 1st.</p>
-          <div class="c-actions" data-rise><a class="btn btn--primary" href="join.html">Reserve a box</a><a class="link" href="#calendar">See every month</a></div>
+          <div class="c-actions" data-rise><a class="btn btn--primary" href="join.html">Reserve a box</a><a class="link" href="#journey-title">Explore the route</a></div>
         </div>
         <article class="tile tile--navy c-now" data-rise aria-labelledby="now-title">
           <div class="c-now-top"><span class="pill pill--amber">Box No. 01 &middot; January</span><span class="c-count">Ships in <strong id="countdown" data-launch="2027-01-01T00:00:00">soon</strong></span></div>
@@ -175,7 +174,7 @@
         <div class="c-section-head" data-rise>
           <p class="c-eyebrow">The long way around</p>
           <h2 id="map-title">Follow the route</h2>
-          <p>Select a pin to explore a stop, or browse the calendar below.</p>
+          <p>Select a pin to explore a stop on the route.</p>
         </div>
         <div class="map-card" data-rise>
           <svg class="us-map" viewBox="0 0 930 470" role="group" aria-label="Map of the United States with the 2027 box cities. Select a city to see what is in its box.">
@@ -243,89 +242,6 @@
         </svg>
           <div class="map-legend"><span class="l-now">First box</span><span class="l-soon">Coming in 2027</span><span class="l-vote">Up for a vote</span></div>
         </div>
-      </div>
-    </section>
-
-    <section class="section" id="calendar" aria-labelledby="cal-title">
-      <div class="container">
-        <div class="cal-head">
-          <h2 id="cal-title" data-lines><span class="line"><span>Month by month</span></span></h2>
-          <p class="lead" data-rise>Item lists are early previews. They may change as we sign on makers.</p>
-        </div>
-        <ol class="cal" data-rise-group>
-          <li class="cal-row is-now">
-            <div class="cal-when"><span class="cal-mo">Jan</span><span class="cal-yr">2027</span></div>
-            <div class="cal-city"><h3><a href="city-savannah.html">Savannah</a></h3><p>Georgia &middot; Box No. 01 &middot; <b>First box</b></p></div>
-            <ul class="chips"><li>Lowcountry pralines</li><li>A candle poured by a shop on Broughton Street</li><li>Small-batch hot sauce</li><li>A walking map of the historic squares</li></ul>
-            <div class="cal-img"><img src="img/shots/city-01.webp" alt="The Savannah box" width="960" height="800" decoding="async" loading="lazy"></div>
-          </li>
-          <li class="cal-row">
-            <div class="cal-when"><span class="cal-mo">Feb</span><span class="cal-yr">2027</span></div>
-            <div class="cal-city"><h3><a href="city-santa-fe.html">Santa Fe</a></h3><p>New Mexico &middot; Box No. 02</p></div>
-            <ul class="chips"><li>Red and green chile blends</li><li>A hand-thrown mug from a local studio</li><li>Piñon coffee</li><li>A pass to an online gallery walk on Canyon Road</li></ul>
-            <div class="cal-img"><img src="img/shots/city-02.webp" alt="The Santa Fe box" width="960" height="800" decoding="async" loading="lazy"></div>
-          </li>
-          <li class="cal-row">
-            <div class="cal-when"><span class="cal-mo">Mar</span><span class="cal-yr">2027</span></div>
-            <div class="cal-city"><h3><a href="city-detroit.html">Detroit</a></h3><p>Michigan &middot; Box No. 03</p></div>
-            <ul class="chips"><li>A screen-printed tote</li><li>Small-batch coffee</li><li>A soul-food spice rub</li><li>A playlist picked by neighborhood musicians</li></ul>
-            <div class="cal-img"><img src="img/shots/city-03.webp" alt="The Detroit box" width="960" height="800" decoding="async" loading="lazy"></div>
-          </li>
-          <li class="cal-row">
-            <div class="cal-when"><span class="cal-mo">Apr</span><span class="cal-yr">2027</span></div>
-            <div class="cal-city"><h3><a href="city-portland.html">Portland</a></h3><p>Maine &middot; Box No. 04</p></div>
-            <ul class="chips"><li>Sea-salt caramels</li><li>Wild blueberry jam</li><li>Hand-dyed wool coasters</li><li>A lighthouse trail guide</li></ul>
-            <div class="cal-img"><img src="img/shots/city-04.webp" alt="The Portland box" width="960" height="800" decoding="async" loading="lazy"></div>
-          </li>
-          <li class="cal-row">
-            <div class="cal-when"><span class="cal-mo">May</span><span class="cal-yr">2027</span></div>
-            <div class="cal-city"><h3><a href="city-asheville.html">Asheville</a></h3><p>North Carolina &middot; Box No. 05</p></div>
-            <ul class="chips"><li>Wildflower honey</li><li>A hand-forged bottle opener</li><li>Herbal tea from a mountain farm</li><li>A trail map</li></ul>
-            <div class="cal-img"><img src="img/shots/city-05.webp" alt="The Asheville box" width="960" height="800" decoding="async" loading="lazy"></div>
-          </li>
-          <li class="cal-row">
-            <div class="cal-when"><span class="cal-mo">Jun</span><span class="cal-yr">2027</span></div>
-            <div class="cal-city"><h3><a href="city-tucson.html">Tucson</a></h3><p>Arizona &middot; Box No. 06</p></div>
-            <ul class="chips"><li>Mesquite cookie mix</li><li>Prickly-pear syrup</li><li>A beaded keychain by a local artist</li><li>A stargazing guide</li></ul>
-            <div class="cal-img"><img src="img/shots/city-06.webp" alt="The Tucson box" width="960" height="800" decoding="async" loading="lazy"></div>
-          </li>
-          <li class="cal-row">
-            <div class="cal-when"><span class="cal-mo">Jul</span><span class="cal-yr">2027</span></div>
-            <div class="cal-city"><h3><a href="city-minneapolis.html">Minneapolis</a></h3><p>Minnesota &middot; Box No. 07</p></div>
-            <ul class="chips"><li>Wild rice soup mix</li><li>A lake-life enamel pin</li><li>Cardamom cookies</li><li>A Chain of Lakes bike map</li></ul>
-            <div class="cal-img"><img src="img/shots/city-07.webp" alt="The Minneapolis box" width="960" height="800" decoding="async" loading="lazy"></div>
-          </li>
-          <li class="cal-row">
-            <div class="cal-when"><span class="cal-mo">Aug</span><span class="cal-yr">2027</span></div>
-            <div class="cal-city"><h3><a href="city-boise.html">Boise</a></h3><p>Idaho &middot; Box No. 08</p></div>
-            <ul class="chips"><li>Huckleberry chocolate</li><li>A river-float field guide</li><li>Locally roasted coffee</li><li>A leather bookmark</li></ul>
-            <div class="cal-img"><img src="img/shots/city-08.webp" alt="The Boise box" width="960" height="800" decoding="async" loading="lazy"></div>
-          </li>
-          <li class="cal-row cal-row--vote">
-            <div class="cal-when"><span class="cal-mo">Sep</span><span class="cal-yr">2027</span></div>
-            <div class="cal-city"><h3>Your pick</h3><p>Members&rsquo; vote &middot; Box No. 09</p></div>
-            <ul class="chips"><li>New Orleans</li><li>Kansas City</li><li>Burlington</li><li>San Antonio</li></ul>
-            <div class="cal-img"><a class="cal-vote" href="#vote-title" aria-label="Vote for September&rsquo;s city"><span aria-hidden="true">?</span></a></div>
-          </li>
-          <li class="cal-row">
-            <div class="cal-when"><span class="cal-mo">Oct</span><span class="cal-yr">2027</span></div>
-            <div class="cal-city"><h3><a href="city-hood-river.html">Hood River</a></h3><p>Oregon &middot; Box No. 10</p></div>
-            <ul class="chips"><li>Pear butter from a Columbia Gorge orchard</li><li>Dried-apple chips</li><li>A hand-turned maple spoon</li><li>A fruit-loop trail map</li></ul>
-            <div class="cal-img"><img src="img/shots/city-10.webp" alt="The Hood River box" width="960" height="800" decoding="async" loading="lazy"></div>
-          </li>
-          <li class="cal-row">
-            <div class="cal-when"><span class="cal-mo">Nov</span><span class="cal-yr">2027</span></div>
-            <div class="cal-city"><h3><a href="city-louisville.html">Louisville</a></h3><p>Kentucky &middot; Box No. 11</p></div>
-            <ul class="chips"><li>Modjeska caramels from a candy maker on Frankfort Avenue</li><li>A Benedictine spread mix</li><li>A stoneware mug</li><li>A shotgun-house postcard set</li></ul>
-            <div class="cal-img"><img src="img/shots/city-11.webp" alt="The Louisville box" width="960" height="800" decoding="async" loading="lazy"></div>
-          </li>
-          <li class="cal-row">
-            <div class="cal-when"><span class="cal-mo">Dec</span><span class="cal-yr">2027</span></div>
-            <div class="cal-city"><h3><a href="city-lancaster.html">Lancaster</a></h3><p>Pennsylvania &middot; Box No. 12</p></div>
-            <ul class="chips"><li>Hand-twisted pretzels from a Lititz bakery</li><li>Apple butter</li><li>A quilt-block pot holder</li><li>A winter market map</li></ul>
-            <div class="cal-img"><img src="img/shots/city-12.webp" alt="The Lancaster box" width="960" height="800" decoding="async" loading="lazy"></div>
-          </li>
-        </ol>
       </div>
     </section>
 
@@ -424,7 +340,7 @@
   <script src="vendor/js/gsap.min.js"></script>
   <script src="vendor/js/ScrollTrigger.min.js"></script>
   <script src="vendor/js/lenis.min.js"></script>
-  <script src="js/main.js?v=131"></script>
-  <script src="js/motion.js?v=131"></script>
+  <script src="js/main.js?v=132"></script>
+  <script src="js/motion.js?v=132"></script>
 </body>
 </html>
