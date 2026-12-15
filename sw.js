@@ -74,6 +74,9 @@ const PRECACHE = [
   "join.html?plan=postcard",
   "js/main.js?v=161",
   "js/motion.js?v=161",
+  "js/scene.js?v=161",
+  "js/skyline-kit.js?v=161",
+  "js/skylines.js?v=161",
   "manifest.webmanifest",
   "plans.html",
   "search-index.json",
@@ -91,9 +94,12 @@ const PRECACHE = [
   "vendor/fonts/InstrumentSerifi-latin-7.woff2",
   "vendor/fonts/InstrumentSerifi-latin-ext-6.woff2",
   "vendor/fonts/fonts.css",
+  "vendor/js/RoomEnvironment.js",
+  "vendor/js/RoundedBoxGeometry.js",
   "vendor/js/ScrollTrigger.min.js",
   "vendor/js/gsap.min.js",
-  "vendor/js/lenis.min.js"
+  "vendor/js/lenis.min.js",
+  "vendor/js/three.min.js"
 ];
 
 self.addEventListener("install", (event) => {
