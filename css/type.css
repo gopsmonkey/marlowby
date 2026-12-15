@@ -1,13 +1,13 @@
 /* ==========================================================
    Type rules (loaded last on every page). Kept strict:
-   Fredoka – rounded display headings and numerals
+   Instrument Serif – display headings and expressive numerals
    Instrument Sans – all running text, nav, chips, labels
-   Instrument Sans – body copy and supporting text
+   Instrument Serif italic – the accent phrase and rotating hero city
    DM Mono – only tiny tags: pills, ticker, product tags, dates
    ========================================================== */
 h1, h2, h3, h4 {
-  font-family: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
-  font-weight: 500;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
   letter-spacing: -.01em;
 }
 .wm { font-family: "Gabarito", "Arial Rounded MT Bold", system-ui, sans-serif; }
@@ -25,4 +25,4 @@ h1, h2, h3, h4 {
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0;
 }
-.rotator { font-family: var(--serif); font-style: normal; font-weight: 600; font-size: 1.12em; letter-spacing: 0; }
+.rotator { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.12em; letter-spacing: 0; }

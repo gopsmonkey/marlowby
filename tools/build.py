@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "159"  # bump to make browsers reload css/js
+VER = "160"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -180,7 +180,9 @@ def page(filename, title, desc, body, extra_css="", three=False, seo="", robots=
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">{seo_tags(filename, title, desc, seo, robots)}
   <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="vendor/fonts/Fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/InstrumentSerif-latin-9.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{FONTS}">
   <link rel="stylesheet" href="css/styles.css?v={VER}">{extra_css}
   <link rel="stylesheet" href="css/type.css?v={VER}">
@@ -1908,7 +1910,6 @@ WORKS = [
   "Fuenzalida, Rodrigo, and Jordan Egstad. <em>Instrument Serif</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Instrument+Serif. Accessed 7 Nov. 2026.",
   "GreenSock. <em>GSAP and ScrollTrigger</em>. Version 3.12.5, GreenSock Standard License, gsap.com. Accessed 7 Nov. 2026.",
   "Fuenzalida, Rodrigo, and Jordan Egstad. <em>Instrument Sans</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Instrument+Sans. Accessed 14 Dec. 2026.",
-  "Brandão, Milena, and Hafontia. <em>Fredoka</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Fredoka. Accessed 14 Dec. 2026.",
   "darkroom.engineering. <em>Lenis</em>. Version 1.1.13, MIT License, github.com/darkroomengineering/lenis. Accessed 7 Nov. 2026.",
   "three.js authors. <em>three.js</em>. Release r128, MIT License, threejs.org. Accessed 7 Nov. 2026.",
 ]

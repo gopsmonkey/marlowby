@@ -29,8 +29,8 @@
   --gutter: clamp(16px, 2.2vw, 28px);
   --max: 1320px;
 
-  --display: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
-  --numeric: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --display: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --numeric: "Instrument Serif", Georgia, serif;
   --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -428,11 +428,11 @@ fieldset { border: 0; margin: 0 0 16px; padding: 0; }
 
 /* ==========================================================
    Type mix + gradients (v20)
-   Fredoka = headings and numbers; Instrument Sans = body
+   Gabarito = headings, Instrument Serif italic = one accent phrase
    per heading, DM Mono = dates, prices and small labels.
    ========================================================== */
 :root {
-  --serif: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
   --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --g-navy: #14234f;
   --g-blue: #3360c4;
@@ -445,7 +445,7 @@ fieldset { border: 0; margin: 0 0 16px; padding: 0; }
 
 /* Accent phrase in headings */
 h1 em, h2 em {
-  font-family: var(--serif); font-style: normal; font-weight: 600;
+  font-family: var(--serif); font-style: italic; font-weight: 400;
   font-size: 1.12em; letter-spacing: -.005em; line-height: .9;
   padding: 0 .08em 0 .02em;
   background: var(--g-ink); -webkit-background-clip: text; background-clip: text; color: transparent;
