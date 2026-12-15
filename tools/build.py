@@ -740,20 +740,21 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
     </section>'''
 
 
-home = f'''<section class="home-hero" aria-labelledby="hero-title">
-      <div class="container home-hero-grid">
-        <div class="home-hero-copy">
-          <p class="c-eyebrow">A year of local places</p>
-          <h1 id="hero-title" data-lines>{lines("A new city", "at your door.")}</h1>
-          <p class="lead">Each month, a small box of food, useful things and stories from independent shops in one American city.</p>
-          <div class="c-actions"><a class="btn btn--primary" href="plans.html">Find your box</a><a class="link" href="cities.html">Explore the cities</a></div>
-        </div>
-        <figure class="home-hero-photo">
-          <img src="img/cities/sav.jpg" alt="Forsyth Park fountain in Savannah, the first city on the route" width="800" height="600" fetchpriority="high">
-          <figcaption><span>Box No. 01</span><strong>Savannah, Georgia</strong><a href="credits.html#photo-sav">Photo by Jennifer Morrow &middot; CC BY 2.0</a></figcaption>
-        </figure>
-      </div>
-    </section>
+HERO_INTRO = f'''
+          <div class="open-intro">
+            <div class="oi-copy">
+              <h1 class="sky-title" id="hero-title" data-lines><span class="visually-hidden">A new U.S. city at your door, every month.</span><span aria-hidden="true">{lines("A new city", "at your door:")}<span class="line"><span class="rotator">{ROT}</span></span></span></h1>
+              <p class="oi-lead">Every month, one U.S. city in a box, filled by its independent shops and makers. Keep the boxes. They stack.</p>
+            </div>
+            <aside class="promo oi-promo" aria-label="First box">
+              <p class="promo-k"><span class="promo-live" aria-hidden="true"></span>Box No. 01 &middot; ships Jan 1</p>
+              <figure class="oi-city-photo"><img src="img/cities/sav.jpg" alt="Forsyth Park fountain in Savannah" width="800" height="600"><figcaption>Savannah, Georgia</figcaption></figure>
+              <p class="promo-title">Five local shops are filling the first box right now.</p>
+            </aside>
+          </div>'''
+
+home = f'''{open_zone(CITIES[0], "", "", "This month&rsquo;s city is", hid="hero-title", intro=HERO_INTRO)}
+    <section class="open-buy" aria-label="January box"><div class="container"><a class="open-buy-button" href="join.html">Buy the January box now <span aria-hidden="true">&rarr;</span></a></div></section>
 
 {EXTRA_SHOTS}
     <section class="section section--tight" aria-labelledby="plan-pick-title">
