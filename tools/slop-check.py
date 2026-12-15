@@ -79,21 +79,31 @@ def check_gradient_text():
 
 def check_italic_serif_accent():
     """b3: a short italic serif accent inside an otherwise sans headline.
-    The sources name Instrument Serif specifically as 'placeholder elegance'."""
+    The sources name Instrument Serif specifically as 'placeholder elegance'.
+
+    A short <em> in a heading is only the tell if it actually renders as an
+    italic or in a second family. Emphasis by colour inside one family is the
+    recommended fix, so it must not be reported as the thing it fixed."""
+    styled_italic = False
+    for css in CSS.values():
+        for m in re.finditer(r"([^{}]*\bh[1-6]\b[^{}]*\bem\b[^{}]*)\{([^{}]*)\}", strip_comments(css)):
+            body = m.group(2)
+            if re.search(r"font-style:\s*italic", body) or re.search(r"font-family:[^;]*serif", body):
+                styled_italic = True
+    if not styled_italic:
+        return
     pages = []
     for p, s in HTML.items():
         for m in re.finditer(r"<h[12][^>]*>(.*?)</h[12]>", s, re.S):
-            inner = m.group(1)
-            for em in re.finditer(r"<em[^>]*>(.*?)</em>", inner, re.S):
-                words = len(re.sub(r"<[^>]+>", "", em.group(1)).split())
-                if 0 < words < 4:
+            for em in re.finditer(r"<em[^>]*>(.*?)</em>", m.group(1), re.S):
+                if 0 < len(re.sub(r"<[^>]+>", "", em.group(1)).split()) < 4:
                     pages.append(p)
                     break
     if pages:
-        report("b3", "Short italic accent inside a heading",
-               f"{len(pages)} pages wrap a 1-3 word <em> inside an h1/h2. "
-               "The catalogue names this as the single most reused 'taste' signal of 2025-26.",
-               sorted(set(pages)))
+        report("b3", "Short italic serif accent inside a heading",
+               f"{len(pages)} pages wrap a 1-3 word <em> in an h1/h2 that CSS renders "
+               "italic or in a serif. The catalogue names this the most reused "
+               "'taste' signal of 2025-26.", sorted(set(pages)))
 
 
 def check_eyebrows():
@@ -119,10 +129,15 @@ def check_font_payload():
         return
     all_css = strip_comments("\n".join(CSS.values()))
     for face in sorted(faces):
+        # A face is normally named once, in the custom property that holds it,
+        # and used everywhere through that property. Count the property's uses,
+        # not the literal name, or every correctly tokenised family looks dead.
         uses = len(re.findall(re.escape(face), all_css))
+        for var in re.findall(r"(--[\w-]+):[^;]*" + re.escape(face), all_css):
+            uses += len(re.findall(r"var\(" + re.escape(var) + r"\)", all_css))
         if uses <= 1:
             report("type", f"Typeface '{face}' ships but is barely used",
-                   f"referenced {uses} time(s) in css/. Every page pays to download it.")
+                   f"reachable from {uses} declaration(s) in css/. Every page pays to download it.")
 
 
 # --- (d) copy -------------------------------------------------------------

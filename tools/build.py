@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "180"  # bump to make browsers reload css/js
+VER = "182"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -21,18 +21,21 @@ NAV = [("how-it-works.html", "How it works"), ("plans.html", "Plans"), ("cities.
        ("about.html", "About"), ("faq.html", "FAQ")]
 CUR = ' aria-current="page"'
 
-TICKER_ITEMS = ["Free shipping in the lower 48", "Box No. 01 ships January 1, 2027",
-                "Skip or pause any month", "Every item from an independent local shop", "Gift plans never auto-renew",
-                "Love your first box or your money back"]
+# Three facts, held still. This used to be a marquee looping six facts forever,
+# which clipped mid-word at both edges of every page and ran counter to the NN/g
+# guidance in docs/research/motion-and-scroll.md against decorative looping
+# motion. Three is what fits one line without clipping at 1280px; the third is
+# dropped on phones. They are ordered to answer the questions a subscription
+# shopper asks first: when it comes, what it costs, and how to stop it.
+TICKER_ITEMS = ["Box No. 01 ships January 1, 2027",
+                "Free shipping in the lower 48",
+                "Skip or pause any month"]
 _dot = '<svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>'
-_run = "".join(f"<span>{_dot}{t}</span>" for t in TICKER_ITEMS)
+_facts = "".join(
+    f'<li{" class=\"fact-wide\"" if i == 2 else ""}>{_dot}{t}</li>'
+    for i, t in enumerate(TICKER_ITEMS))
 TICKER = f'''  <div class="ticker">
-    <p class="visually-hidden">{". ".join(TICKER_ITEMS)}.</p>
-    <div class="ticker-track" aria-hidden="true"><div>{_run}</div><div>{_run}</div></div>
-    <button class="ticker-toggle" type="button" aria-pressed="false" aria-label="Pause the scrolling messages">
-      <svg class="tt-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1"/><rect x="9.5" y="3" width="3" height="10" rx="1"/></svg>
-      <svg class="tt-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.4-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5z"/></svg>
-    </button>
+    <ul class="ticker-facts">{_facts}</ul>
   </div>'''
 
 def header(active):
@@ -180,11 +183,8 @@ def page(filename, title, desc, body, extra_css="", three=False, seo="", robots=
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">{seo_tags(filename, title, desc, seo, robots)}
   <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="vendor/fonts/InstrumentSerif-latin-9.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{FONTS}">
   <link rel="stylesheet" href="css/styles.css?v={VER}">{extra_css}
-  <link rel="stylesheet" href="css/type.css?v={VER}">
 </head>
 <body>
 {header(filename)}
@@ -771,7 +771,7 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
           <p class="open-hint" aria-hidden="true"><span class="oh-mouse"><i></i></span>{"Scroll to bring it down" if intro else "Scroll to open the box"}</p>
           <div class="open-caption">
             <p class="open-reveal">
-              <span class="or-ask">{ask}<span class="or-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+              <span class="or-ask">{ask}&hellip;</span>
               <span class="or-city">{c[3]}</span>
             </p>
           </div>
