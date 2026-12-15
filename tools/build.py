@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "177"  # bump to make browsers reload css/js
+VER = "178"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -765,10 +765,6 @@ HERO_INTRO = f'''
               <h1 class="sky-title" id="hero-title" data-lines><span class="visually-hidden">A new U.S. city at your door, every month.</span><span aria-hidden="true">{lines("A new city", "at your door:")}<span class="line"><span class="rotator">{ROT}</span></span></span></h1>
               <p class="oi-lead">Every month, one U.S. city in a box, filled by its independent shops and makers. Keep the boxes. They stack.</p>
             </div>
-            <aside class="promo oi-promo" aria-label="First box">
-              <p class="promo-k"><span class="promo-live" aria-hidden="true"></span>Box No. 01 &middot; ships Jan 1</p>
-              <p class="promo-title">Five local shops are filling the first box right now.</p>
-            </aside>
           </div>'''
 
 home = f'''{open_zone(CITIES[0], "", "", "This month&rsquo;s city is", hid="hero-title", intro=HERO_INTRO)}
