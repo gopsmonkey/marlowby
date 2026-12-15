@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "163"  # bump to make browsers reload css/js
+VER = "164"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -275,6 +275,24 @@ CTA = '''    <section class="section section--tight">
         </div>
       </div>
     </section>'''
+
+
+def _route_truck(i):
+    return f'''<svg class="route-truck" style="--truck-i:{i}" viewBox="0 0 124 58" aria-hidden="true">
+      <rect class="truck-cargo" x="4" y="10" width="71" height="32" rx="2"/>
+      <path class="truck-cab" d="M75 20h19l16 15v7H75z"/>
+      <path class="truck-window" d="M82 24h10l10 10H82z"/>
+      <path class="truck-detail" d="M12 18h54M12 24h54"/>
+      <circle class="truck-wheel" cx="25" cy="44" r="7"/><circle class="truck-wheel" cx="78" cy="44" r="7"/><circle class="truck-wheel" cx="101" cy="44" r="7"/>
+      <circle class="truck-hub" cx="25" cy="44" r="2.5"/><circle class="truck-hub" cx="78" cy="44" r="2.5"/><circle class="truck-hub" cx="101" cy="44" r="2.5"/>
+      <path class="truck-spokes" d="M25 38v12m-6-6h12M78 38v12m-6-6h12M101 38v12m-6-6h12"/>
+      <path class="truck-light" d="M108 36h3"/>
+    </svg>'''
+
+CITY_FLEET = f'''<div class="city-convoy" aria-hidden="true"><span class="city-convoy-caption">Boxes on the road</span><div class="city-road"></div>{"".join(_route_truck(i) for i in range(6))}</div>'''
+CITY_CTA = CTA.replace('<section class="section section--tight">', '<section class="section section--tight city-shipment">', 1).replace(
+    '<span>are being packed.</span>', '<span>are on the move.</span>', 1).replace(
+    '<div class="box-factory" aria-hidden="true"><span class="factory-caption">Packing in Savannah</span><div class="factory-belt"><i></i><i></i><i></i><b></b></div></div>', CITY_FLEET, 1)
 
 # ------------------------------------------------------------------ data
 US_PATH = "12,39 42,28 470,28 476,21 556,46 631,73 651,82 666,136 721,131 755,125 783,100 837,100 873,57 894,62 907,104 857,125 849,143 860,158 837,167 800,179 784,210 775,219 767,244 775,275 738,300 718,312 691,334 684,363 705,429 699,456 677,442 663,408 649,372 622,375 581,363 556,366 560,388 544,384 491,375 473,384 439,410 436,444 403,415 374,374 349,388 326,377 294,338 268,338 225,347 166,325 130,325 108,298 76,287 56,251 46,230 26,194 20,156 16,136 23,78"
@@ -799,52 +817,14 @@ home = f'''{open_zone(CITIES[0], "", "", "This month&rsquo;s city is", hid="hero
       </div>
     </section>
 
-    <section class="section how2" aria-labelledby="how-title">
-      <div class="container">
-        <div class="how2-head">
-          <h2 id="how-title" data-lines>{lines("How a month", "<em>comes together.</em>")}</h2>
-          <a class="link-more" href="how-it-works.html">The whole process <span aria-hidden="true">&rarr;</span></a>
-        </div>
-        <ol class="how2-steps" data-rise-group>
-          <li>
-            <figure class="how2-coin">{shot("neighborhood", "")}<figcaption>Any time</figcaption></figure>
-            <h3><span class="how2-n">1</span>Pick a size</h3>
-            <p>Postcard, Neighborhood or Grand Tour. Monthly, or yearly for 15% off.</p>
-          </li>
-          <li>
-            <figure class="how2-coin">{skyline_img("sav", "")}<figcaption>Weeks before</figcaption></figure>
-            <h3><span class="how2-n">2</span>We go to the city</h3>
-            <p>We spend weeks with local shops and pay them in full before anything ships.</p>
-          </li>
-          <li>
-            <figure class="how2-coin">{shot("grandtour-b", "")}<figcaption>The 1st</figcaption></figure>
-            <h3><span class="how2-n">3</span>Every box ships at once</h3>
-            <p>The city is named on the 20th. Skip a month by the 15th if you need to.</p>
-          </li>
-          <li>
-            <figure class="how2-coin">{item_img("guide", "")}<figcaption>At your door</figcaption></figure>
-            <h3><span class="how2-n">4</span>Open it up</h3>
-            <p>A field guide, a fold-out map and a card from every maker come with it.</p>
-          </li>
-        </ol>
-        <ul class="how2-incl" data-rise aria-label="In every box">
-          <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" stroke-dasharray="2.2 2.6"/><path d="M10 13h12l-1.2 9.5H11.2zM13 13v-1.6a3 3 0 0 1 6 0V13"/></svg>Five goods from five local shops</li>
-          <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" stroke-dasharray="2.2 2.6"/><path d="M9.5 11.5c2.4-.9 4.6-.9 6.5.6 1.9-1.5 4.1-1.5 6.5-.6v10c-2.4-.9-4.6-.9-6.5.6-1.9-1.5-4.1-1.5-6.5-.6zM16 12.1v10.5"/></svg>A field guide written with locals</li>
-          <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" stroke-dasharray="2.2 2.6"/><path d="M9 11.5l4.5-1.5 5 1.5 4.5-1.5v10.5l-4.5 1.5-5-1.5L9 22zM13.5 10v10.5M18.5 11.5V22"/></svg>A fold-out map of the shops</li>
-          <li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" stroke-dasharray="2.2 2.6"/><path d="M10 11h12v10H10zM13 15h6M13 18h4"/></svg>A card from every maker</li>
-        </ul>
+    <section class="section section--tight home-pathways" aria-label="Explore Marlowby">
+      <div class="container home-path-links">
+        <a class="btn-mega" href="how-it-works.html">See how it works <span aria-hidden="true">&rarr;</span></a>
+        <a class="btn-mega" href="cities.html">Explore the cities <span aria-hidden="true">&rarr;</span></a>
       </div>
     </section>
 
-    <section class="section home-cities-cta" aria-labelledby="cities-cta-title">
-      <div class="container tile tile--sky home-cities-cta-card">
-        <div><p class="c-eyebrow">A year of local places</p><h2 id="cities-cta-title">Eleven cities.<br>One good reason to roam.</h2>
-          <p class="lead">Meet the places, shops and makers behind every Marlowby box.</p></div>
-        <a class="btn btn--primary" href="cities.html">Explore the cities <span aria-hidden="true">&rarr;</span></a>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="real-title">
+    <section class="section home-truth" aria-labelledby="real-title">
       <div class="container real-grid">
         <div>
           <h2 id="real-title" data-lines>{lines("What&rsquo;s real", "<em>and what isn&rsquo;t.</em>")}</h2>
@@ -1020,7 +1000,7 @@ PLAN_SAME = '''<ul class="same-list" data-rise>
         </ul>'''
 CTA_PLANS = CTA.replace(
     '<div class="tile tile--navy cta" data-rise>',
-    '<div class="tile tile--navy cta cta--plans" data-rise><div class="dispatch-plane" aria-hidden="true"><span></span><svg viewBox="0 0 64 40"><path d="M2 21 60 2 43 37 31 25 21 32 23 22 2 21Z"/><path d="m23 22 37-20-29 23"/></svg></div>'
+    '<div class="tile tile--navy cta cta--plans" data-rise><div class="dispatch-plane" aria-hidden="true"><span></span><svg viewBox="0 0 120 56"><path d="M116 28 78 19 61 2 50 3 58 19 28 16 18 9 11 9 16 20 3 25 3 31 16 36 11 47 18 47 28 40 58 37 50 53 61 54 78 37Z"/><path d="M91 27h12"/></svg></div>'
 )
 
 plans = f'''{page_head(("One city.", "Three ways in."), "Choose how much of each place you want to bring home. Every plan follows the same route, with a different-sized box.", aside=PLAN_SAME)}
@@ -1330,7 +1310,7 @@ cities = f'''<div class="city-route-page">
       </div>
     </section>
 
-{CTA}
+{CITY_CTA}
 </div>'''
 page("cities.html", "Cities on the 2027 Route | Marlowby",
      "See Marlowby's 2027 city route on an interactive map, preview each month's box and vote for September's city.", cities,
