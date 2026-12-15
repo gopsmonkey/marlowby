@@ -748,7 +748,6 @@ HERO_INTRO = f'''
             </div>
             <aside class="promo oi-promo" aria-label="First box">
               <p class="promo-k"><span class="promo-live" aria-hidden="true"></span>Box No. 01 &middot; ships Jan 1</p>
-              <figure class="oi-city-photo"><img src="img/cities/sav.jpg" alt="Forsyth Park fountain in Savannah" width="800" height="600"><figcaption>Savannah, Georgia</figcaption></figure>
               <p class="promo-title">Five local shops are filling the first box right now.</p>
             </aside>
           </div>'''
