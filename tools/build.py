@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "178"  # bump to make browsers reload css/js
+VER = "179"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -285,7 +285,6 @@ def _route_truck(i):
       <path class="truck-detail" d="M12 18h54M12 24h54"/>
       <circle class="truck-wheel" cx="25" cy="44" r="7"/><circle class="truck-wheel" cx="78" cy="44" r="7"/><circle class="truck-wheel" cx="101" cy="44" r="7"/>
       <circle class="truck-hub" cx="25" cy="44" r="2.5"/><circle class="truck-hub" cx="78" cy="44" r="2.5"/><circle class="truck-hub" cx="101" cy="44" r="2.5"/>
-      <path class="truck-spokes" d="M25 38v12m-6-6h12M78 38v12m-6-6h12M101 38v12m-6-6h12"/>
       <path class="truck-light" d="M108 36h3"/>
     </svg>'''
 
@@ -295,7 +294,7 @@ CITY_CTA = CTA.replace('<section class="section section--tight">', '<section cla
     '<div class="box-factory" aria-hidden="true"><span class="factory-caption">Packing in Savannah</span><div class="factory-belt"><i></i><i></i><i></i><b></b></div></div>', CITY_FLEET, 1)
 
 # ------------------------------------------------------------------ data
-US_PATH = "12,39 42,28 470,28 476,21 556,46 631,73 651,82 666,136 721,131 755,125 783,100 837,100 873,57 894,62 907,104 857,125 849,143 860,158 837,167 800,179 784,210 775,219 767,244 775,275 738,300 718,312 691,334 684,363 705,429 699,456 677,442 663,408 649,372 622,375 581,363 556,366 560,388 544,384 491,375 473,384 439,410 436,444 403,415 374,374 349,388 326,377 294,338 268,338 225,347 166,325 130,325 108,298 76,287 56,251 46,230 26,194 20,156 16,136 23,78"
+US_PATH = "M 59 66 C 78 50 103 43 137 43 L 444 43 C 456 42 462 31 474 31 C 487 33 495 45 510 49 L 548 53 C 567 58 582 67 602 70 L 638 77 C 650 80 663 87 672 96 L 682 111 L 712 110 L 744 104 C 759 102 769 91 783 88 L 810 88 C 820 80 834 63 846 57 C 860 51 875 55 884 66 C 897 79 902 95 897 109 L 885 123 L 870 135 L 875 151 C 879 162 870 172 857 178 L 835 187 C 822 194 815 208 810 222 L 802 242 L 793 255 L 796 271 C 794 282 784 289 773 296 L 759 306 C 751 319 746 331 748 346 L 758 374 C 764 390 771 408 765 420 C 760 430 750 429 742 421 C 731 409 727 392 718 376 L 701 346 C 691 329 676 319 659 313 L 638 306 L 620 312 L 599 305 L 578 313 L 557 306 L 536 302 L 522 311 L 502 306 L 485 313 L 467 306 L 450 303 L 435 316 L 418 331 L 403 343 L 391 345 L 379 333 L 366 316 L 353 310 L 340 322 L 325 320 L 311 305 L 295 296 L 277 297 L 259 305 L 242 312 L 225 308 L 207 300 L 192 288 L 177 280 L 164 268 L 149 263 L 137 248 L 122 237 L 114 220 L 101 211 L 94 194 L 82 184 L 77 167 L 65 150 L 64 132 L 57 114 L 60 96 L 53 81 Z"
 
 CITIES = [  # key, x, y, city, month, year, status, desc
   ("sav", 688, 332, "Savannah, Georgia", "Jan", "2027", "now", "Lowcountry pralines, a candle poured by a shop on Broughton Street, small-batch hot sauce and a walking map of the historic squares."),
@@ -318,22 +317,47 @@ def us_map():
     for k, x, y, city, mo, yr, status, desc in CITIES:
         color = "#F7B731" if status == "now" else "#3F6FD1"
         open_at = f"{yr}-{_MONTHS.index(mo) + 1:02d}-01T00:00:00"
-        pins.append(f'''          <g class="pin{" active" if status == "now" else ""}" data-key="{k}" data-box="{_MONTHS.index(mo) + 1:02d}" tabindex="0" role="button" aria-label="{city}, {mo} {yr} box" data-city="{city}" data-month="{mo}" data-year="{yr}" data-desc="{H.escape(desc)}" data-open-at="{open_at}">
-            <circle class="pin-hit" cx="{x}" cy="{y - 8}" r="22" fill="transparent"/>
-            <circle class="dot" cx="{x}" cy="{y}" r="10" fill="{color}" stroke="#14234F" stroke-width="3"/>
-            <text x="{x}" y="{y - 20}" text-anchor="middle" font-family="'Instrument Sans', sans-serif" font-size="15" font-weight="600" fill="#14234F"><tspan class="pin-no" fill="#5B6585" font-size="12">{_MONTHS.index(mo) + 1:02d}</tspan> {city.split(",")[0]}</text>
+        number = _MONTHS.index(mo) + 1
+        pins.append(f'''          <g class="pin{" active" if status == "now" else ""}" data-key="{k}" data-box="{number:02d}" tabindex="0" role="button" aria-label="{city}, {mo} {yr} box" data-city="{city}" data-month="{mo}" data-year="{yr}" data-desc="{H.escape(desc)}" data-open-at="{open_at}">
+            <circle class="pin-hit" cx="{x}" cy="{y}" r="25" fill="transparent"/>
+            <circle class="dot-ring" cx="{x}" cy="{y}" r="14"/>
+            <circle class="dot" cx="{x}" cy="{y}" r="9" fill="{color}"/>
+            <text class="pin-number" x="{x}" y="{y + 3}" text-anchor="middle">{number:02d}</text>
+            <text class="pin-label" x="{x}" y="{y - 22}" text-anchor="middle">{city.split(",")[0]}</text>
           </g>''')
     for k, x, y, city, _ in VOTES:
         pins.append(f'          <circle class="pin-vote" cx="{x}" cy="{y}" r="8" fill="#fff" stroke="#5B6585" stroke-width="2.5" stroke-dasharray="4 3" aria-hidden="true"><title>{city} &#8211; up for the September vote</title></circle>')
-    return f'''<svg class="us-map" viewBox="0 0 930 470" role="group" aria-label="Map of the United States with the 2027 box cities. Select a city to see what is in its box.">
-          <polygon points="{US_PATH}" fill="#E4EDFB" stroke="#AFCBF3" stroke-width="3" stroke-linejoin="round"/>
+    return f'''<svg class="us-map" viewBox="0 0 930 470" role="group" aria-label="Illustrated 2027 Marlowby route map. Select a numbered stop to see that city's box.">
+          <defs>
+            <linearGradient id="route-ocean" x2="0" y2="1"><stop stop-color="#e9f1fb"/><stop offset="1" stop-color="#dce8f6"/></linearGradient>
+            <linearGradient id="route-land" x2=".8" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#f2e5cf"/></linearGradient>
+            <filter id="route-shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#233966" flood-opacity=".16"/></filter>
+            <clipPath id="route-land-clip"><path d="{US_PATH}"/></clipPath>
+          </defs>
+          <rect class="map-field" x="4" y="4" width="922" height="462" rx="18" fill="url(#route-ocean)"/>
+          <g class="map-grid" aria-hidden="true"><path d="M 20 112 H 910 M 20 207 H 910 M 20 302 H 910 M 20 397 H 910"/><path d="M 210 15 V 455 M 400 15 V 455 M 590 15 V 455 M 780 15 V 455"/></g>
+          <path class="map-land-shadow" d="{US_PATH}" transform="translate(0 7)"/>
+          <path class="map-land" d="{US_PATH}" filter="url(#route-shadow)"/>
+          <g class="map-relief" clip-path="url(#route-land-clip)" aria-hidden="true">
+            <path d="M 70 120 C 160 78 230 142 315 108 S 478 76 565 116 S 720 146 874 102"/>
+            <path d="M 55 145 C 150 104 230 170 320 136 S 475 102 564 142 S 735 169 884 127"/>
+            <path d="M 50 170 C 145 130 232 194 325 164 S 477 128 568 169 S 743 194 891 151"/>
+            <path d="M 70 220 C 180 176 275 243 365 208 S 530 181 612 220 S 752 242 854 208"/>
+            <path d="M 82 246 C 190 204 285 270 374 235 S 538 207 620 246 S 756 270 844 236"/>
+            <path d="M 120 302 C 215 266 310 320 402 291 S 554 266 634 301 S 744 318 814 294"/>
+            <path d="M 173 340 C 248 315 322 360 399 335 S 544 310 610 342 S 700 354 765 337"/>
+            <path d="M 228 110 C 242 180 222 234 248 300 M 392 52 C 412 121 385 199 410 272 M 544 60 C 565 128 542 196 565 270 M 684 108 C 700 160 682 211 707 267"/>
+          </g>
+          <g class="map-borders" clip-path="url(#route-land-clip)" aria-hidden="true"><path d="M 146 46 V 254 M 201 45 V 283 M 252 44 V 295 M 302 43 V 293 M 352 43 V 308 M 404 43 V 318 M 456 45 V 303 M 507 49 V 306 M 558 55 V 309 M 608 70 V 308 M 657 83 V 315 M 704 109 V 345 M 756 104 V 312 M 805 88 V 271 M 72 134 H 879 M 83 185 H 839 M 106 238 H 813 M 143 286 H 765 M 221 322 H 700"/></g>
+          <!--ROUTE-->
 {chr(10).join(pins)}
+          <g class="map-compass" transform="translate(874 394)" aria-hidden="true"><circle r="22"/><path d="M0-16 5 0 0 16-5 0Z"/><text y="-27" text-anchor="middle">N</text></g>
         </svg>'''
 
 def mini_map():
-    dots = "".join(f'<circle cx="{x}" cy="{y}" r="{16 if s == "now" else 12}" fill="{"#F7B731" if s == "now" else "#3F6FD1"}" stroke="#14234F" stroke-width="5"/>'
+    dots = "".join(f'<circle cx="{x}" cy="{y}" r="{16 if s == "now" else 11}" fill="{"#F7B731" if s == "now" else "#3F6FD1"}" stroke="#14234F" stroke-width="5" class="{"is-now" if s == "now" else "is-route"}"/>'
                    for _, x, y, _, _, _, s, _ in CITIES)
-    return (f'<svg viewBox="0 0 930 470" aria-hidden="true"><polygon points="{US_PATH}" fill="#fff" stroke="#14234F" '
+    return (f'<svg viewBox="0 0 930 470" aria-hidden="true"><path d="{US_PATH}" fill="#f7f0e3" stroke="#14234F" '
             f'stroke-width="7" stroke-linejoin="round"/>{dots}</svg>')
 
 # Cloud layer for the sky: soft shapes roughened with SVG noise, so they read as clouds, not blobs
@@ -996,7 +1020,7 @@ PLAN_SAME = '''<ul class="same-list" data-rise>
         </ul>'''
 CTA_PLANS = CTA.replace(
     '<div class="tile tile--navy cta" data-rise>',
-    '<div class="tile tile--navy cta cta--plans" data-rise><div class="dispatch-plane" aria-hidden="true"><span></span><svg viewBox="0 0 120 56"><path d="M116 28 78 19 61 2 50 3 58 19 28 16 18 9 11 9 16 20 3 25 3 31 16 36 11 47 18 47 28 40 58 37 50 53 61 54 78 37Z"/><path d="M91 27h12"/></svg></div>'
+    '<div class="tile tile--navy cta cta--plans" data-rise><div class="dispatch-plane" aria-hidden="true"><svg viewBox="0 0 160 72"><path class="plane-wing" d="M69 29 43 5 Q40 3 35 5 L48 29 M69 43 43 67 Q40 69 35 67 L48 43 M29 29 14 17 Q11 15 8 17 L17 30 M29 43 14 55 Q11 57 8 55 L17 42"/><path class="plane-body" d="M10 34 C19 29 34 27 52 27 H123 Q133 27 141 32 L154 34 L154 38 L141 40 Q133 45 123 45 H52 C34 45 19 43 10 38Z"/><path class="plane-window" d="M130 32h7m-11 0h-3m-4 0h-3m-4 0h-3m-4 0h-3m-4 0h-3"/><path class="plane-cockpit" d="M145 34h5"/></svg></div>'
 )
 
 plans = f'''{page_head(("One city.", "Three ways in."), "Choose how much of each place you want to bring home. Every plan follows the same route, with a different-sized box.", aside=PLAN_SAME)}
@@ -1170,14 +1194,11 @@ def route_arcs():
         dist = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
         cx, cy = (x1 + x2) / 2, min(y1, y2) - dist * 0.22
         out.append(f'<path data-arc="{k1}" d="M{x1} {y1} Q{cx:.0f} {cy:.0f} {x2} {y2}"/>')
-    return f'<g class="arcs" fill="none" stroke="#14234F" stroke-width="2.4" stroke-dasharray="3 7" stroke-linecap="round">{"".join(out)}</g>'
+    return f'<g class="arcs" fill="none" aria-hidden="true">{"".join(out)}</g>'
 
 def big_map():
     svg = us_map()
-    svg = svg.replace('stroke-linejoin="round"/>\n', 'stroke-linejoin="round"/>\n          ' + route_arcs() + "\n", 1)
-    for k, *_ in CITIES:
-        pass
-    return svg
+    return svg.replace('<!--ROUTE-->', route_arcs())
 
 sav = CITIES[0]
 detail_imgs = "".join(city_photo_figure(c, i != 0) for i, c in enumerate(CITIES))
