@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "158"  # bump to make browsers reload css/js
+VER = "159"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -180,8 +180,7 @@ def page(filename, title, desc, body, extra_css="", three=False, seo="", robots=
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">{seo_tags(filename, title, desc, seo, robots)}
   <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="vendor/fonts/InstrumentSerif-latin-9.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/fonts/Fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{FONTS}">
   <link rel="stylesheet" href="css/styles.css?v={VER}">{extra_css}
   <link rel="stylesheet" href="css/type.css?v={VER}">
@@ -648,6 +647,19 @@ def open_steps(c, labeled, anon=False):
 
 # credit lines for city photos saved as img/cities/<key>.jpg (printed on the card back)
 CITY_PHOTOS = {"sav": "Photo: Jennifer Morrow, “Forsyth Park Fountain,” CC BY 2.0, cropped."}
+CITY_PHOTO_META = {
+  "sav": ("Forsyth Park Fountain", "Jennifer Morrow", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Forsyth_Park_Fountain_(4351048298).jpg", "img/cities/sav.jpg"),
+  "sf": ("Santa Fe, New Mexico", "MARELBU", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Santa_Fe,_New_Mexico,_USA_-_panoramio_(1).jpg", "img/city-photos/sf.jpg"),
+  "det": ("Downtown Detroit", "David Tansey", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Downtown_Detroit.jpg", "img/city-photos/det.jpg"),
+  "pme": ("Portland Harbor", "RussellStone", "CC BY 4.0", "https://commons.wikimedia.org/wiki/File:Portland_Harbor.jpg", "img/city-photos/pme.jpg"),
+  "ash": ("Downtown Asheville", "mdl70", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Downtown_Asheville.jpg", "img/city-photos/ash.jpg"),
+  "tuc": ("Downtown Tucson", "davidpinter", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Downtown_Tucson,_Arizona_16_-_panoramio.jpg", "img/city-photos/tuc.jpg"),
+  "msp": ("Minneapolis skyline", "Bobak Ha’Eri", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:061707-MPLSskyline.jpg", "img/city-photos/msp.jpg"),
+  "boi": ("Boise, Idaho", "Jyoni Shuler", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Boise,_Idaho.jpg", "img/city-photos/boi.jpg"),
+  "hdr": ("Hood River, Oregon", "Travisthurston", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:HoodRiverOregon.jpg", "img/city-photos/hdr.jpg"),
+  "lou": ("Louisville Downtown", "Aroun Kesavaraj", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Louisville_Downtown.jpg", "img/city-photos/lou.jpg"),
+  "lan": ("Lancaster Pennsylvania downtown", "Randolph Carney", "CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Lancaster_Pennsylvania_downtown.jpg", "img/city-photos/lan.jpg"),
+}
 DROP_END = 0.26   # home page: share of the scroll spent bringing the box down from the sky
 
 def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
@@ -831,20 +843,11 @@ home = f'''{open_zone(CITIES[0], "", "", "This month&rsquo;s city is", hid="hero
       </div>
     </section>
 
-    <section class="section route" aria-labelledby="route-title" data-carousel>
-      <div class="container route-head">
-        <h2 id="route-title" data-lines>{lines("The 2027 route")}</h2>
-        <div class="route-arrows">
-          <button type="button" aria-label="Previous cities"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-          <button type="button" aria-label="More cities"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-        </div>
-      </div>
-      <div class="route-track" role="group" tabindex="0" aria-label="Box cities, January to August 2027">
-{chr(10).join(route_card(i, c) for i, c in enumerate(CITIES))}
-      </div>
-      <div class="container route-foot">
-        <div class="route-progress" aria-hidden="true"><span></span></div>
-        <a class="link" href="cities.html">See the map</a>
+    <section class="section home-cities-cta" aria-labelledby="cities-cta-title">
+      <div class="container tile tile--sky home-cities-cta-card">
+        <div><p class="c-eyebrow">A year of local places</p><h2 id="cities-cta-title">Eleven cities.<br>One good reason to roam.</h2>
+          <p class="lead">Meet the places, shops and makers behind every Marlowby box.</p></div>
+        <a class="btn btn--primary" href="cities.html">Explore the cities <span aria-hidden="true">&rarr;</span></a>
       </div>
     </section>
 
@@ -1216,7 +1219,7 @@ cities = f'''<div class="city-route-page">
           <p class="c-eyebrow">Marlowby &middot; The 2027 route</p>
           <h1 data-lines>{lines("Twelve cities.", "Twelve boxes.", "One <em>a month.</em>")}</h1>
           <p class="lead" data-rise>This is where Marlowby goes in 2027. Each box is filled by shops from one city and ships on the 1st.</p>
-          <div class="c-actions" data-rise><a class="btn btn--primary" href="join.html">Reserve a box</a><a class="link" href="#calendar">See every month</a></div>
+          <div class="c-actions" data-rise><a class="btn btn--primary" href="join.html">Reserve a box</a><a class="link" href="#journey-title">Explore the route</a></div>
         </div>
         <article class="tile tile--navy c-now" data-rise aria-labelledby="now-title">
           <div class="c-now-top"><span class="pill pill--amber">Box No. 01 &middot; January</span><span class="c-count">Ships in <strong id="countdown" data-launch="2027-01-01T00:00:00">soon</strong></span></div>
@@ -1265,24 +1268,12 @@ cities = f'''<div class="city-route-page">
         <div class="c-section-head" data-rise>
           <p class="c-eyebrow">The long way around</p>
           <h2 id="map-title">Follow the route</h2>
-          <p>Select a pin to explore a stop, or browse the calendar below.</p>
+          <p>Select a pin to explore a stop on the route.</p>
         </div>
         <div class="map-card" data-rise>
           {big_map()}
           <div class="map-legend"><span class="l-now">First box</span><span class="l-soon">Coming in 2027</span><span class="l-vote">Up for a vote</span></div>
         </div>
-      </div>
-    </section>
-
-    <section class="section" id="calendar" aria-labelledby="cal-title">
-      <div class="container">
-        <div class="cal-head">
-          <h2 id="cal-title" data-lines>{lines("Month by month")}</h2>
-          <p class="lead" data-rise>Item lists are early previews. They may change as we sign on makers.</p>
-        </div>
-        <ol class="cal" data-rise-group>
-{cal_rows}
-        </ol>
       </div>
     </section>
 
@@ -1305,7 +1296,7 @@ cities = f'''<div class="city-route-page">
 
 {CTA}
 </div>'''
-page("cities.html", "2027 Route & Box Calendar | Marlowby",
+page("cities.html", "Cities on the 2027 Route | Marlowby",
      "See Marlowby's 2027 city route on an interactive map, preview each month's box and vote for September's city.", cities,
      f'\n  <link rel="stylesheet" href="css/pages.css?v={VER}">', three=True,
      seo=crumbs(("Home", "index.html"), ("Cities", "cities.html")))
@@ -1760,6 +1751,7 @@ for _i, _c in enumerate(CITIES):
     _url = city_url(_city)
     _prev, _next = CITIES[_i - 1], CITIES[(_i + 1) % len(CITIES)]
     _items = "".join(f"<li>{it}</li>" for it in city_items(_desc))
+    _photo_title, _photo_author, _photo_license, _photo_url, _photo_path = CITY_PHOTO_META[_k]
     _makers = "\n".join(f'''          <li class="maker"><span class="mk-pin" aria-hidden="true">{PIN}</span><div><h3>{mn}</h3><p>{what} &middot; <span class="muted">{where}</span></p></div></li>'''
                         for mn, what, where in _info["makers"])
     _facts = "\n".join(f"          <li>{f}</li>" for f in _info["facts"])
@@ -1769,12 +1761,13 @@ for _i, _c in enumerate(CITIES):
           <span class="pill pill--amber">Box No. {box_no(_c)} &middot; {_MONTH_NAME[_mo]} {_yr}</span>
           <h1 data-lines>{lines(_name + ",", "<em>" + _state + ".</em>")}</h1>
           <p class="lead" data-rise>{_info["blurb"]}</p>
-          <div class="c-actions" data-rise><a class="btn btn--primary" href="join.html">Reserve a box</a><a class="link" href="cities.html#calendar">See all twelve</a></div>
+          <div class="c-actions" data-rise><a class="btn btn--primary" href="join.html">Reserve a box</a><a class="link" href="cities.html#journey-title">See all twelve</a></div>
         </div>
-        <div class="tile tile--navy c-now city-box">
-          <div class="c-now-img">{city_shot(_i, _c, ' loading="eager" fetchpriority="high"')}</div>
+        <figure class="tile tile--navy city-photo-card">
+          <img src="{_photo_path}" alt="{_photo_title}" width="1400" height="900" fetchpriority="high">
+          <figcaption><span>{_name} in focus</span><a href="credits.html#photo-{_k}">Photo: {_photo_author} &middot; {_photo_license}</a></figcaption>
           <p class="c-count">Ships {_MONTH_NAME[_mo]} 1, {_yr}</p>
-        </div>
+        </figure>
       </div>
     </section>
 
@@ -1869,6 +1862,11 @@ page("search.html", "Search | Marlowby",
 TEAM_NAME = "Marlowby Web Design Team"   # team: replace with your team's registered name before submission
 TEAM = []   # team: fill in to show a roles table, e.g. [("Page layout", "Jane Doe"), ...]
 CC = "<em>Claude Code</em>, {v} version, Anthropic, {d}, claude.com/claude-code."
+def photo_license_url(license):
+    bits = license.removeprefix("CC ").split()
+    kind = "by-sa" if bits[:1] == ["BY-SA"] else "by"
+    version = bits[-1]
+    return f"https://creativecommons.org/licenses/{kind}/{version}/"
 WORKS = [
   # generative AI, in the BPA policy's format
   "“Improve the Marlowby site’s UI, accessibility and functionality to better match the competition prompt” prompt. " + CC.format(v="Claude Opus 5", d="7 Nov. 2026"),
@@ -1903,13 +1901,14 @@ WORKS = [
   "“10 Costly Secrets Subscription Box Companies Hide.” <em>Billshark</em>, www.billshark.com/blogs/10-dirty-secrets-subscription-boxes-dont-want-you-to-know. Accessed 25 Nov. 2026.",
   "<em>Universal Yums</em>, www.universalyums.com. Accessed 14 Nov. 2026.",
   # photographs
-  "Morrow, Jennifer. “Forsyth Park Fountain.” <em>Wikimedia Commons</em>, commons.wikimedia.org/wiki/File:Forsyth_Park_Fountain_(4351048298).jpg. Licensed under CC BY 2.0, creativecommons.org/licenses/by/2.0/; cropped for this site. Accessed 6 Dec. 2026.",
+  *[f'<span id="photo-{k}">{author}. “{title}.” <em>Wikimedia Commons</em>, <a href="{url}">{url}</a>. Licensed under <a href="{photo_license_url(license)}">{license}</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span>' for k, (title, author, license, url, path) in CITY_PHOTO_META.items()],
   # typefaces and code libraries
   "Assis, Leandro, et al. <em>Gabarito</em>. Naipe Foundry, SIL Open Font License, Google Fonts, fonts.google.com/specimen/Gabarito. Accessed 14 Dec. 2026.",
   "Colophon Foundry. <em>DM Mono</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/DM+Mono. Accessed 7 Nov. 2026.",
   "Fuenzalida, Rodrigo, and Jordan Egstad. <em>Instrument Serif</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Instrument+Serif. Accessed 7 Nov. 2026.",
   "GreenSock. <em>GSAP and ScrollTrigger</em>. Version 3.12.5, GreenSock Standard License, gsap.com. Accessed 7 Nov. 2026.",
   "Fuenzalida, Rodrigo, and Jordan Egstad. <em>Instrument Sans</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Instrument+Sans. Accessed 14 Dec. 2026.",
+  "Brandão, Milena, and Hafontia. <em>Fredoka</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Fredoka. Accessed 14 Dec. 2026.",
   "darkroom.engineering. <em>Lenis</em>. Version 1.1.13, MIT License, github.com/darkroomengineering/lenis. Accessed 7 Nov. 2026.",
   "three.js authors. <em>three.js</em>. Release r128, MIT License, threejs.org. Accessed 7 Nov. 2026.",
 ]
@@ -2025,7 +2024,7 @@ notfound = f'''{page_head(("That page took", "a wrong turn."), "We could not fin
             <li><a class="link" href="index.html">Home</a>: the first box and the three sizes</li>
             <li><a class="link" href="how-it-works.html">How it works</a>: city to doorstep, step by step</li>
             <li><a class="link" href="plans.html">Plans</a>: compare Postcard, Neighborhood and Grand Tour</li>
-            <li><a class="link" href="cities.html">Cities</a>: the 2027 route and box calendar</li>
+            <li><a class="link" href="cities.html">Cities</a>: the 2027 route, city previews and September vote</li>
             <li><a class="link" href="guide-savannah.html">Savannah field guide</a>: where Box No. 01 comes from and how to use it</li>
             <li><a class="link" href="faq.html">FAQ</a>: skipping, allergies, shipping and gifts</li>
           </ul>
