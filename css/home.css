@@ -180,7 +180,7 @@
 .route-card.tile--amber { background: var(--amber-soft); }
 .route-card.tile--sky { background: var(--sky-soft); }
 .route-card.tile--cream { background: var(--cream); }
-.route-card img { width: 100%; height: auto; margin: auto 0 0; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.route-card img { width: 110%; max-width: none; height: auto; align-self: center; margin: auto -5% 0; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
 .route-card:hover img { transform: translateY(-6px) rotate(-2deg); }
 .route-card h3 { font-size: clamp(1.7rem, 2.6vw, 2.2rem); margin: 4px 0 0; }
 .r-pill { align-self: flex-start; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .7); font-size: .82rem; font-weight: 600; }

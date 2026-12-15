@@ -17,9 +17,9 @@ The wordmark's "o" is the map pin from the logo, used everywhere the name appear
 
 ## Type
 Four fonts, each with one job. Rules live in `css/type.css` and the mono list in `css/styles.css`.
-- **Gabarito** 700–900: every heading, card title, big number and button. Geometric with softened terminals, which is the logo's lettering without the roundness tipping into a children's book.
-- **Instrument Sans** 400–700: all running text, the nav, chips and form labels. Same designers as the Instrument Serif used for the accent phrases, so the two sit together rather than being an arbitrary pairing.
-- **Instrument Serif** italic, used sparingly: one accent phrase in the page h1s and a few home/cities headings (blue gradient, amber on dark tiles), and the rotating hero city.
+- **Instrument Serif**: display headings and large numerals. Its high-contrast forms add an editorial travel-guide quality and give prices and counts a less generic feel.
+- **Instrument Sans** 400–700: all running text, the nav, chips and form labels. Same designers as Instrument Serif, so the pairing is deliberate.
+- **Gabarito** 700–900: the Marlowby wordmark only, where it echoes the logo lettering.
 - **DM Mono**: only tiny tags (pills, the ticker, product tag and price, calendar year, countdown, journey dates).
 - Gradients: navy tiles use two soft radial glows; blue, amber, sky and cream tiles use gentle linear blends. Page heroes get a faint sky/amber glow. A slow starburst sticker marks the key fact on the Cities and About heroes.
 - No uppercase eyebrow labels and no letter-spaced kickers.
@@ -58,6 +58,7 @@ Only the ideas below were borrowed. No content or assets from those sites were c
 - **Shrinking menu bar**: once you scroll, the white bar narrows to 1040px and gets a deeper shadow.
 - **Cycling hero word**: "A new city at your door:" then the 2027 route cities slide through in amber, one every 2.2 seconds.
 - **Product cards**: an outlined tag and the price sit on the photo. Below them are a small size line and the name, which gets an amber underline on hover.
+- **Plans comparison**: the three box renders align above concise plan summaries; the feature table separates shared benefits from plan-specific additions.
 - **Big pill button**: a full-width amber "Compare all three" button with a hard navy offset shadow that presses down on hover and click.
 - **Explained phrases**: a large statement with dotted-underline phrases. Hovering or focusing one shows a short navy tooltip.
 - **Route carousel**: city cards with a month pill, the city's own rendered box, and a "+" that opens the details with a circle wipe. Below them are a progress line and arrow buttons.
