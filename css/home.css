@@ -544,7 +544,7 @@
    One pinned frame from the top of the page: the box comes down on its
    balloons, lands on the doormat, and is opened, all in the same shot. */
 .open-zone--home { padding: 0; margin-top: -76px; }
-.open-zone--home .open-stage { height: 600vh; margin-top: 0; }
+.open-zone--home .open-stage { height: 660vh; margin-top: 0; }
 .open-intro {
   position: absolute; inset: 0; z-index: 3; pointer-events: none;
   display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 300px); align-items: end; gap: 24px;
@@ -797,3 +797,15 @@
 .open-buy-button span { font: 500 1.7rem/1 var(--body); }
 @media (max-width: 760px) { .open-buy { padding: 18px 0 38px; } .open-buy-button { min-height: 68px; padding: 16px 20px; } }
 @media (prefers-reduced-motion: reduce) { .open-buy-button { transition: none; } }
+
+/* Homepage wayfinding: two clear routes replace the redundant step strip. */
+.home-pathways { background: linear-gradient(180deg, var(--bg) 0%, #eef3fc 18%, #eef3fc 82%, var(--bg) 100%); }
+.home-path-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2.4vw, 30px); }
+.home-path-links .btn-mega { margin: 0; padding: 0 18px; background: var(--g-amber); }
+.home-path-links .btn-mega + .btn-mega { background: var(--g-sky); }
+@media (max-width: 680px) { .home-path-links { grid-template-columns: minmax(0, 1fr); } }
+
+/* Warm background and feathered edges keep the truth section from floating in white. */
+.home-truth { background: linear-gradient(180deg, var(--bg) 0%, #fff5df 15%, #fff0d0 50%, #fff5df 85%, var(--bg) 100%); }
+.home-truth .real-grid { padding: clamp(24px, 4vw, 52px); border-radius: 24px; background: linear-gradient(135deg, #fff8e9, #fce9bd 76%, #f8e0a9); box-shadow: 0 18px 50px rgba(96, 67, 12, .08); }
+.open-buy { background: linear-gradient(180deg, var(--bg) 0%, #eaf2fc 18%, #eaf2fc 82%, var(--bg) 100%); }
