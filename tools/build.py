@@ -175,11 +175,8 @@ def page(filename, title, desc, body, extra_css="", three=False, seo="", robots=
   <link rel="apple-touch-icon" href="img/apple-touch-icon.png">{seo_tags(filename, title, desc, seo, robots)}
   <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="vendor/fonts/InstrumentSerif-latin-9.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="vendor/fonts/InstrumentSerifi-latin-7.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{FONTS}">
   <link rel="stylesheet" href="css/styles.css?v={VER}">{extra_css}
-  <link rel="stylesheet" href="css/type.css?v={VER}">
 </head>
 <body>
 {header(filename)}
@@ -819,7 +816,7 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
           <p class="open-hint" aria-hidden="true"><span class="oh-mouse"><i></i></span>{"Scroll to bring it down" if intro else "Scroll to open the box"}</p>
           <div class="open-caption">
             <p class="open-reveal">
-              <span class="or-ask">{ask}<span class="or-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+              <span class="or-ask">{ask}&hellip;</span>
             </p>
           </div>
           <a class="open-skip" href="#after-open-{c[0]}">Skip the unboxing</a>
