@@ -834,9 +834,9 @@
   });
   blobTex.encoding = THREE.LinearEncoding;
   const PLANS = {
-    postcard: { w: 128, h: 60, d: 100 },
+    postcard: { w: 120, h: 50, d: 90 },
     neighborhood: BOX,
-    grandtour: { w: 178, h: 126, d: 132 },
+    grandtour: { w: 204, h: 148, d: 144 },
   };
   // shared material helper; defined before the early exit below because the
   // box-opening scene on city pages needs it too
@@ -1442,8 +1442,63 @@
     const outSide = mat(tex("side", D, H, (g, w, h) => {
       kraft(g, w, h);
       const tw = W * 0.16 * PS; tape(g, w / 2 - tw / 2, -4, tw, h * 0.3, true);
-      sticker(g, w / 2, h * 0.62, Math.min(w, h) * 0.24, ANON);
     }));
+    // A separate paper disc lets the city mark peel up from the carton instead
+    // of being painted flat into the cardboard texture.
+    const stickerRadius = Math.min(D, H) * 0.24;
+    const stickerMount = new THREE.Group();
+    stickerMount.position.set(W / 2 + 0.8, H * 0.62, 0);
+    stickerMount.rotation.y = Math.PI / 2;
+    carton.add(stickerMount);
+    const stickerCityTex = canvasTexture(`revealed-city-${META.num}`, 512, 512, (g, w, h) => {
+      paper(g, w, h, "#FBF7F0");
+      g.fillStyle = "#F3E9D8"; g.fillRect(0, 0, w, h * 0.69);
+      g.fillStyle = "#1F3272"; g.fillRect(0, h * 0.63, w, h * 0.06);
+      g.fillStyle = "#14234F"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = "800 46px 'Instrument Sans', sans-serif";
+      g.fillText(`${META.city || "A NEW CITY"}`.toUpperCase(), w / 2, h * 0.79, w * 0.88);
+      g.font = "600 25px 'Instrument Sans', sans-serif";
+      g.fillText(`${META.stateName || META.state || ""}`.toUpperCase(), w / 2, h * 0.9);
+    });
+    if (ds.photo) {
+      const stickerPhoto = new Image();
+      stickerPhoto.onload = () => {
+        const c = stickerCityTex.image.getContext("2d"), w = 512, h = 512, img = stickerPhoto;
+        paper(c, w, h, "#FBF7F0");
+        const ih = h * 0.69, scale = Math.max(w / img.naturalWidth, ih / img.naturalHeight);
+        c.save(); c.beginPath(); c.rect(0, 0, w, ih); c.clip();
+        c.drawImage(img, (w - img.naturalWidth * scale) / 2, (ih - img.naturalHeight * scale) / 2, img.naturalWidth * scale, img.naturalHeight * scale); c.restore();
+        c.fillStyle = "#1F3272"; c.fillRect(0, h * 0.63, w, h * 0.06);
+        c.fillStyle = "#14234F"; c.textAlign = "center"; c.textBaseline = "middle";
+        c.font = "800 46px 'Instrument Sans', sans-serif"; c.fillText(`${META.city || "A NEW CITY"}`.toUpperCase(), w / 2, h * 0.79, w * 0.88);
+        c.font = "600 25px 'Instrument Sans', sans-serif"; c.fillText(`${META.stateName || META.state || ""}`.toUpperCase(), w / 2, h * 0.9);
+        stickerCityTex.needsUpdate = true;
+      };
+      stickerPhoto.src = ds.photo;
+    }
+    const stickerBase = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius, 56), new THREE.MeshStandardMaterial({ map: stickerCityTex, roughness: 0.92, side: THREE.DoubleSide }));
+    stickerBase.position.z = 0.25; stickerBase.castShadow = true; stickerMount.add(stickerBase);
+    const stickerCoverTex = canvasTexture(`month-cover-${META.num}`, 512, 512, (g, w, h) => {
+      g.fillStyle = META.accent || C.amber; g.fillRect(0, 0, w, h);
+      g.strokeStyle = "rgba(20,35,79,.28)"; g.lineWidth = 8; g.beginPath(); g.arc(w / 2, h / 2, w * 0.44, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = META.ink || C.navy; g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = "700 34px 'Instrument Sans', sans-serif"; g.fillText("MONTH", w / 2, h * 0.29);
+      g.font = "800 180px Gabarito, sans-serif"; g.fillText(String(META.num).padStart(2, "0"), w / 2, h * 0.58);
+      g.font = "700 24px 'Instrument Sans', sans-serif"; g.fillText("PEEL TO REVEAL", w / 2, h * 0.82);
+    });
+    const stickerHinge = new THREE.Group(); stickerHinge.position.set(0, stickerRadius, 0.75); stickerMount.add(stickerHinge);
+    const stickerCoverMat = new THREE.MeshPhysicalMaterial({ map: stickerCoverTex, roughness: 0.52, clearcoat: 0.34, side: THREE.DoubleSide, transparent: true, depthWrite: false });
+    const stickerCover = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius * 0.99, 56), stickerCoverMat);
+    stickerCover.position.y = -stickerRadius; stickerCover.castShadow = true; stickerHinge.add(stickerCover);
+    const stickerGlimmerMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      uniforms: { uProgress: { value: -1 }, uStrength: { value: 0 } },
+      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
+      fragmentShader: "uniform float uProgress; uniform float uStrength; varying vec2 vUv; void main(){ float d=(vUv.x-uProgress)*9.0; float a=exp(-d*d)*uStrength; gl_FragColor=vec4(vec3(1.0),a); }",
+    });
+    const stickerGlimmer = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius * 0.92, 56), stickerGlimmerMat);
+    stickerGlimmer.position.z = 0.7; stickerMount.add(stickerGlimmer);
+    const cityStickerMotion = { mount: stickerMount, hinge: stickerHinge, cover: stickerCover, coverMat: stickerCoverMat, glimmer: stickerGlimmerMat, radius: stickerRadius };
     const inWall = (len, key) => inside(key, len, H, 0.32);
     const wallZ = (z, outer) => {                     // front / back walls
       const m = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), [edge(H), edge(H), edge(W), edge(W),
@@ -2623,6 +2678,17 @@
       lastNow = now;
       const G = prog, t = now / 1000;
       const o = DROP ? clamp((G - DROP) / (1 - DROP)) : G;   // progress of the unboxing itself
+      const stickerShake = smooth(0.515, 0.535, o) * (1 - smooth(0.56, 0.585, o));
+      const stickerPeel = smooth(0.555, 0.65, o);
+      cityStickerMotion.mount.visible = true;
+      cityStickerMotion.mount.rotation.z = reduce ? 0 : Math.sin(o * 520) * 0.035 * stickerShake;
+      cityStickerMotion.hinge.rotation.x = reduce ? -1.55 * stickerPeel : -1.72 * stickerPeel;
+      cityStickerMotion.hinge.position.y = cityStickerMotion.radius + stickerPeel * cityStickerMotion.radius * 0.14;
+      cityStickerMotion.hinge.position.z = 0.75 + stickerPeel * cityStickerMotion.radius * 0.48;
+      cityStickerMotion.coverMat.opacity = 1 - smooth(0.65, 0.69, o);
+      cityStickerMotion.cover.visible = cityStickerMotion.coverMat.opacity > 0.01;
+      cityStickerMotion.glimmer.uniforms.uProgress.value = lerp(-0.1, 1.1, smooth(0.655, 0.79, o));
+      cityStickerMotion.glimmer.uniforms.uStrength.value = (reduce ? 0 : 0.8) * smooth(0.65, 0.68, o) * (1 - smooth(0.76, 0.82, o));
 
       // 0. home page: the box comes down out of the sky under its hot air balloon
       let dropCam = 1;
@@ -2775,11 +2841,8 @@
         qTilt.setFromEuler(eTilt.set(easeInOut(cardFly) * Math.PI, 0, Math.sin(cardFly * Math.PI) * 0.12));
         card.quaternion.multiply(qTilt);
       }
-      // 3D tilt: lean toward the pointer, quick in, a slow 1s return
-      tilt.x += (tilt.tx - tilt.x) * (tilt.hot ? 0.16 : 0.05);
-      tilt.y += (tilt.ty - tilt.y) * (tilt.hot ? 0.16 : 0.05);
-      qTilt.setFromEuler(eTilt.set(tilt.x, tilt.y, 0));
-      card.quaternion.multiply(qTilt);
+      // The print catches a small pointer-following gloss, while its angle stays
+      // governed by the scroll reveal rather than rotating under the cursor.
       glare.material.uniforms.uAmt.value += ((tilt.hot ? 0.32 : 0) - glare.material.uniforms.uAmt.value) * 0.12;
       glare.material.uniforms.uPos.value.set(tilt.gx, tilt.gy);
       const phase = o >= 0.64 && o < 1 ? "items" : o >= 0.52 && o < 0.64 ? "reveal" : o >= 0.46 && o < 0.52 ? "ask" : "none";
@@ -2828,14 +2891,13 @@
       }
       // a thing you can open should look like one
       sticky.classList.toggle("is-pointing", !!(hot && hot.userData.it && hot.userData.it.name));
-      // the card: 3D tilt toward the pointer, with glare (transitions.dev "3D tilt")
+      // The card keeps the pointer-following gloss without pointer-driven rotation.
       tilt.hot = 0; tilt.tx = 0; tilt.ty = 0;
       if (pointer.inside && !reduce && card.visible && card.scale.x > 1.02) {
         ray.setFromCamera({ x: pointer.nx, y: pointer.ny }, cam);
         const ch = ray.intersectObject(card, false)[0];
         if (ch && ch.uv) {
-          const MAX = 14 * DEG;
-          tilt.hot = 1; tilt.tx = -(ch.uv.y - 0.5) * 2 * MAX; tilt.ty = (ch.uv.x - 0.5) * 2 * MAX;
+          tilt.hot = 1;
           tilt.gx = ch.uv.x; tilt.gy = ch.uv.y;
         }
       }
@@ -3072,10 +3134,10 @@
     blob.rotation.x = -Math.PI / 2; blob.position.y = 0.5; s.add(blob);
 
     const shots = {};
-    const shoot = (dims, yaw, extra) => {
+    const shoot = (dims, yaw, extra, fixedPlanFrame = false) => {
       const b = makeBox(SAVANNAH, dims);
       b.position.y = dims.h / 2; b.rotation.y = yaw * DEG; s.add(b);
-      const dist = 4.1 * Math.max(dims.w, dims.d);           // every box fills its photo the same way
+      const dist = fixedPlanFrame ? 700 : 4.1 * Math.max(dims.w, dims.d);
       cam.position.set(0, dist * 0.3, dist); cam.lookAt(0, dims.h * 0.42, 0);
       blob.scale.set(dims.w * 1.25, dims.d * 1.25, 1); blob.rotation.z = yaw * DEG;
       if (extra) extra.forEach((o) => s.add(o));
@@ -3085,8 +3147,8 @@
       return url;
     };
     Object.entries(PLANS).forEach(([name, dims]) => {
-      shots[name] = shoot(dims, -30);
-      shots[`${name}-b`] = shoot(dims, 52);
+      shots[name] = shoot(dims, -30, null, true);
+      shots[`${name}-b`] = shoot(dims, 52, null, true);
     });
     // A small stack of three boxes, for the tiles
     const a = makeBox(SAVANNAH, PLANS.grandtour); a.position.set(-40, PLANS.grandtour.h / 2, 0); a.rotation.y = -20 * DEG;
