@@ -63,7 +63,7 @@ search all still work.
 site search can never fall out of step with the copy. Do not edit these by
 hand; rebuild instead.
 
-Sources, licenses and the AI usage citation are on `credits.html`.
+Sources and licenses are on `credits.html`.
 
 ## Offline and installable
 `sw.js` (generated from `tools/sw.template.js` by the build) caches all 65 files

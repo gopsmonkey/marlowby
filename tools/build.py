@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H, json, math
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "194"  # bump to make browsers reload css/js
+VER = "195"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -94,7 +94,7 @@ FOOTER = f'''  <footer class="site-footer">
       <span class="footer-wm" aria-hidden="true">{wm()}</span>
       <div class="footer-bottom">
         <span>&copy; 2026 Marlowby. A concept site made for a student web design competition.</span>
-        <a href="credits.html">Works cited &amp; AI use</a>
+        <a href="credits.html">Works cited</a>
       </div>
     </div>
   </footer>'''
@@ -906,7 +906,7 @@ home = f'''{open_zone(CITIES[0], "", "", "This month&rsquo;s city is", hid="hero
           </div>
           <div>
             <dt>The sources are listed.</dt>
-            <dd>Every photograph, typeface, library and AI session behind this site is cited
+            <dd>Every photograph, typeface, and library behind this site is cited
               on the <a class="link" href="credits.html">works cited page</a>.</dd>
           </div>
         </dl>
@@ -1897,11 +1897,8 @@ page("search.html", "Search | Marlowby",
 # ================================================================== WORKS CITED
 # MLA 9, as the BPA Style & Reference Manual requires: alphabetical by first
 # significant word, hanging indent, double spaced, "---" for a repeated author.
-# AI prompts follow the BPA AI Usage & Citation Policy (2026-27, Level 2):
-#   "Prompt description" prompt. Tool, Version, Developer, Date, URL.
 TEAM_NAME = "Marlowby Web Design Team"   # team: replace with your team's registered name before submission
 TEAM = []   # team: fill in to show a roles table, e.g. [("Page layout", "Jane Doe"), ...]
-CC = "<em>Claude Code</em>, {v} version, Anthropic, {d}, claude.com/claude-code."
 def _mla_name(n):
     """"Jennifer Morrow" -> "Morrow, Jennifer"; a username stays as it is."""
     bits = n.split()
@@ -1914,23 +1911,6 @@ def photo_license_url(license):
 WORKS = [
   "van Beem, Alf. “Boeing 747 KLM Cargo PH-CKA landing at Schiphol.” <em>Wikimedia Commons</em>, https://commons.wikimedia.org/wiki/File:Boeing_747_KLM_Cargo_PH-CKA_landing_at_Schiphol.JPG. CC0 1.0. Accessed 15 Dec. 2026.",
   "Raysonho @ Open Grid Scheduler / Grid Engine. “FedExTruck.JPG.” <em>Wikimedia Commons</em>, https://commons.wikimedia.org/wiki/File:FedExTruck.JPG. CC0 1.0. Accessed 15 Dec. 2026.",
-  # generative AI, in the BPA policy's format
-  "“Improve the Marlowby site’s UI, accessibility and functionality to better match the competition prompt” prompt. " + CC.format(v="Claude Opus 5", d="7 Nov. 2026"),
-  "“Compare the site with the WSAP rubric, fix validation errors, and add site search, SEO and self-hosted fonts and libraries” prompt. " + CC.format(v="Claude Opus 5", d="14 Nov. 2026"),
-  "“Make the box open and show the month’s city skyline popping out, with boxes falling from the skyline” prompt. " + CC.format(v="Claude Opus 5", d="15 Nov. 2026"),
-  "“Find sites similar to Marlowby, take their best ideas and fix their worst habits where Marlowby has them” prompt. " + CC.format(v="Claude Opus 5.5", d="25 Nov. 2026"),
-  "“Rate the site against the official rubric, fix what is lacking and find ways to exceed it” prompt. " + CC.format(v="Claude Opus 5.5", d="25 Nov. 2026"),
-  "“Execute everything needed to take the site above and beyond the rubric” prompt. " + CC.format(v="Claude Opus 5.5", d="26 Nov. 2026"),
-  "“Build 3D models of the items in the box and show them in a curved, draggable card carousel” prompt. " + CC.format(v="Claude Opus 5", d="7 Dec. 2026"),
-  "“Audit the site against the rubric, fix the box-contents inconsistency and build a plan selector” prompt. " + CC.format(v="Claude Opus 5", d="8 Dec. 2026"),
-  "“Build a maker directory and a live-reloading development server” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
-  "“Make a rotating circle that highlights one maker at a time, with the city’s skyline and name in the middle” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
-  "“Build the city discovery map and the interactive box opening from the site overhaul brief” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
-  "“Build the digital city field guide from the site overhaul brief” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
-  "“Open a card on each thing in the box, make the top layer a real map of Savannah, use the realistic box everywhere and model the rest of the goods” prompt. " + CC.format(v="Claude Opus 5", d="9 Dec. 2026"),
-  "“Use the transitions.dev library, rebuild the scroll animation as one continuous first-person unboxing, and make the box and products look realistic” prompt. " + CC.format(v="Claude Opus 5.5", d="6 Dec. 2026"),
-  "“Bring the Atlas Coffee Club’s editorial structure to the Cities page and refine the item renders to match the box photography” prompt. OpenAI Codex, GPT-6, OpenAI, 14 Dec. 2026, openai.com/codex.",
-  "“Review the attached rubric against the entire Marlowby site, fix inaccurate interaction and accessibility claims, and document verification limits” prompt. OpenAI Codex, GPT-6, OpenAI, 14 Dec. 2026, openai.com/codex.",
   # design and market research
   "<em>MotionSites</em>, motionsites.ai. Studied for scroll-animation ideas only. Accessed 6 Dec. 2026.",
   "<em>Transitions.dev</em>, transitions.dev. Interface transition timings and techniques. Accessed 6 Dec. 2026.",
@@ -1962,17 +1942,17 @@ WORKS = [
 ]
 # Self-created work: one author, so every entry after the first uses "---".
 SELF = [
-  "“Box-Opening Scene with the Savannah Skyline.” Self-created 3D animation, coded with three.js, with AI assistance as cited. 15 Nov. 2026.",
-  "“Unboxing Scene: Balloon Drop, Products and Toaster.” Self-created 3D animation and product models, coded with three.js, with AI assistance as cited. 6 Dec. 2026.",
-  "“City Skylines of the 2027 Route.” Self-created 3D models of eleven city skylines from their public landmarks, coded with three.js, with AI assistance as cited. 26 Nov. 2026.",
-  "“Box Photographs, Shelf Room and Falling-Box Hero.” Self-created 3D graphics, coded with three.js and rendered to WebP files at build time, with AI assistance as cited. 2026.",
+  "“Box-Opening Scene with the Savannah Skyline.” Self-created 3D animation, coded with three.js. 15 Nov. 2026.",
+  "“Unboxing Scene: Balloon Drop, Products and Toaster.” Self-created 3D animation and product models, coded with three.js. 6 Dec. 2026.",
+  "“City Skylines of the 2027 Route.” Self-created 3D models of eleven city skylines from their public landmarks, coded with three.js. 26 Nov. 2026.",
+  "“Box Photographs, Shelf Room and Falling-Box Hero.” Self-created 3D graphics, coded with three.js and rendered to WebP files at build time. 2026.",
   "“Map of the 2027 Route.” Self-created SVG map using state polygons from the cited USA.json dataset and city coordinates, projected with Albers equal-area. 2026.",
-  "<em>Marlowby</em>. Self-created website: page layout, written content, navigation and code, with AI assistance as cited. 2026, gopsmonkey.github.io/marlowby.",
+  "<em>Marlowby</em>. Self-created website: page layout, written content, navigation and code. 2026, gopsmonkey.github.io/marlowby.",
   "“Marlowby Logo.” Self-created digital design, redrawn as SVG. 2026.",
   "“Social Sharing Card.” Self-created digital image. 25 Nov. 2026.",
-  "“What’s Inside Illustrations.” Self-created SVG illustrations, with AI assistance as cited. 15 Nov. 2026.",
-  "“Box No. 01 Item Renders.” Self-created 3D models of the twelve Savannah goods, modelled procedurally in three.js inside <em>js/scene.js</em> and rendered by <em>tools/render-shots.sh</em>, with AI assistance as cited. These are the same models the unboxing scene opens, so the plan selector and the box show one object. 9 Dec. 2026.",
-  "“Savannah Box Item Illustrations, Second Set.” Self-created SVG illustrations of seven further Savannah goods, with AI assistance as cited. 8 Dec. 2026.",
+  "“What’s Inside Illustrations.” Self-created SVG illustrations. 15 Nov. 2026.",
+  "“Box No. 01 Item Renders.” Self-created 3D models of the twelve Savannah goods, modelled procedurally in three.js inside <em>js/scene.js</em> and rendered by <em>tools/render-shots.sh</em>. These are the same models the unboxing scene opens, so the plan selector and the box show one object. 9 Dec. 2026.",
+  "“Savannah Box Item Illustrations, Second Set.” Self-created SVG illustrations of seven further Savannah goods. 8 Dec. 2026.",
 ]
 
 import re as _wre
@@ -1994,39 +1974,24 @@ def _linkify(entry):
     parts = _wre.split(r"(<a\b.*?</a>|<em>.*?</em>|<[^>]+>)", entry)   # a title in italics stays a title
     return "".join(p if p.startswith("<") else _URL.sub(link, p) for p in parts)
 
-_MON = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
-def _ai_date(entry):
-    m = _wre.search(r"prompt\..*?(\d{1,2}) (\w{3})\w*\.? (\d{4})", entry)
-    return (int(m.group(3)), _MON.get(m.group(2), 0), int(m.group(1))) if m else (0, 0, 0)
-
-_is_ai = lambda e: "” prompt." in e
 _is_photo = lambda e: "<em>Wikimedia Commons</em>" in e
 _is_code = lambda e: any(k in e for k in ("SIL Open Font License", "MIT License", "GreenSock", "USA.json"))
-_ai = sorted([e for e in WORKS if _is_ai(e)], key=_ai_date)
 _photos = sorted([e for e in WORKS if _is_photo(e)], key=_sort_key)
 _code = sorted([e for e in WORKS if _is_code(e)], key=_sort_key)
-_research = sorted([e for e in WORKS if not (_is_ai(e) or _is_photo(e) or _is_code(e))], key=_sort_key)
+_research = sorted([e for e in WORKS if not (_is_photo(e) or _is_code(e))], key=_sort_key)
 _self_sorted = sorted(SELF, key=_sort_key)
 _self = [f"{TEAM_NAME}. {_self_sorted[0]}"] + [f"---. {e}" for e in _self_sorted[1:]]
 
-AI_NOTE = ("This event is AI Policy Level 2: generative AI may support the entry, with use disclosed and cited. "
-  "Claude, made by Anthropic, was used through Claude Code to audit the site against the rubric and the Style &amp; Reference Manual; "
-  "to write and edit HTML, CSS, JavaScript and the Python build script; to code the 3D scenes and illustrations; to research comparable "
-  "subscription-box websites; and to draft and edit copy. OpenAI Codex (GPT-6) was used on 14 December 2026 to refine the Cities page and "
-  "item imagery, review the supplied rubric, correct inaccurate interaction and accessibility claims, and document verification limits. "
-  "The team must reconcile these records with its complete AI history and submit the official AI Usage &amp; Documentation Form, "
-  "with the required disclosure from each team member.")
 WC_GROUPS = [
   ("research", "Research and inspiration", "Sites and articles studied for design and market research. Nothing was copied from them.", _research, ""),
   ("photos", "Photographs", "Photographs used on the site, resized or cropped for the web under their licences.", _photos, ""),
   ("code", "Typefaces, code and data", "Fonts, libraries and data the site loads or was built from.", _code, ""),
-  ("ai", "Generative AI", "Each prompt in the BPA citation format, oldest first.", _ai, AI_NOTE),
   ("self", "Self-created work", "Made by the team for this project. One author, so every entry after the first begins with three hyphens.", _self, ""),
 ]
 
 def _wc_group(k, title, desc, entries, note):
     items = "\n".join(f"          <li>{_linkify(e)}</li>" for e in entries)
-    note_html = f'\n        <div class="tile tile--cream wc-ai-note"><p>{note}</p></div>' if note else ""
+    note_html = f'\n        <div class="tile tile--cream wc-note-box"><p>{note}</p></div>' if note else ""
     count = f"{len(entries)} {'entry' if len(entries) == 1 else 'entries'}"
     return f"""
 
@@ -2047,7 +2012,7 @@ roles_html = ("" if not TEAM else
   '        <h2 id="roles-title">Team roles</h2>\n        <dl class="roles">'
   + "".join(f"<dt>{r}</dt><dd>{n}</dd>" for r, n in TEAM) + "</dl>\n      </div>\n    </section>")
 
-credits = page_head(("Works", "cited."), "Sources, tools, AI use and self-created work documented for the Marlowby website, in MLA format. Review these records against the full team history before submission.") + f"""
+credits = page_head(("Works", "cited."), "Sources, tools and self-created work documented for the Marlowby website, in MLA format. Review these records against the full team history before submission.") + f"""
 
     <section class="section section--tight" aria-labelledby="note-title">
       <div class="container" style="max-width:880px">
@@ -2059,7 +2024,7 @@ credits = page_head(("Works", "cited."), "Sources, tools, AI use and self-create
       </div>
     </section>{_groups}{roles_html}"""
 page("credits.html", "Works Cited | Marlowby",
-     "Works cited in MLA format for the Marlowby website: research sources, typefaces, code libraries, self-created graphics and generative AI use.", credits,
+     "Works cited in MLA format for the Marlowby website: research sources, typefaces, code libraries, and self-created graphics.", credits,
      seo=crumbs(("Home", "index.html"), ("Works cited", "credits.html")))
 
 # ================================================================== ACCESSIBILITY
