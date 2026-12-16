@@ -29,8 +29,8 @@
   --gutter: clamp(16px, 2.2vw, 28px);
   --max: 1320px;
 
-  --display: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --numeric: "Instrument Serif", Georgia, serif;
+  --display: "Gabarito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --numeric: "Gabarito", system-ui, -apple-system, "Segoe UI", sans-serif;
   --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -44,21 +44,21 @@ body {
 img, svg, canvas { display: block; max-width: 100%; }
 a { color: inherit; }
 p { margin: 0 0 1em; }
-h1, h2, h3, h4 { margin: 0 0 .4em; font-family: var(--display); font-weight: 800; line-height: 1.05; letter-spacing: -.02em;   text-wrap: balance;
+h1, h2, h3, h4 { margin: 0 0 .4em; font-family: var(--display); font-weight: 700; line-height: 1.06; letter-spacing: -.035em; text-wrap: balance;
 }
-h1 { font-size: clamp(2.5rem, 5.6vw, 4.6rem); }
-h2 { font-size: clamp(2rem, 3.8vw, 3.2rem); }
+h1 { font-size: clamp(2.55rem, 5.3vw, 4.5rem); }
+h2 { font-size: clamp(1.9rem, 3.35vw, 3rem); }
 h3 { font-size: 1.35rem; letter-spacing: -.01em; }
 .center { text-align: center; }
 .muted { color: var(--muted); }
-.lead { font-size: clamp(1.05rem, 1.4vw, 1.25rem); color: var(--muted); max-width: 52ch; }
+.lead { font-size: clamp(1rem, 1.25vw, 1.12rem); line-height: 1.55; color: var(--muted); max-width: 52ch; }
 
 /* 12-column grid container */
 .container { width: min(var(--max), 100% - 2 * var(--gutter)); margin-inline: auto; }
 .grid12 { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; }
 @media (max-width: 860px) { .grid12 { grid-template-columns: repeat(6, 1fr); column-gap: 16px; } }
 
-.section { padding: clamp(72px, 9vw, 120px) 0; }
+.section { padding: clamp(56px, 7vw, 88px) 0; }
 .section--tight { padding: clamp(24px, 3vw, 40px) 0; }
 .section-title { text-align: center; margin-bottom: clamp(36px, 5vw, 56px); }
 .section-title p { margin: 10px auto 0; }
@@ -76,7 +76,7 @@ h3 { font-size: 1.35rem; letter-spacing: -.01em; }
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 50px; padding: 0 26px; border-radius: 999px; border: 0; cursor: pointer;
+  height: 50px; padding: 0 24px; border-radius: 12px; border: 0; cursor: pointer;
   font: 600 1rem var(--body); text-decoration: none; white-space: nowrap;
   transition: background .2s, color .2s, transform .2s;
 }
@@ -123,7 +123,7 @@ h3 { font-size: 1.35rem; letter-spacing: -.01em; }
 }
 
 /* ---------- Tiles (the rounded color blocks) ---------- */
-.tile { border-radius: var(--r-lg); padding: clamp(24px, 3.2vw, 44px); background: var(--surface); position: relative; overflow: hidden; }
+.tile { border-radius: var(--r-md); padding: clamp(22px, 2.8vw, 36px); background: var(--surface); position: relative; overflow: hidden; }
 .tile--sky { background: var(--sky-soft); }
 .tile--amber { background: var(--amber-soft); }
 .tile--cream { background: var(--cream); }
@@ -475,31 +475,27 @@ fieldset { border: 0; margin: 0 0 16px; padding: 0; }
 .btn-mega span { transition: transform .3s; }
 .btn-mega:hover span { transform: translateX(6px); }
 
-/* ==========================================================
-   Type mix + gradients (v20)
-   Gabarito = headings, Instrument Serif italic = one accent phrase
-   per heading, DM Mono = dates, prices and small labels.
-   ========================================================== */
+/* Secondary palette values stay flat; the palette is for meaning, not texture. */
 :root {
-  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --serif: "Gabarito", system-ui, sans-serif;
   --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --g-navy: linear-gradient(132deg, #263f7d 0%, #14234f 56%, #101b3c 100%);
-  --g-blue: linear-gradient(132deg, #6390e2 0%, #3f6fd1 56%, #315ab4 100%);
-  --g-amber: linear-gradient(132deg, #fff4d9 0%, #fce6b4 68%, #f7d98e 100%);
-  --g-sky: linear-gradient(132deg, #f2f6fd 0%, #e3ecfa 66%, #d4e2f7 100%);
-  --g-cream: linear-gradient(132deg, #fff8ed 0%, #f8ebdb 68%, #efdeca 100%);
-  --g-ink: linear-gradient(#3f6fd1, #3f6fd1);
-  --g-spark: linear-gradient(#f7b731, #f7b731);
+  --g-navy: #14234f;
+  --g-blue: #3f6fd1;
+  --g-amber: #fcead6;
+  --g-sky: #e4edfb;
+  --g-cream: #fcead6;
+  --g-ink: #3f6fd1;
+  --g-spark: #f7b731;
 }
 
-/* Accent phrase in headings */
+/* Semantic emphasis keeps the same face and changes only color/weight. */
 h1 em, h2 em {
-  font-family: var(--serif); font-style: italic; font-weight: 400;
-  font-size: 1.12em; letter-spacing: -.005em; line-height: .9;
-  padding: 0 .08em 0 .02em;
-  background: var(--g-ink); -webkit-background-clip: text; background-clip: text; color: transparent;
+  font-family: var(--display); font-style: normal; font-weight: 700;
+  font-size: 1em; letter-spacing: inherit; line-height: inherit;
+  padding: 0;
+  color: var(--blue);
 }
-.tile--navy h1 em, .tile--navy h2 em, .tile--blue h2 em, .footer h2 em { background: var(--g-spark); -webkit-background-clip: text; background-clip: text; }
+.tile--navy h1 em, .tile--navy h2 em, .tile--blue h2 em, .footer h2 em { color: var(--amber); }
 
 /* Mono for small facts */
 .pill, .ticker, .p-tag, .p-price, .cal-yr, .c-count, .j-when {
@@ -509,7 +505,7 @@ h1 em, h2 em {
 .c-count strong { font-family: var(--mono); font-weight: 500; }
 .cal-mo, .money-legend strong, .price .amount { font-variant-numeric: tabular-nums; }
 
-/* Gradient fills */
+/* Flat color marks only the section's role. */
 .tile--navy, .c-now, .map-layout .map-detail { background: var(--g-navy); }
 .tile--blue { background: var(--g-blue); }
 .tile--amber { background: var(--g-amber); }
@@ -519,7 +515,7 @@ h1 em, h2 em {
 .btn--primary:hover { background: #3f6fd1; }
 .cal-row.is-now { background: #FCE6B4; }
 .money-bar span { position: relative; }
-.money-bar span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, .06)); }
+.money-bar span::after { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.08); }
 
 /* Soft glow behind page heroes */
 .c-hero, .a-hero { position: relative; isolation: isolate; }
@@ -536,11 +532,9 @@ h1 em, h2 em {
   font: 800 .95rem/1.05 var(--display); color: var(--navy);
   background: var(--g-spark); transform: rotate(12deg);
   clip-path: polygon(50% 0%, 59% 12%, 73% 5%, 76% 20%, 91% 18%, 87% 33%, 100% 40%, 90% 51%, 100% 62%, 86% 68%, 90% 83%, 75% 81%, 71% 95%, 58% 88%, 50% 100%, 42% 88%, 29% 95%, 25% 81%, 10% 83%, 14% 68%, 0% 62%, 10% 51%, 0% 40%, 13% 33%, 9% 18%, 24% 20%, 27% 5%, 41% 12%);
-  animation: burst-spin 14s linear infinite;
+  animation: none;
 }
 .burst--blue { background: var(--g-blue); color: #fff; top: 16px; right: 16px; }
-@keyframes burst-spin { from { transform: rotate(12deg); } to { transform: rotate(372deg); } }
-@media (prefers-reduced-motion: reduce) { .burst { animation: none; } }
 @media (max-width: 600px) { .burst { width: 82px; height: 82px; font-size: .8rem; } }
 
 /* ---------- Site search ---------- */
@@ -589,17 +583,12 @@ h1 em, h2 em {
 
 /* ---------- Ticker pause control ---------- */
 .ticker { position: relative; }
-.ticker-toggle {
-  position: absolute; top: 0; right: 0; bottom: 0; width: 44px; border: 0; cursor: pointer;
-  display: grid; place-items: center; color: #fff;
-  background: var(--navy); box-shadow: -18px 0 16px var(--navy);
-}
-.ticker-toggle svg { width: 13px; height: 13px; fill: currentColor; }
-.ticker-toggle .tt-play, .ticker.is-paused .tt-pause { display: none; }
-.ticker.is-paused .tt-play { display: block; }
-.ticker-toggle:focus-visible { outline-offset: -3px; }
-.ticker.is-paused .ticker-track, .ticker:focus-within .ticker-track { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .ticker-toggle { display: none; } }
+.ticker-track { display: block; width: auto; animation: none; }
+.ticker-track > div { display: flex; width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; justify-content: space-between; flex-wrap: wrap; gap: 0 18px; }
+.ticker span { padding: 7px 0; }
+.ticker svg { width: 7px; height: 9px; }
+.ticker-toggle { display: none; }
+@media (max-width: 640px) { .ticker-track > div { justify-content: flex-start; gap: 0 14px; } .ticker span:nth-of-type(n+3) { display: none; } }
 
 /* ---------- Gift path in the hero card, team gifting note ---------- */
 .promo-gift { align-self: center; margin-top: 12px; font-size: .95rem; color: #fff; }

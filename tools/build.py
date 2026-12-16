@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "180"  # bump to make browsers reload css/js
+VER = "181"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -21,18 +21,13 @@ NAV = [("how-it-works.html", "How it works"), ("plans.html", "Plans"), ("cities.
        ("about.html", "About"), ("faq.html", "FAQ")]
 CUR = ' aria-current="page"'
 
-TICKER_ITEMS = ["Free shipping in the lower 48", "Box No. 01 ships January 1, 2027",
-                "Skip or pause any month", "Every item from an independent local shop", "Gift plans never auto-renew",
-                "Love your first box or your money back"]
+TICKER_ITEMS = ["Free shipping in the lower 48", "Skip or pause any month",
+                "Every item from an independent local shop"]
 _dot = '<svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>'
 _run = "".join(f"<span>{_dot}{t}</span>" for t in TICKER_ITEMS)
 TICKER = f'''  <div class="ticker">
     <p class="visually-hidden">{". ".join(TICKER_ITEMS)}.</p>
-    <div class="ticker-track" aria-hidden="true"><div>{_run}</div><div>{_run}</div></div>
-    <button class="ticker-toggle" type="button" aria-pressed="false" aria-label="Pause the scrolling messages">
-      <svg class="tt-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1"/><rect x="9.5" y="3" width="3" height="10" rx="1"/></svg>
-      <svg class="tt-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6a.6.6 0 0 0 .9.5l7.4-4.8a.6.6 0 0 0 0-1L5.9 2.7a.6.6 0 0 0-.9.5z"/></svg>
-    </button>
+    <div class="ticker-track" aria-hidden="true"><div>{_run}</div></div>
   </div>'''
 
 def header(active):
@@ -786,8 +781,7 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
 HERO_INTRO = f'''
           <div class="open-intro">
             <div class="oi-copy">
-              <h1 class="sky-title" id="hero-title" data-lines><span class="visually-hidden">A new U.S. city at your door, every month.</span><span aria-hidden="true">{lines("A new city", "at your door:")}<span class="line"><span class="rotator">{ROT}</span></span></span></h1>
-              <p class="oi-lead">Every month, one U.S. city in a box, filled by its independent shops and makers. Keep the boxes. They stack.</p>
+              <h1 class="sky-title" id="hero-title" data-lines><span class="visually-hidden">A new U.S. city in every box.</span><span aria-hidden="true">{lines("A new U.S. city", "in every box.")}</span></h1>
             </div>
           </div>'''
 
