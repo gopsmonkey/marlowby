@@ -32,12 +32,13 @@
   <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="css/styles.css?v=182"><link rel="stylesheet" href="css/plans.css?v=182">
+  <link rel="stylesheet" href="css/styles.css?v=184"><link rel="stylesheet" href="css/plans.css?v=184">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <div class="ticker">
-    <ul class="ticker-facts"><li><svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>Box No. 01 ships January 1, 2027</li><li><svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>Free shipping in the lower 48</li><li class="fact-wide"><svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>Skip or pause any month</li></ul>
+    <p class="visually-hidden">Free shipping in the lower 48. Skip or pause any month. Every item from an independent local shop.</p>
+    <div class="ticker-track" aria-hidden="true"><div><span><svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>Free shipping in the lower 48</span><span><svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>Skip or pause any month</span><span><svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>Every item from an independent local shop</span></div></div>
   </div>
   <header class="site-header">
     <div class="container">
@@ -88,7 +89,7 @@
         <div class="plans" data-rise-group>
           <article class="plan" id="postcard" data-monthly="29">
             
-            <div class="plan-img"><img src="img/shots/postcard.webp" alt="" width="960" height="800" loading="eager" decoding="async"></div>
+            <div class="plan-img plan-img--postcard"><img data-shot="postcard" src="img/shots/postcard.webp" alt="" width="960" height="800" loading="eager" decoding="async"><span class="plan-box-sticker" style="--tier-sticker:#F7B731" aria-hidden="true">Postcard</span></div>
             <h2>The Postcard</h2>
             <p class="plan-desc">A small taste of each city, for trying Marlowby or sending as a gift.</p>
             <div class="plan-stats">
@@ -103,7 +104,7 @@
           </article>
           <article class="plan plan--pick" id="neighborhood" data-monthly="49">
             <span class="plan-flag">Most picked</span>
-            <div class="plan-img"><img src="img/shots/neighborhood.webp" alt="" width="960" height="800" loading="eager" decoding="async"></div>
+            <div class="plan-img plan-img--neighborhood"><img data-shot="neighborhood" src="img/shots/neighborhood.webp" alt="" width="960" height="800" loading="eager" decoding="async"><span class="plan-box-sticker" style="--tier-sticker:#769878" aria-hidden="true">Neighborhood</span></div>
             <h2>The Neighborhood</h2>
             <p class="plan-desc">Our main box, with room for food, a craft and something to do.</p>
             <div class="plan-stats">
@@ -118,7 +119,7 @@
           </article>
           <article class="plan" id="grandtour" data-monthly="79">
             
-            <div class="plan-img"><img src="img/shots/grandtour.webp" alt="" width="960" height="800" loading="eager" decoding="async"></div>
+            <div class="plan-img plan-img--grand-tour"><img data-shot="grandtour" src="img/shots/grandtour.webp" alt="" width="960" height="800" loading="eager" decoding="async"><span class="plan-box-sticker" style="--tier-sticker:#C46150" aria-hidden="true">Grand Tour</span></div>
             <h2>The Grand Tour</h2>
             <p class="plan-desc">The whole city, for big households and people who want to explore it all.</p>
             <div class="plan-stats">
@@ -275,7 +276,13 @@
   <script src="vendor/js/gsap.min.js"></script>
   <script src="vendor/js/ScrollTrigger.min.js"></script>
   <script src="vendor/js/lenis.min.js"></script>
-  <script src="js/main.js?v=182"></script>
-  <script src="js/motion.js?v=182"></script>
+  <script src="js/main.js?v=184"></script>
+  <script src="js/motion.js?v=184"></script>
+  <script defer src="vendor/js/three.min.js"></script>
+  <script defer src="vendor/js/RoundedBoxGeometry.js"></script>
+  <script defer src="vendor/js/RoomEnvironment.js"></script>
+  <script defer src="js/skyline-kit.js?v=184"></script>
+  <script defer src="js/skylines.js?v=184"></script>
+  <script defer src="js/scene.js?v=184"></script>
 </body>
 </html>

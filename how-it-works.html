@@ -31,13 +31,14 @@
   <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="css/styles.css?v=182">
-  <link rel="stylesheet" href="css/home.css?v=182">
+  <link rel="stylesheet" href="css/styles.css?v=184">
+  <link rel="stylesheet" href="css/home.css?v=184">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
   <div class="ticker">
-    <ul class="ticker-facts"><li><svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>Box No. 01 ships January 1, 2027</li><li><svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>Free shipping in the lower 48</li><li class="fact-wide"><svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>Skip or pause any month</li></ul>
+    <p class="visually-hidden">Free shipping in the lower 48. Skip or pause any month. Every item from an independent local shop.</p>
+    <div class="ticker-track" aria-hidden="true"><div><span><svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>Free shipping in the lower 48</span><span><svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>Skip or pause any month</span><span><svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>Every item from an independent local shop</span></div></div>
   </div>
   <header class="site-header">
     <div class="container">
@@ -67,18 +68,43 @@
     <section class="page-head">
       <div class="container grid12">
         <h1 data-lines><span class="line"><span>A city, packed</span></span><span class="line"><span>into a box.</span></span></h1>
-        <p class="lead" data-rise>Here is what happens between a city and your front door, and what you will find when you open the lid.</p>
+        <p class="lead" data-rise>From choosing a size to meeting the makers.</p>
       </div>
     </section>
 
-    <section class="section section--tight" aria-labelledby="steps-title">
+    <section class="section section--tight" aria-label="How it works">
       <div class="container tile tile--sky hiw-flow-card">
-      <h2 id="steps-title" class="hiw-flow-title">A city, packed into a box</h2>
       <div class="cards cards--4" data-rise-group>
-        <div class="tile tile--sky"><div class="step-img"><img src="img/shots/neighborhood.webp" alt="" width="960" height="800" loading="lazy" decoding="async"></div><span class="num">1</span><h3>Pick a size</h3><p>Postcard, Neighborhood or Grand Tour. Pay monthly, or yearly and save 15%.</p><p class="step-aside">Change size whenever you like. The new size starts with the next box, not this one.</p></div>
-        <div class="tile tile--cream"><div class="step-img"><img src="img/skylines/sav.webp?v=182" alt="The Savannah skyline, drawn for Marlowby" width="960" height="720" loading="lazy" decoding="async"></div><span class="num">2</span><h3>We go to the city</h3><p>Weeks on the ground before anything is bought, and every maker paid in full up front.</p><p class="step-aside">How that works is below.</p></div>
-        <div class="tile tile--amber"><div class="step-img"><img src="img/shots/grandtour-b.webp" alt="" width="960" height="800" loading="lazy" decoding="async"></div><span class="num">3</span><h3>It ships on the 1st</h3><p>Free shipping in the lower 48. Arrives in 3 to 6 business days, with tracking.</p><p class="step-aside">Every box ships the same day, so the city is a surprise for everyone at once.</p></div>
-        <div class="tile tile--navy"><div class="step-img"><img src="img/items/guide.webp?v=182" alt="The Savannah field guide" width="768" height="1080" loading="lazy" decoding="async"></div><span class="num">4</span><h3>Open it up</h3><p>Taste it, use it, read the stories, then plan a trip if you fall for the place.</p><p class="step-aside">The field guide stays useful after the food is gone.</p></div>
+        <div class="tile tile--sky"><div class="hiw-art hiw-art--sizes" role="img" aria-label="Three box sizes, from Postcard to Grand Tour"><div class="hiw-size-box hiw-size-box--small"><i></i><b>POSTCARD</b></div><div class="hiw-size-box hiw-size-box--mid"><i></i><b>NEIGHBORHOOD</b></div><div class="hiw-size-box hiw-size-box--large"><i></i><b>GRAND TOUR</b></div></div><span class="num">1</span><h3>Pick a size</h3><p>Choose 4–5, 7–9, or 10–12 goods.</p></div>
+        <div class="tile tile--cream"><div class="hiw-art hiw-art--route"><div class="hiw-transport" role="img" aria-label="A delivery vehicle carries the box to the city">
+      <div class="hiw-track" aria-hidden="true"></div>
+      <div class="hiw-vehicle hiw-vehicle--plane"><svg viewBox="0 0 160 72" aria-hidden="true"><path d="M69 29 43 5 Q40 3 35 5 L48 29 M69 43 43 67 Q40 69 35 67 L48 43 M29 29 14 17 Q11 15 8 17 L17 30 M29 43 14 55 Q11 57 8 55 L17 42"/><path d="M10 34 C19 29 34 27 52 27 H123 Q133 27 141 32 L154 34 L154 38 L141 40 Q133 45 123 45 H52 C34 45 19 43 10 38Z"/><path d="M130 32h7m-11 0h-3m-4 0h-3m-4 0h-3m-4 0h-3m-4 0h-3"/></svg></div>
+      <div class="hiw-vehicle hiw-vehicle--truck"><svg class="hiw-truck" style="--truck-i:0" viewBox="0 0 124 58" aria-hidden="true">
+      <rect class="truck-cargo" x="4" y="10" width="71" height="32" rx="2"/>
+      <path class="truck-cab" d="M75 20h19l16 15v7H75z"/>
+      <path class="truck-window" d="M82 24h10l10 10H82z"/>
+      <path class="truck-detail" d="M12 18h54M12 24h54"/>
+      <circle class="truck-wheel" cx="25" cy="44" r="7"/><circle class="truck-wheel" cx="78" cy="44" r="7"/><circle class="truck-wheel" cx="101" cy="44" r="7"/>
+      <circle class="truck-hub" cx="25" cy="44" r="2.5"/><circle class="truck-hub" cx="78" cy="44" r="2.5"/><circle class="truck-hub" cx="101" cy="44" r="2.5"/>
+      <path class="truck-light" d="M108 36h3"/>
+    </svg></div>
+      <div class="hiw-vehicle hiw-vehicle--parcel"><span></span></div>
+    </div></div><span class="num">2</span><h3>We go to the city</h3><p>We visit makers and buy directly from them.</p></div>
+        <div class="tile tile--amber"><div class="hiw-art hiw-art--ship"><div class="hiw-calendar" aria-hidden="true"><div class="hiw-cal-head">JAN</div><div class="hiw-cal-stack"><span>31</span><strong>01</strong></div></div><div class="hiw-transport" role="img" aria-label="A delivery vehicle carries the box to the city">
+      <div class="hiw-track" aria-hidden="true"></div>
+      <div class="hiw-vehicle hiw-vehicle--plane"><svg viewBox="0 0 160 72" aria-hidden="true"><path d="M69 29 43 5 Q40 3 35 5 L48 29 M69 43 43 67 Q40 69 35 67 L48 43 M29 29 14 17 Q11 15 8 17 L17 30 M29 43 14 55 Q11 57 8 55 L17 42"/><path d="M10 34 C19 29 34 27 52 27 H123 Q133 27 141 32 L154 34 L154 38 L141 40 Q133 45 123 45 H52 C34 45 19 43 10 38Z"/><path d="M130 32h7m-11 0h-3m-4 0h-3m-4 0h-3m-4 0h-3m-4 0h-3"/></svg></div>
+      <div class="hiw-vehicle hiw-vehicle--truck"><svg class="hiw-truck" style="--truck-i:0" viewBox="0 0 124 58" aria-hidden="true">
+      <rect class="truck-cargo" x="4" y="10" width="71" height="32" rx="2"/>
+      <path class="truck-cab" d="M75 20h19l16 15v7H75z"/>
+      <path class="truck-window" d="M82 24h10l10 10H82z"/>
+      <path class="truck-detail" d="M12 18h54M12 24h54"/>
+      <circle class="truck-wheel" cx="25" cy="44" r="7"/><circle class="truck-wheel" cx="78" cy="44" r="7"/><circle class="truck-wheel" cx="101" cy="44" r="7"/>
+      <circle class="truck-hub" cx="25" cy="44" r="2.5"/><circle class="truck-hub" cx="78" cy="44" r="2.5"/><circle class="truck-hub" cx="101" cy="44" r="2.5"/>
+      <path class="truck-light" d="M108 36h3"/>
+    </svg></div>
+      <div class="hiw-vehicle hiw-vehicle--parcel"><span></span></div>
+    </div></div><span class="num">3</span><h3>It ships on the 1st</h3><p>Tracking arrives when your box leaves.</p></div>
+        <div class="tile tile--navy"><div class="hiw-art hiw-art--open" role="img" aria-label="A Marlowby box opening"><div class="hiw-open-box"><i class="hiw-flap hiw-flap--back"></i><i class="hiw-flap hiw-flap--left"></i><i class="hiw-flap hiw-flap--right"></i><i class="hiw-flap hiw-flap--front"></i><i class="hiw-box-body"></i></div></div><span class="num">4</span><h3>Open it up</h3><p>A box opens. The city is yours to explore.</p></div>
       </div>
       </div>
     </section>
@@ -87,8 +113,7 @@
       <div class="container sourcing">
         <div class="sourcing-head">
           <h2 id="sourcing-title" data-lines><span class="line"><span>How a shop ends up</span></span><span class="line"><span><em>in the box.</em></span></span></h2>
-          <p class="lead" data-rise>The part of step two that takes the longest. It is also the part that decides
-            whether a box is worth opening, so it is worth saying out loud.</p>
+          <p class="lead" data-rise>We visit each city and buy directly from the people who make the goods.</p>
         </div>
         <figure class="sourcing-photo" data-rise>
           <img src="img/cities/sav.jpg" alt="The fountain in Forsyth Park, Savannah"
@@ -98,25 +123,19 @@
         <ol class="sourcing-list" data-rise>
           <li>
             <h3>We go and look</h3>
-            <p>Weeks in the city before a single thing is bought: markets, side streets, the counter a
-              family has run for forty years. No wholesale catalogue, no broker, no sample pack posted to
-              an office.</p>
+            <p>We visit local shops and meet the people behind each product.</p>
           </li>
           <li>
             <h3>We buy it outright</h3>
-            <p>Every maker is paid in full, up front, at the price they set. Nothing is taken on
-              consignment, nothing is paid out after it sells, and nobody is offered exposure instead of
-              money.</p>
+            <p>Each maker sets the wholesale price and is paid before the box ships.</p>
           </li>
           <li>
             <h3>They approve what we print</h3>
-            <p>The card that goes in the box is written with the maker and read back to them before it
-              prints. If a recipe is family business, it stays family business.</p>
+            <p>Makers approve their story card and can keep private details out.</p>
           </li>
           <li>
             <h3>They keep the customer</h3>
-            <p>The card carries the shop&rsquo;s own address and site, not ours. When a box sends someone
-              back for a second jar, that order is theirs, and your plan carries a discount on it.</p>
+            <p>Cards link back to each shop so customers can order from the maker again.</p>
           </li>
         </ol>
       </div>
@@ -197,7 +216,7 @@
   <script src="vendor/js/gsap.min.js"></script>
   <script src="vendor/js/ScrollTrigger.min.js"></script>
   <script src="vendor/js/lenis.min.js"></script>
-  <script src="js/main.js?v=182"></script>
-  <script src="js/motion.js?v=182"></script>
+  <script src="js/main.js?v=184"></script>
+  <script src="js/motion.js?v=184"></script>
 </body>
 </html>

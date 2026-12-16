@@ -1,5 +1,22 @@
 # Applied: audit and changes (12 Dec. 2026)
 
+## Follow-up (15 Dec. 2026)
+
+- Removed repeated support paragraphs from the home unboxing beats; each beat keeps its short label and
+  one headline.
+- The step rail now stays hidden for the full product spread, including the settled-label hold at the end.
+  Item labels show only the product name, anchor to their final positions, and use wider row spacing.
+- Removed the second blue city-name overlay during the door reveal. The postcard remains the city identifier.
+- Replaced the hand-drawn continental outline and false interior lines with simplified state boundaries from
+  the cited GeoJSON, projected with Albers equal-area; city pins and route arcs now use geographic coordinates.
+- Replaced the sideways city strip with a responsive 12-stop grid. All months, including Lancaster in
+  December and the September vote, appear in the initial layout.
+- Shortened repeated city summaries, removed the duplicate promises block, and tightened the How It Works
+  and Join copy. The How It Works flow has one heading, and its steps no longer repeat their own footnotes.
+- Added a lower-edge gradient between the dark route selector and the light route-map section.
+- Checked generated structure, JavaScript/Python syntax and whitespace. Browser access was unavailable in
+  this session, so the animation and responsive layout have not been visually inspected here.
+
 The site was audited frame by frame (desktop 1256×833 and mobile 375×812) against the rules in this folder.
 
 ## Scroll animation (home and city pages)

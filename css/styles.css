@@ -53,6 +53,7 @@
      This replaces a four-family system in which Gabarito was downloaded on
      every page to style a single element. See docs/research/typographic-craft.md. */
   --display: "Gabarito", "Arial Rounded MT Bold", system-ui, sans-serif;
+
   --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
@@ -70,23 +71,23 @@ body {
 img, svg, canvas { display: block; max-width: 100%; }
 a { color: inherit; }
 p { margin: 0 0 1em; }
-h1, h2, h3, h4 { margin: 0 0 .4em; font-family: var(--display); font-weight: 800; line-height: 1.05; letter-spacing: -.02em;   text-wrap: balance;
+h1, h2, h3, h4 { margin: 0 0 .4em; font-family: var(--display); font-weight: 700; line-height: 1.06; letter-spacing: -.035em; text-wrap: balance;
 }
-h1 { font-size: clamp(2.5rem, 5.6vw, 4.6rem); }
-h2 { font-size: clamp(2rem, 3.8vw, 3.2rem); }
+h1 { font-size: clamp(2.55rem, 5.3vw, 4.5rem); }
+h2 { font-size: clamp(1.9rem, 3.35vw, 3rem); }
 h3 { font-size: 1.35rem; letter-spacing: -.01em; }
 .center { text-align: center; }
 .muted { color: var(--muted); }
-.lead { font-size: clamp(1.05rem, 1.4vw, 1.25rem); color: var(--muted); max-width: 52ch; }
+.lead { font-size: clamp(1rem, 1.25vw, 1.12rem); line-height: 1.55; color: var(--muted); max-width: 52ch; }
 
 /* 12-column grid container */
 .container { width: min(var(--max), 100% - 2 * var(--gutter)); margin-inline: auto; }
 .grid12 { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; }
 @media (max-width: 860px) { .grid12 { grid-template-columns: repeat(6, 1fr); column-gap: 16px; } }
 
-.section { padding: clamp(96px, 9vw, 160px) 0; }
-.section--tight { padding: clamp(32px, 3vw, 48px) 0; }
-.section-title { text-align: center; margin-bottom: clamp(32px, 5vw, 48px); }
+.section { padding: clamp(56px, 7vw, 88px) 0; }
+.section--tight { padding: clamp(24px, 3vw, 40px) 0; }
+.section-title { text-align: center; margin-bottom: clamp(36px, 5vw, 56px); }
 .section-title p { margin: 10px auto 0; }
 
 /* Accessibility helpers */
@@ -102,7 +103,7 @@ h3 { font-size: 1.35rem; letter-spacing: -.01em; }
 /* ---------- Buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: 50px; padding: 0 var(--sp-5); border-radius: 999px; border: 0; cursor: pointer;
+  height: 50px; padding: 0 24px; border-radius: 12px; border: 0; cursor: pointer;
   font: 600 1rem var(--body); text-decoration: none; white-space: nowrap;
   transition: background .2s, color .2s, transform .2s;
 }
@@ -149,7 +150,7 @@ h3 { font-size: 1.35rem; letter-spacing: -.01em; }
 }
 
 /* ---------- Tiles (the rounded color blocks) ---------- */
-.tile { border-radius: var(--r-lg); padding: clamp(24px, 3.2vw, 44px); background: var(--surface); position: relative; overflow: hidden; }
+.tile { border-radius: var(--r-md); padding: clamp(22px, 2.8vw, 36px); background: var(--surface); position: relative; overflow: hidden; }
 .tile--sky { background: var(--sky-soft); }
 .tile--amber { background: var(--amber-soft); }
 .tile--cream { background: var(--cream); }
@@ -280,25 +281,23 @@ a.tile:hover { transform: translateY(-4px); }
 .quiz-out { margin-top: var(--sp-4); padding: 16px var(--sp-4); border-radius: var(--r-sm); background: var(--surface); }
 
 /* ---------- Cities ---------- */
-.map-card { background: linear-gradient(145deg, #f8f3e9, #e8eff8); border: 1px solid rgba(20,35,79,.1); border-radius: var(--r-lg); padding: clamp(12px, 2.4vw, 28px); box-shadow: 0 18px 48px rgba(20,35,79,.08); }
+.map-card { background: #f4f6f8; border: 1px solid rgba(20,35,79,.1); border-radius: var(--r-lg); padding: clamp(12px, 2.4vw, 28px); }
 .us-map { display: block; width: 100%; height: auto; overflow: visible; }
-.us-map .map-grid { fill: none; stroke: rgba(63,111,209,.13); stroke-width: 1; stroke-dasharray: 2 9; }
-.us-map .map-land-shadow { fill: rgba(20,35,79,.12); }
-.us-map .map-land { fill: url(#route-land); stroke: #253f77; stroke-width: 3; stroke-linejoin: round; }
-.us-map .map-relief { fill: none; stroke: #c6b28e; stroke-width: 1.35; stroke-opacity: .48; }
-.us-map .map-borders { fill: none; stroke: #c7b99e; stroke-width: 1; stroke-dasharray: 2 3; opacity: .62; }
-.us-map .arcs path { fill: none; stroke: #3f6fd1; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 8; opacity: 0; transition: opacity .3s ease; }
-.us-map .arcs path.is-on { opacity: .88; animation: arc-draw .7s cubic-bezier(.22, 1, .36, 1) both; }
+.us-map .map-state { fill: #faf8f2; stroke: #cbd2d9; stroke-width: 1.1; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.us-map .arcs path { fill: none; stroke: #8192aa; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 5 7; opacity: .35; transition: opacity .24s ease, stroke .24s ease, stroke-width .24s ease; }
+.us-map .arcs path.is-on { stroke: var(--blue); stroke-width: 3.5; opacity: .95; animation: none; }
 .us-map .pin { cursor: pointer; }
-.us-map .pin .dot-ring { fill: #fffaf0; stroke: #253f77; stroke-width: 2; transition: r .2s, stroke-width .2s; }
-.us-map .pin .dot { stroke: #fffaf0; stroke-width: 1.5; transition: r .2s, transform .2s; transform-box: fill-box; transform-origin: center; }
-.us-map .pin-number { fill: #14234f; font: 800 7px/1 var(--body); pointer-events: none; }
-.us-map .pin:not(.active) .pin-number { fill: #fff; }
-.us-map .pin-label { fill: #14234f; stroke: #fffaf0; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; font: 700 14px/1 var(--body); pointer-events: none; }
-.us-map .pin:hover .dot, .us-map .pin.active .dot, .us-map .pin:focus-visible .dot { transform: scale(1.2); }
-.us-map .pin:hover .dot-ring, .us-map .pin.active .dot-ring, .us-map .pin:focus-visible .dot-ring { stroke-width: 3; }
+.us-map .pin-hit { fill: transparent; pointer-events: all; }
+.us-map .pin .dot-ring { fill: #fff; stroke: #52647e; stroke-width: 1.5; transition: r .2s, stroke-width .2s; }
+.us-map .pin .dot { stroke: #fff; stroke-width: 1.5; transition: transform .2s; transform-box: fill-box; transform-origin: center; }
+.us-map .pin-number { fill: #fff; font: 700 7px/1 var(--body); font-variant-numeric: lining-nums; pointer-events: none; }
+.us-map .pin.active .dot { fill: #f7b731 !important; }
+.us-map .pin.active .pin-number { fill: #14234f; }
+.us-map .pin:hover .dot, .us-map .pin.active .dot, .us-map .pin:focus-visible .dot { transform: scale(1.18); }
+.us-map .pin:hover .dot-ring, .us-map .pin.active .dot-ring, .us-map .pin:focus-visible .dot-ring { stroke-width: 2.5; }
+.us-map .pin-vote circle { fill: #fff; stroke: #6d7890; stroke-width: 2; stroke-dasharray: 2 2; vector-effect: non-scaling-stroke; }
 .us-map .pin:focus { outline: none; }
-.us-map .pin-vote { fill: #fff; stroke: #5b6585; stroke-width: 2.5; stroke-dasharray: 4 3; }
+.us-map .pin:focus-visible .dot-ring { stroke: #14234f; stroke-width: 4; }
 .map-compass circle { fill: rgba(255,250,240,.92); stroke: #253f77; stroke-width: 1.5; }
 .map-compass path { fill: #3f6fd1; stroke: #253f77; stroke-width: 1; }
 .map-compass text { fill: #14234f; font: 800 9px var(--body); }
@@ -450,26 +449,11 @@ fieldset { border: 0; margin: 0 0 16px; padding: 0; }
 .credits li { padding: var(--sp-5) 0; }
 .compare tbody th { font-weight: 500; }
 
-/* ---------- Scrolling trust bar ---------- */
-/* Three facts, held still. Nothing moves, so there is no pause control to
-   provide and nothing is ever clipped mid-word. */
+/* ---------- Trust bar ---------- */
+/* Held still: three facts, no loop, nothing clipped. */
 .ticker { background: var(--navy); color: #fff; font-size: .84rem; font-weight: 500; }
-.ticker-facts {
-  display: flex; justify-content: center; flex-wrap: wrap;
-  gap: var(--sp-2) var(--sp-7);
-  max-width: var(--max); margin-inline: auto;
-  padding: var(--sp-2) var(--gutter);
-  list-style: none;
-}
-.ticker-facts li { display: inline-flex; align-items: center; gap: var(--sp-2); }
-.ticker svg { width: 9px; height: 12px; color: var(--amber); flex: none; }
-@media (max-width: 720px) {
-  .ticker-facts { gap: var(--sp-5); }
-  .ticker-facts .fact-wide { display: none; }
-}
-@media (max-width: 460px) {
-  .ticker-facts li + li { display: none; }
-}
+.ticker span { display: inline-flex; align-items: center; gap: var(--sp-2); white-space: nowrap; }
+.ticker svg { color: var(--amber); flex: none; }
 
 /* ---------- Menu bar tightens on scroll ---------- */
 .nav { max-width: var(--max); margin-inline: auto; transition: max-width .55s cubic-bezier(.2, .8, .2, 1), height .4s, box-shadow .4s; }
@@ -512,7 +496,6 @@ fieldset { border: 0; margin: 0 0 16px; padding: 0; }
 .btn-mega span { transition: transform .3s; }
 .btn-mega:hover span { transform: translateX(6px); }
 
-/* ==========================================================
    Surface gradients. Type is defined once, at the top of this file.
    ========================================================== */
 :root {
@@ -542,6 +525,28 @@ h1 em, h2 em { font-style: normal; color: var(--blue); }
 .compare .cmp-figure td, .cal-vote, .summary-total, .gift-list b {
   font-variant-numeric: lining-nums tabular-nums;
 }
+=======
+/* Secondary palette values stay flat; the palette is for meaning, not texture. */
+:root {
+  --serif: "Gabarito", system-ui, sans-serif;
+  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --g-navy: #14234f;
+  --g-blue: #3f6fd1;
+  --g-amber: #fcead6;
+  --g-sky: #e4edfb;
+  --g-cream: #fcead6;
+  --g-ink: #3f6fd1;
+  --g-spark: #f7b731;
+}
+
+/* Semantic emphasis keeps the same face and changes only color/weight. */
+h1 em, h2 em {
+  font-family: var(--display); font-style: normal; font-weight: 700;
+  font-size: 1em; letter-spacing: inherit; line-height: inherit;
+  padding: 0;
+  color: var(--blue);
+}
+.tile--navy h1 em, .tile--navy h2 em, .tile--blue h2 em, .footer h2 em { color: var(--amber); }
 
 /* Mono for small facts */
 .pill, .ticker, .p-tag, .p-price, .cal-yr, .c-count, .j-when {
@@ -551,7 +556,7 @@ h1 em, h2 em { font-style: normal; color: var(--blue); }
 .c-count strong { font-family: var(--body); font-weight: 500; }
 .cal-mo, .money-legend strong, .price .amount { font-variant-numeric: tabular-nums; }
 
-/* Gradient fills */
+/* Flat color marks only the section's role. */
 .tile--navy, .c-now, .map-layout .map-detail { background: var(--g-navy); }
 .tile--blue { background: var(--g-blue); }
 .tile--amber { background: var(--g-amber); }
@@ -561,7 +566,7 @@ h1 em, h2 em { font-style: normal; color: var(--blue); }
 .btn--primary:hover { background: #3f6fd1; }
 .cal-row.is-now { background: #FCE6B4; }
 .money-bar span { position: relative; }
-.money-bar span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .28), rgba(255, 255, 255, 0) 60%, rgba(0, 0, 0, .06)); }
+.money-bar span::after { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.08); }
 
 /* Soft glow behind page heroes */
 .c-hero, .a-hero { position: relative; isolation: isolate; }
@@ -578,11 +583,9 @@ h1 em, h2 em { font-style: normal; color: var(--blue); }
   font: 800 .95rem/1.05 var(--display); color: var(--navy);
   background: var(--g-spark); transform: rotate(12deg);
   clip-path: polygon(50% 0%, 59% 12%, 73% 5%, 76% 20%, 91% 18%, 87% 33%, 100% 40%, 90% 51%, 100% 62%, 86% 68%, 90% 83%, 75% 81%, 71% 95%, 58% 88%, 50% 100%, 42% 88%, 29% 95%, 25% 81%, 10% 83%, 14% 68%, 0% 62%, 10% 51%, 0% 40%, 13% 33%, 9% 18%, 24% 20%, 27% 5%, 41% 12%);
-  animation: burst-spin 14s linear infinite;
+  animation: none;
 }
 .burst--blue { background: var(--g-blue); color: #fff; top: 16px; right: 16px; }
-@keyframes burst-spin { from { transform: rotate(12deg); } to { transform: rotate(372deg); } }
-@media (prefers-reduced-motion: reduce) { .burst { animation: none; } }
 @media (max-width: 600px) { .burst { width: 82px; height: 82px; font-size: .8rem; } }
 
 /* ---------- Site search ---------- */
@@ -628,6 +631,15 @@ h1 em, h2 em { font-style: normal; color: var(--blue); }
 /* the outline button needs to invert on the dark plan tile */
 .tile--navy .btn--outline, .tile--blue .btn--outline { color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .55); }
 .tile--navy .btn--outline:hover, .tile--blue .btn--outline:hover { background: #fff; color: var(--navy); box-shadow: none; }
+
+/* ---------- Ticker pause control ---------- */
+.ticker { position: relative; }
+.ticker-track { display: block; width: auto; animation: none; }
+.ticker-track > div { display: flex; width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; justify-content: space-between; flex-wrap: wrap; gap: 0 18px; }
+.ticker span { padding: 7px 0; }
+.ticker svg { width: 7px; height: 9px; }
+.ticker-toggle { display: none; }
+@media (max-width: 640px) { .ticker-track > div { justify-content: flex-start; gap: 0 14px; } .ticker span:nth-of-type(n+3) { display: none; } }
 
 /* ---------- Gift path in the hero card, team gifting note ---------- */
 .promo-gift { align-self: center; margin-top: 12px; font-size: .95rem; color: #fff; }
@@ -937,3 +949,35 @@ img.revealed { animation: reveal .4s var(--ease-out) both; }
 @media (prefers-reduced-motion: reduce) {
   .route-truck { animation: none; left: calc(var(--truck-i) * 16% + 1%); }
 }
+
+
+/* ==========================================================
+   Type roles. These were in css/type.css, which loaded after every other
+   stylesheet and silently overrode it: that split is what let the documented
+   heading face and the one that actually shipped drift apart for weeks.
+   One file now, loaded in one place.
+   ========================================================== */
+h1, h2, h3, h4 {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -.035em;
+}
+.wm { font-family: var(--display); }
+
+/* Figures: one family, lining and tabular, so columns of prices and dates
+   line up without a monospace face (whose slashed zero read as borrowed). */
+.num, .cal-mo, .vote-tile .pct, .money-legend strong,
+.price .amount, .ps-num, .compare .cmp-figure td, .cal-vote,
+.promise-list li::before, .steps-big li::before, .map-detail .month,
+.city-card .when, .summary-total, .gift-list b {
+  font-family: var(--display);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0;
+}
+
+/* Emphasis never changes face or slant, only weight and colour. */
+em { font-style: normal; font-weight: 700; }
+h1 em, h2 em { color: var(--blue); }
+.tile--navy h1 em, .tile--navy h2 em, .tile--blue h2 em, .footer h2 em { color: var(--amber); }
+.rotator { font-family: var(--display); font-style: normal; font-weight: 700; font-size: 1em; letter-spacing: -.035em; }

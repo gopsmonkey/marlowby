@@ -1,8 +1,8 @@
 """Builds the Marlowby site (v2, logo-matched design). Usage: python3 build2.py <site folder>"""
-import os, sys, pathlib, html as H
+import os, sys, pathlib, html as H, json, math
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "182"  # bump to make browsers reload css/js
+VER = "184"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -21,21 +21,13 @@ NAV = [("how-it-works.html", "How it works"), ("plans.html", "Plans"), ("cities.
        ("about.html", "About"), ("faq.html", "FAQ")]
 CUR = ' aria-current="page"'
 
-# Three facts, held still. This used to be a marquee looping six facts forever,
-# which clipped mid-word at both edges of every page and ran counter to the NN/g
-# guidance in docs/research/motion-and-scroll.md against decorative looping
-# motion. Three is what fits one line without clipping at 1280px; the third is
-# dropped on phones. They are ordered to answer the questions a subscription
-# shopper asks first: when it comes, what it costs, and how to stop it.
-TICKER_ITEMS = ["Box No. 01 ships January 1, 2027",
-                "Free shipping in the lower 48",
-                "Skip or pause any month"]
+TICKER_ITEMS = ["Free shipping in the lower 48", "Skip or pause any month",
+                "Every item from an independent local shop"]
 _dot = '<svg viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" d="M25 63S5 41 5 24a20 20 0 0 1 40 0c0 17-20 39-20 39z"/></svg>'
-_facts = "".join(
-    f'<li{" class=\"fact-wide\"" if i == 2 else ""}>{_dot}{t}</li>'
-    for i, t in enumerate(TICKER_ITEMS))
+_run = "".join(f"<span>{_dot}{t}</span>" for t in TICKER_ITEMS)
 TICKER = f'''  <div class="ticker">
-    <ul class="ticker-facts">{_facts}</ul>
+    <p class="visually-hidden">{". ".join(TICKER_ITEMS)}.</p>
+    <div class="ticker-track" aria-hidden="true"><div>{_run}</div></div>
   </div>'''
 
 def header(active):
@@ -294,20 +286,91 @@ CITY_CTA = CTA.replace('<section class="section section--tight">', '<section cla
     '<div class="box-factory" aria-hidden="true"><span class="factory-caption">Packing in Savannah</span><div class="factory-belt"><i></i><i></i><i></i><b></b></div></div>', CITY_FLEET, 1)
 
 # ------------------------------------------------------------------ data
-US_PATH = "M 59 66 C 78 50 103 43 137 43 L 444 43 C 456 42 462 31 474 31 C 487 33 495 45 510 49 L 548 53 C 567 58 582 67 602 70 L 638 77 C 650 80 663 87 672 96 L 682 111 L 712 110 L 744 104 C 759 102 769 91 783 88 L 810 88 C 820 80 834 63 846 57 C 860 51 875 55 884 66 C 897 79 902 95 897 109 L 885 123 L 870 135 L 875 151 C 879 162 870 172 857 178 L 835 187 C 822 194 815 208 810 222 L 802 242 L 793 255 L 796 271 C 794 282 784 289 773 296 L 759 306 C 751 319 746 331 748 346 L 758 374 C 764 390 771 408 765 420 C 760 430 750 429 742 421 C 731 409 727 392 718 376 L 701 346 C 691 329 676 319 659 313 L 638 306 L 620 312 L 599 305 L 578 313 L 557 306 L 536 302 L 522 311 L 502 306 L 485 313 L 467 306 L 450 303 L 435 316 L 418 331 L 403 343 L 391 345 L 379 333 L 366 316 L 353 310 L 340 322 L 325 320 L 311 305 L 295 296 L 277 297 L 259 305 L 242 312 L 225 308 L 207 300 L 192 288 L 177 280 L 164 268 L 149 263 L 137 248 L 122 237 L 114 220 L 101 211 L 94 194 L 82 184 L 77 167 L 65 150 L 64 132 L 57 114 L 60 96 L 53 81 Z"
+# Real state boundaries from the ECharts USA GeoJSON sample (Natural Earth data).
+# Project the contiguous states with Albers equal-area and simplify only for display.
+CITY_GEO = {
+  "sav": (-81.0998, 32.0835), "sf": (-105.9378, 35.6870), "det": (-83.0458, 42.3314),
+  "pme": (-70.2553, 43.6591), "ash": (-82.5515, 35.5951), "tuc": (-110.9747, 32.2226),
+  "msp": (-93.2650, 44.9778), "boi": (-116.2023, 43.6150), "hdr": (-121.5145, 45.7054),
+  "lou": (-85.7585, 38.2527), "lan": (-76.3055, 40.0379),
+}
+VOTE_GEO = [("nola", "New Orleans", -90.0715, 29.9511), ("kc", "Kansas City", -94.5786, 39.0997),
+            ("btv", "Burlington", -73.2121, 44.4759), ("sat", "San Antonio", -98.4936, 29.4241)]
+_ALBERS_N = 0.5 * (math.sin(math.radians(29.5)) + math.sin(math.radians(45.5)))
+_ALBERS_C = math.cos(math.radians(29.5)) ** 2 + 2 * _ALBERS_N * math.sin(math.radians(29.5))
+_ALBERS_RHO0 = math.sqrt(_ALBERS_C - 2 * _ALBERS_N * math.sin(math.radians(37.5))) / _ALBERS_N
+def _albers(lon, lat):
+    phi = math.radians(lat)
+    rho = math.sqrt(max(0, _ALBERS_C - 2 * _ALBERS_N * math.sin(phi))) / _ALBERS_N
+    theta = _ALBERS_N * math.radians(lon + 96)
+    return rho * math.sin(theta), _ALBERS_RHO0 - rho * math.cos(theta)
+
+_GEO_FILE = pathlib.Path(__file__).resolve().parent.parent / "data" / "us-states.geojson"
+_GEO_STATES = []
+for _feature in json.loads(_GEO_FILE.read_text())["features"]:
+    _name, _geom = _feature["properties"]["name"], _feature["geometry"]
+    if _name in {"Alaska", "Hawaii", "District of Columbia", "Puerto Rico"}:
+        continue
+    _polys = [_geom["coordinates"]] if _geom["type"] == "Polygon" else _geom["coordinates"]
+    _rings = [[_albers(*point) for point in ring] for polygon in _polys for ring in polygon]
+    _GEO_STATES.append((_name, _rings))
+_all_geo = [p for _, rings in _GEO_STATES for ring in rings for p in ring]
+_gx0, _gx1 = min(p[0] for p in _all_geo), max(p[0] for p in _all_geo)
+_gy0, _gy1 = min(p[1] for p in _all_geo), max(p[1] for p in _all_geo)
+_MAP_SCALE = min(850 / (_gx1 - _gx0), 408 / (_gy1 - _gy0))
+_MAP_LEFT = (930 - (_gx1 - _gx0) * _MAP_SCALE) / 2
+_MAP_TOP = (470 - (_gy1 - _gy0) * _MAP_SCALE) / 2
+def map_xy(lon, lat):
+    x, y = _albers(lon, lat)
+    return _MAP_LEFT + (x - _gx0) * _MAP_SCALE, _MAP_TOP + (_gy1 - y) * _MAP_SCALE
+
+def _simplify(points, tolerance=0.55):
+    """Iterative Douglas-Peucker simplification in projected SVG coordinates."""
+    if len(points) <= 5:
+        return points
+    pts = points[:-1] if points[0] == points[-1] else points[:]
+    start = max(range(len(pts)), key=lambda i: (pts[i][0] - pts[0][0]) ** 2 + (pts[i][1] - pts[0][1]) ** 2)
+    ring = pts[start:] + pts[:start] + [pts[start]]
+    keep = {0, len(ring) - 1}
+    todo = [(0, len(ring) - 1)]
+    while todo:
+        a, b = todo.pop(); ax, ay = ring[a]; bx, by = ring[b]
+        dx, dy = bx - ax, by - ay; denom = dx * dx + dy * dy or 1
+        best, idx = tolerance, -1
+        for i in range(a + 1, b):
+            px, py = ring[i]
+            t = max(0, min(1, ((px - ax) * dx + (py - ay) * dy) / denom))
+            dist = math.hypot(px - ax - t * dx, py - ay - t * dy)
+            if dist > best: best, idx = dist, i
+        if idx >= 0:
+            keep.add(idx); todo.extend(((a, idx), (idx, b)))
+    out = [ring[i] for i in sorted(keep)]
+    return out if len(out) >= 4 else points
+
+def state_paths():
+    paths = []
+    for _name, rings in _GEO_STATES:
+        d = []
+        for ring in rings:
+            projected = [(_MAP_LEFT + (x - _gx0) * _MAP_SCALE, _MAP_TOP + (_gy1 - y) * _MAP_SCALE) for x, y in ring]
+            simple = _simplify(projected)
+            if len(simple) < 4: continue
+            d.append("M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in simple) + " Z")
+        if d: paths.append(f'<path class="map-state" d="{" ".join(d)}"/>')
+    return "".join(paths)
 
 CITIES = [  # key, x, y, city, month, year, status, desc
-  ("sav", 688, 332, "Savannah, Georgia", "Jan", "2027", "now", "Lowcountry pralines, a candle poured by a shop on Broughton Street, small-batch hot sauce and a walking map of the historic squares."),
-  ("sf", 304, 267, "Santa Fe, New Mexico", "Feb", "2027", "soon", "Red and green chile blends, a hand-thrown mug from a local studio, piñon coffee and a pass to an online gallery walk on Canyon Road."),
-  ("det", 659, 149, "Detroit, Michigan", "Mar", "2027", "soon", "A screen-printed tote, small-batch coffee, a soul-food spice rub and a playlist picked by neighborhood musicians."),
-  ("pme", 856, 123, "Portland, Maine", "Apr", "2027", "soon", "Sea-salt caramels, wild blueberry jam, hand-dyed wool coasters and a lighthouse trail guide."),
-  ("ash", 665, 269, "Asheville, North Carolina", "May", "2027", "soon", "Wildflower honey, a hand-forged bottle opener, herbal tea from a mountain farm and a trail map."),
-  ("tuc", 226, 330, "Tucson, Arizona", "Jun", "2027", "soon", "Mesquite cookie mix, prickly-pear syrup, a beaded keychain by a local artist and a stargazing guide."),
-  ("msp", 499, 100, "Minneapolis, Minnesota", "Jul", "2027", "soon", "Wild rice soup mix, a lake-life enamel pin, cardamom cookies and a Chain of Lakes bike map."),
-  ("boi", 144, 125, "Boise, Idaho", "Aug", "2027", "soon", "Huckleberry chocolate, a river-float field guide, locally roasted coffee and a leather bookmark."),
-  ("hdr", 55, 89, "Hood River, Oregon", "Oct", "2027", "soon", "Pear butter from a Columbia Gorge orchard, dried-apple chips, a hand-turned maple spoon and a fruit-loop trail map."),
-  ("lou", 616, 222, "Louisville, Kentucky", "Nov", "2027", "soon", "Modjeska caramels from a candy maker on Frankfort Avenue, a Benedictine spread mix, a stoneware mug and a shotgun-house postcard set."),
-  ("lan", 765, 190, "Lancaster, Pennsylvania", "Dec", "2027", "soon", "Hand-twisted pretzels from a Lititz bakery, apple butter, a quilt-block pot holder and a winter market map."),
+  ("sav", 688, 332, "Savannah, Georgia", "Jan", "2027", "now", "Walk the historic squares beneath Savannah’s live oaks."),
+  ("sf", 304, 267, "Santa Fe, New Mexico", "Feb", "2027", "soon", "Red chile, adobe courtyards, and high desert light."),
+  ("det", 659, 149, "Detroit, Michigan", "Mar", "2027", "soon", "A city shaped by music, design, and the river."),
+  ("pme", 856, 123, "Portland, Maine", "Apr", "2027", "soon", "A working harbor, old brick, and Atlantic air."),
+  ("ash", 665, 269, "Asheville, North Carolina", "May", "2027", "soon", "Mountain craft and food at the edge of the Blue Ridge."),
+  ("tuc", 226, 330, "Tucson, Arizona", "Jun", "2027", "soon", "Desert markets, mesquite, and wide night skies."),
+  ("msp", 499, 100, "Minneapolis, Minnesota", "Jul", "2027", "soon", "Lakes, flour-mill history, and long summer evenings."),
+  ("boi", 144, 125, "Boise, Idaho", "Aug", "2027", "soon", "A river city at the edge of sagebrush foothills."),
+  ("hdr", 55, 89, "Hood River, Oregon", "Oct", "2027", "soon", "Orchards and windsurfing beneath Mount Hood."),
+  ("lou", 616, 222, "Louisville, Kentucky", "Nov", "2027", "soon", "Front porches, local sweets, and the Ohio River."),
+  ("lan", 765, 190, "Lancaster, Pennsylvania", "Dec", "2027", "soon", "Market stalls, fresh pretzels, and winter farm country."),
 ]
 VOTES = [("nola", 549, 371, "New Orleans, Louisiana", 412), ("kc", 479, 206, "Kansas City, Missouri", 318),
          ("btv", 811, 109, "Burlington, Vermont", 264), ("sat", 418, 381, "San Antonio, Texas", 351)]
@@ -318,47 +381,30 @@ def us_map():
         color = "#F7B731" if status == "now" else "#3F6FD1"
         open_at = f"{yr}-{_MONTHS.index(mo) + 1:02d}-01T00:00:00"
         number = _MONTHS.index(mo) + 1
+        x, y = map_xy(*CITY_GEO[k])
         pins.append(f'''          <g class="pin{" active" if status == "now" else ""}" data-key="{k}" data-box="{number:02d}" tabindex="0" role="button" aria-label="{city}, {mo} {yr} box" data-city="{city}" data-month="{mo}" data-year="{yr}" data-desc="{H.escape(desc)}" data-open-at="{open_at}">
-            <circle class="pin-hit" cx="{x}" cy="{y}" r="25" fill="transparent"/>
-            <circle class="dot-ring" cx="{x}" cy="{y}" r="14"/>
-            <circle class="dot" cx="{x}" cy="{y}" r="9" fill="{color}"/>
-            <text class="pin-number" x="{x}" y="{y + 3}" text-anchor="middle">{number:02d}</text>
-            <text class="pin-label" x="{x}" y="{y - 22}" text-anchor="middle">{city.split(",")[0]}</text>
+            <title>{city} · {mo} {yr}</title>
+            <circle class="pin-hit" cx="{x:.1f}" cy="{y:.1f}" r="22"/>
+            <circle class="dot-ring" cx="{x:.1f}" cy="{y:.1f}" r="13"/>
+            <circle class="dot" cx="{x:.1f}" cy="{y:.1f}" r="9" fill="{color}"/>
+            <text class="pin-number" x="{x:.1f}" y="{y + 3:.1f}" text-anchor="middle">{number:02d}</text>
           </g>''')
-    for k, x, y, city, _ in VOTES:
-        pins.append(f'          <circle class="pin-vote" cx="{x}" cy="{y}" r="8" fill="#fff" stroke="#5B6585" stroke-width="2.5" stroke-dasharray="4 3" aria-hidden="true"><title>{city} &#8211; up for the September vote</title></circle>')
-    return f'''<svg class="us-map" viewBox="0 0 930 470" role="group" aria-label="Illustrated 2027 Marlowby route map. Select a numbered stop to see that city's box.">
+    for k, city, lon, lat in VOTE_GEO:
+        x, y = map_xy(lon, lat)
+        pins.append(f'          <g class="pin-vote" aria-hidden="true"><title>{city} · September vote candidate</title><circle cx="{x:.1f}" cy="{y:.1f}" r="6.5"/></g>')
+    return f'''<svg class="us-map" viewBox="0 0 930 470" role="group" aria-label="Geographic map of the contiguous United States. Numbered circles mark Marlowby city stops; select a circle to see its box.">
           <defs>
-            <linearGradient id="route-ocean" x2="0" y2="1"><stop stop-color="#e9f1fb"/><stop offset="1" stop-color="#dce8f6"/></linearGradient>
-            <linearGradient id="route-land" x2=".8" y2="1"><stop stop-color="#fffaf0"/><stop offset="1" stop-color="#f2e5cf"/></linearGradient>
-            <filter id="route-shadow" x="-15%" y="-15%" width="130%" height="140%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#233966" flood-opacity=".16"/></filter>
-            <clipPath id="route-land-clip"><path d="{US_PATH}"/></clipPath>
+            <linearGradient id="route-ocean" x2="0" y2="1"><stop stop-color="#f4f6f8"/><stop offset="1" stop-color="#e8eef4"/></linearGradient>
           </defs>
           <rect class="map-field" x="4" y="4" width="922" height="462" rx="18" fill="url(#route-ocean)"/>
-          <g class="map-grid" aria-hidden="true"><path d="M 20 112 H 910 M 20 207 H 910 M 20 302 H 910 M 20 397 H 910"/><path d="M 210 15 V 455 M 400 15 V 455 M 590 15 V 455 M 780 15 V 455"/></g>
-          <path class="map-land-shadow" d="{US_PATH}" transform="translate(0 7)"/>
-          <path class="map-land" d="{US_PATH}" filter="url(#route-shadow)"/>
-          <g class="map-relief" clip-path="url(#route-land-clip)" aria-hidden="true">
-            <path d="M 70 120 C 160 78 230 142 315 108 S 478 76 565 116 S 720 146 874 102"/>
-            <path d="M 55 145 C 150 104 230 170 320 136 S 475 102 564 142 S 735 169 884 127"/>
-            <path d="M 50 170 C 145 130 232 194 325 164 S 477 128 568 169 S 743 194 891 151"/>
-            <path d="M 70 220 C 180 176 275 243 365 208 S 530 181 612 220 S 752 242 854 208"/>
-            <path d="M 82 246 C 190 204 285 270 374 235 S 538 207 620 246 S 756 270 844 236"/>
-            <path d="M 120 302 C 215 266 310 320 402 291 S 554 266 634 301 S 744 318 814 294"/>
-            <path d="M 173 340 C 248 315 322 360 399 335 S 544 310 610 342 S 700 354 765 337"/>
-            <path d="M 228 110 C 242 180 222 234 248 300 M 392 52 C 412 121 385 199 410 272 M 544 60 C 565 128 542 196 565 270 M 684 108 C 700 160 682 211 707 267"/>
-          </g>
-          <g class="map-borders" clip-path="url(#route-land-clip)" aria-hidden="true"><path d="M 146 46 V 254 M 201 45 V 283 M 252 44 V 295 M 302 43 V 293 M 352 43 V 308 M 404 43 V 318 M 456 45 V 303 M 507 49 V 306 M 558 55 V 309 M 608 70 V 308 M 657 83 V 315 M 704 109 V 345 M 756 104 V 312 M 805 88 V 271 M 72 134 H 879 M 83 185 H 839 M 106 238 H 813 M 143 286 H 765 M 221 322 H 700"/></g>
+          <g class="map-states" aria-hidden="true">{state_paths()}</g>
           <!--ROUTE-->
-{chr(10).join(pins)}
-          <g class="map-compass" transform="translate(874 394)" aria-hidden="true"><circle r="22"/><path d="M0-16 5 0 0 16-5 0Z"/><text y="-27" text-anchor="middle">N</text></g>
+          <g class="map-pins">{"".join(pins)}</g>
         </svg>'''
 
 def mini_map():
-    dots = "".join(f'<circle cx="{x}" cy="{y}" r="{16 if s == "now" else 11}" fill="{"#F7B731" if s == "now" else "#3F6FD1"}" stroke="#14234F" stroke-width="5" class="{"is-now" if s == "now" else "is-route"}"/>'
-                   for _, x, y, _, _, _, s, _ in CITIES)
-    return (f'<svg viewBox="0 0 930 470" aria-hidden="true"><path d="{US_PATH}" fill="#f7f0e3" stroke="#14234F" '
-            f'stroke-width="7" stroke-linejoin="round"/>{dots}</svg>')
+    dots = "".join(f'<circle cx="{map_xy(*CITY_GEO[k])[0]:.1f}" cy="{map_xy(*CITY_GEO[k])[1]:.1f}" r="{7 if s == "now" else 5}" class="{"is-now" if s == "now" else "is-route"}"/>' for k, _, _, _, _, _, s, _ in CITIES)
+    return f'<svg viewBox="0 0 930 470" aria-hidden="true"><g>{state_paths()}</g>{dots}</svg>'
 
 # Cloud layer for the sky: soft shapes roughened with SVG noise, so they read as clouds, not blobs
 CLOUDS = '''<svg class="clouds" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true" data-parallax="-8">
@@ -746,7 +792,6 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
             <div class="os-card{' is-on' if i == 0 and not intro else ''}" data-i="{i}">
               <p class="os-k"><span class="os-n">{i + 1:02d}</span>{x["k"]}</p>
               <p class="os-t">{x["t"]}</p>
-              <p class="os-d">{x["d"]}</p>
             </div>''' for i, x in enumerate(steps))
     gone = c[3].split(", ")[0]
     return f'''    <section class="{cls}" aria-labelledby="{hid}"{attrs}>{head}
@@ -772,7 +817,6 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
           <div class="open-caption">
             <p class="open-reveal">
               <span class="or-ask">{ask}&hellip;</span>
-              <span class="or-city">{c[3]}</span>
             </p>
           </div>
           <a class="open-skip" href="#after-open-{c[0]}">Skip the unboxing</a>
@@ -786,8 +830,7 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
 HERO_INTRO = f'''
           <div class="open-intro">
             <div class="oi-copy">
-              <h1 class="sky-title" id="hero-title" data-lines><span class="visually-hidden">A new U.S. city at your door, every month.</span><span aria-hidden="true">{lines("A new city", "at your door:")}<span class="line"><span class="rotator">{ROT}</span></span></span></h1>
-              <p class="oi-lead">Every month, one U.S. city in a box, filled by its independent shops and makers. Keep the boxes. They stack.</p>
+              <h1 class="sky-title" id="hero-title" data-lines><span class="visually-hidden">A new U.S. city in every box.</span><span aria-hidden="true">{lines("A new U.S. city", "in every box.")}</span></h1>
             </div>
           </div>'''
 
@@ -903,16 +946,26 @@ page("index.html", "Marlowby | A new U.S. city in a box, every month",
         "description": "Marlowby ships a monthly box of local products from a different U.S. city, bought at fair prices from independent businesses."}]}))
 
 # ================================================================== HOW IT WORKS
-hiw = f'''{page_head(("A city, packed", "into a box."), "Here is what happens between a city and your front door, and what you will find when you open the lid.")}
+HIW_PLANE = '''<svg viewBox="0 0 160 72" aria-hidden="true"><path d="M69 29 43 5 Q40 3 35 5 L48 29 M69 43 43 67 Q40 69 35 67 L48 43 M29 29 14 17 Q11 15 8 17 L17 30 M29 43 14 55 Q11 57 8 55 L17 42"/><path d="M10 34 C19 29 34 27 52 27 H123 Q133 27 141 32 L154 34 L154 38 L141 40 Q133 45 123 45 H52 C34 45 19 43 10 38Z"/><path d="M130 32h7m-11 0h-3m-4 0h-3m-4 0h-3m-4 0h-3m-4 0h-3"/></svg>'''
+HIW_TRUCK = _route_truck(0).replace('class="route-truck"', 'class="hiw-truck"')
 
-    <section class="section section--tight" aria-labelledby="steps-title">
+def hiw_transport():
+    return f'''<div class="hiw-transport" role="img" aria-label="A delivery vehicle carries the box to the city">
+      <div class="hiw-track" aria-hidden="true"></div>
+      <div class="hiw-vehicle hiw-vehicle--plane">{HIW_PLANE}</div>
+      <div class="hiw-vehicle hiw-vehicle--truck">{HIW_TRUCK}</div>
+      <div class="hiw-vehicle hiw-vehicle--parcel"><span></span></div>
+    </div>'''
+
+hiw = f'''{page_head(("A city, packed", "into a box."), "From choosing a size to meeting the makers.")}
+
+    <section class="section section--tight" aria-label="How it works">
       <div class="container tile tile--sky hiw-flow-card">
-      <h2 id="steps-title" class="hiw-flow-title">A city, packed into a box</h2>
       <div class="cards cards--4" data-rise-group>
-        <div class="tile tile--sky"><div class="step-img">{shot("neighborhood", "")}</div><span class="num">1</span><h3>Pick a size</h3><p>Postcard, Neighborhood or Grand Tour. Pay monthly, or yearly and save 15%.</p><p class="step-aside">Change size whenever you like. The new size starts with the next box, not this one.</p></div>
-        <div class="tile tile--cream"><div class="step-img">{skyline_img("sav", "The Savannah skyline, drawn for Marlowby")}</div><span class="num">2</span><h3>We go to the city</h3><p>Weeks on the ground before anything is bought, and every maker paid in full up front.</p><p class="step-aside">How that works is below.</p></div>
-        <div class="tile tile--amber"><div class="step-img">{shot("grandtour-b", "")}</div><span class="num">3</span><h3>It ships on the 1st</h3><p>Free shipping in the lower 48. Arrives in 3 to 6 business days, with tracking.</p><p class="step-aside">Every box ships the same day, so the city is a surprise for everyone at once.</p></div>
-        <div class="tile tile--navy"><div class="step-img">{item_img("guide", "The Savannah field guide")}</div><span class="num">4</span><h3>Open it up</h3><p>Taste it, use it, read the stories, then plan a trip if you fall for the place.</p><p class="step-aside">The field guide stays useful after the food is gone.</p></div>
+        <div class="tile tile--sky"><div class="hiw-art hiw-art--sizes" role="img" aria-label="Three box sizes, from Postcard to Grand Tour"><div class="hiw-size-box hiw-size-box--small"><i></i><b>POSTCARD</b></div><div class="hiw-size-box hiw-size-box--mid"><i></i><b>NEIGHBORHOOD</b></div><div class="hiw-size-box hiw-size-box--large"><i></i><b>GRAND TOUR</b></div></div><span class="num">1</span><h3>Pick a size</h3><p>Choose 4–5, 7–9, or 10–12 goods.</p></div>
+        <div class="tile tile--cream"><div class="hiw-art hiw-art--route">{hiw_transport()}</div><span class="num">2</span><h3>We go to the city</h3><p>We visit makers and buy directly from them.</p></div>
+        <div class="tile tile--amber"><div class="hiw-art hiw-art--ship"><div class="hiw-calendar" aria-hidden="true"><div class="hiw-cal-head">JAN</div><div class="hiw-cal-stack"><span>31</span><strong>01</strong></div></div>{hiw_transport()}</div><span class="num">3</span><h3>It ships on the 1st</h3><p>Tracking arrives when your box leaves.</p></div>
+        <div class="tile tile--navy"><div class="hiw-art hiw-art--open" role="img" aria-label="A Marlowby box opening"><div class="hiw-open-box"><i class="hiw-flap hiw-flap--back"></i><i class="hiw-flap hiw-flap--left"></i><i class="hiw-flap hiw-flap--right"></i><i class="hiw-flap hiw-flap--front"></i><i class="hiw-box-body"></i></div></div><span class="num">4</span><h3>Open it up</h3><p>A box opens. The city is yours to explore.</p></div>
       </div>
       </div>
     </section>
@@ -921,8 +974,7 @@ hiw = f'''{page_head(("A city, packed", "into a box."), "Here is what happens be
       <div class="container sourcing">
         <div class="sourcing-head">
           <h2 id="sourcing-title" data-lines>{lines("How a shop ends up", "<em>in the box.</em>")}</h2>
-          <p class="lead" data-rise>The part of step two that takes the longest. It is also the part that decides
-            whether a box is worth opening, so it is worth saying out loud.</p>
+          <p class="lead" data-rise>We visit each city and buy directly from the people who make the goods.</p>
         </div>
         <figure class="sourcing-photo" data-rise>
           <img src="img/cities/sav.jpg" alt="The fountain in Forsyth Park, Savannah"
@@ -932,25 +984,19 @@ hiw = f'''{page_head(("A city, packed", "into a box."), "Here is what happens be
         <ol class="sourcing-list" data-rise>
           <li>
             <h3>We go and look</h3>
-            <p>Weeks in the city before a single thing is bought: markets, side streets, the counter a
-              family has run for forty years. No wholesale catalogue, no broker, no sample pack posted to
-              an office.</p>
+            <p>We visit local shops and meet the people behind each product.</p>
           </li>
           <li>
             <h3>We buy it outright</h3>
-            <p>Every maker is paid in full, up front, at the price they set. Nothing is taken on
-              consignment, nothing is paid out after it sells, and nobody is offered exposure instead of
-              money.</p>
+            <p>Each maker sets the wholesale price and is paid before the box ships.</p>
           </li>
           <li>
             <h3>They approve what we print</h3>
-            <p>The card that goes in the box is written with the maker and read back to them before it
-              prints. If a recipe is family business, it stays family business.</p>
+            <p>Makers approve their story card and can keep private details out.</p>
           </li>
           <li>
             <h3>They keep the customer</h3>
-            <p>The card carries the shop&rsquo;s own address and site, not ours. When a box sends someone
-              back for a second jar, that order is theirs, and your plan carries a discount on it.</p>
+            <p>Cards link back to each shop so customers can order from the maker again.</p>
           </li>
         </ol>
       </div>
@@ -984,9 +1030,11 @@ page("how-it-works.html", "How It Works | Marlowby",
 def plan_card(name, price, desc, shot_name, goods, featured=False):
     flag = '<span class="plan-flag">Most picked</span>' if featured else ""
     slug = name.replace(" ", "%20")
+    tier = name.lower().replace(" ", "-")
+    swatch = {"postcard": "#F7B731", "neighborhood": "#769878", "grand-tour": "#C46150"}[tier]
     return f'''          <article class="plan{" plan--pick" if featured else ""}" id="{shot_name}" data-monthly="{price}">
             {flag}
-            <div class="plan-img">{shot(shot_name, "", loading="eager")}</div>
+            <div class="plan-img plan-img--{tier}"><img data-shot="{shot_name}" src="img/shots/{shot_name}.webp" alt="" width="960" height="800" loading="eager" decoding="async"><span class="plan-box-sticker" style="--tier-sticker:{swatch}" aria-hidden="true">{name}</span></div>
             <h2>The {name}</h2>
             <p class="plan-desc">{desc}</p>
             <div class="plan-stats">
@@ -1138,15 +1186,6 @@ page("plans.html", "Plans & Pricing | Marlowby",
 
 # ================================================================== CITIES
 
-def city_items(desc):
-    d = desc.rstrip(".")
-    head, _, last = d.rpartition(" and ")
-    parts = head.split(", ") + [last]
-    return [p[0].upper() + p[1:] for p in parts]
-
-def chips(desc, cls="chips"):
-    return f'<ul class="{cls}">' + "".join(f"<li>{i}</li>" for i in city_items(desc)) + "</ul>"
-
 def city_shot(i, c, extra=""):
     k, x, y, city, mo, yr, status, desc = c
     tone, acc, ink = STYLE[k]
@@ -1190,35 +1229,21 @@ def city_box_list(key, cls="city-goods-grid", limit=None):
 
 def route_arcs():
     out = []
-    for (k1, x1, y1, *_), (k2, x2, y2, *_) in zip(CITIES, CITIES[1:]):
+    for (k1, *_), (k2, *_) in zip(CITIES, CITIES[1:]):
+        x1, y1 = map_xy(*CITY_GEO[k1]); x2, y2 = map_xy(*CITY_GEO[k2])
         dist = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
-        cx, cy = (x1 + x2) / 2, min(y1, y2) - dist * 0.22
-        out.append(f'<path data-arc="{k1}" d="M{x1} {y1} Q{cx:.0f} {cy:.0f} {x2} {y2}"/>')
+        bend = min(38, dist * 0.11)
+        cx, cy = (x1 + x2) / 2, (y1 + y2) / 2 - bend
+        out.append(f'<path data-arc="{k1}" d="M{x1:.1f} {y1:.1f} Q{cx:.1f} {cy:.1f} {x2:.1f} {y2:.1f}"/>')
     return f'<g class="arcs" fill="none" aria-hidden="true">{"".join(out)}</g>'
 
 def big_map():
-    svg = us_map()
-    return svg.replace('<!--ROUTE-->', route_arcs())
+    # City pins already show the route order; omit the crossing arcs that
+    # compete with the pin numbers and real state boundaries.
+    return us_map()
 
 sav = CITIES[0]
 detail_imgs = "".join(city_photo_figure(c, i != 0) for i, c in enumerate(CITIES))
-
-cal_rows = "\n".join(f'''          <li class="cal-row{" is-now" if c[6] == "now" else ""}">
-            <div class="cal-when"><span class="cal-mo">{c[4]}</span><span class="cal-yr">{c[5]}</span></div>
-            <div class="cal-city"><h3><a href="{city_url(c[3])}">{c[3].split(", ")[0]}</a></h3><p>{c[3].split(", ")[1]} &middot; Box No. {box_no(c)}{" &middot; <b>First box</b>" if c[6] == "now" else ""}</p></div>
-            {chips(c[7])}
-            <div class="cal-img">{city_shot(i, c, ' loading="lazy"')}</div>
-          </li>''' for i, c in enumerate(CITIES))
-_vote_row = '''          <li class="cal-row cal-row--vote">
-            <div class="cal-when"><span class="cal-mo">Sep</span><span class="cal-yr">2027</span></div>
-            <div class="cal-city"><h3>Your pick</h3><p>Members&rsquo; vote &middot; Box No. 09</p></div>
-            <ul class="chips"><li>New Orleans</li><li>Kansas City</li><li>Burlington</li><li>San Antonio</li></ul>
-            <div class="cal-img"><a class="cal-vote" href="#vote-title" aria-label="Vote for September&rsquo;s city"><span aria-hidden="true">?</span></a></div>
-          </li>'''
-_rows = cal_rows.split("\n          <li ")
-# insert before October's row so the calendar reads straight through the year
-_oct = next(i for i, r in enumerate(_rows) if '<span class="cal-mo">Oct</span>' in r)
-cal_rows = "\n          <li ".join(_rows[:_oct]) + "\n" + _vote_row + "\n          <li " + "\n          <li ".join(_rows[_oct:])
 
 votes = "\n".join(f'''          <div class="vote-item" data-city="{city}" data-votes="{n}">
             <span><strong>{city}</strong> <span class="pct"></span></span>
@@ -1234,7 +1259,7 @@ for i, c in enumerate(CITIES):
           </a>''')
     _route_tabs.append(
         f'''          <button class="c-route-tab{" is-active" if i == 0 else ""}" type="button"
-                  data-route-key="{c[0]}" aria-pressed="{"true" if i == 0 else "false"}">
+                  data-route-key="{c[0]}" aria-label="{c[3]}, {c[4]} {c[5]}" aria-pressed="{"true" if i == 0 else "false"}">
             <span>{c[4]}</span><strong>{c[3].split(", ")[0]}</strong>
           </button>''')
 route_tabs = "\n".join(_route_tabs)
@@ -1246,7 +1271,7 @@ cities = f'''<div class="city-route-page">
         <div class="c-hero-copy">
           <p class="c-eyebrow">Marlowby &middot; The 2027 route</p>
           <h1 data-lines>{lines("Twelve cities.", "Twelve boxes.", "One <em>a month.</em>")}</h1>
-          <p class="lead" data-rise>This is where Marlowby goes in 2027. Each box is filled by shops from one city and ships on the 1st.</p>
+          <p class="lead" data-rise>Eleven cities are set. Members choose September.</p>
           <div class="c-actions" data-rise><a class="btn btn--primary" href="join.html">Reserve a box</a><a class="link" href="#journey-title">Explore the route</a></div>
         </div>
         <article class="tile tile--navy c-now" data-rise aria-labelledby="now-title">
@@ -1262,9 +1287,7 @@ cities = f'''<div class="city-route-page">
     <section class="c-journey" aria-labelledby="journey-title">
       <div class="container">
         <header class="c-journey-head" data-rise>
-          <p class="c-eyebrow">A year of local places</p>
-          <h2 id="journey-title">Some cities on the route</h2>
-          <p>Choose a stop to see what we&rsquo;re bringing home from that city.</p>
+          <h2 id="journey-title">Choose a city</h2>
         </header>
         <nav class="c-route-tabs" aria-label="Choose a 2027 city">
 {route_tabs}
@@ -1287,22 +1310,9 @@ cities = f'''<div class="city-route-page">
       </div>
     </section>
 
-    <section class="c-promises" aria-label="What makes a Marlowby city box">
-      <div class="container c-promises-grid">
-        <article><span>01</span><h3>One city at a time</h3><p>Each box is built around the places and small shops in one city.</p></article>
-        <article><span>02</span><h3>Local makers first</h3><p>We buy directly from the independent businesses we feature.</p></article>
-        <article><span>03</span><h3>A guide to go with it</h3><p>Every stop comes with a field guide and a map to explore.</p></article>
-        <article><span>04</span><h3>Your pace, your route</h3><p>Skip a month or change your delivery schedule when you need to.</p></article>
-      </div>
-    </section>
-
     <section class="section c-route-map" aria-labelledby="map-title">
       <div class="container">
-        <div class="c-section-head" data-rise>
-          <p class="c-eyebrow">The long way around</p>
-          <h2 id="map-title">Follow the route</h2>
-          <p>Select a pin to explore a stop on the route.</p>
-        </div>
+        <h2 id="map-title" class="map-section-title">The U.S. route</h2>
         <div class="map-card" data-rise>
           {big_map()}
           <div class="map-legend"><span class="l-now">First box</span><span class="l-soon">Coming in 2027</span><span class="l-vote">Up for a vote</span></div>
@@ -1366,7 +1376,7 @@ about = f'''    <section class="a-hero">
     <section class="section" aria-labelledby="journey-title">
       <div class="container">
         <h2 id="journey-title" data-lines>{lines("How we got here")}</h2>
-        <ol class="journey" data-rise-group>{journey}</ol>
+        <ol class="journey">{journey}</ol>
       </div>
     </section>
 
@@ -1497,10 +1507,8 @@ page("faq.html", "FAQ & Contact | Marlowby",
 # ================================================================== JOIN
 STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split()
 state_opts = "".join(f"<option>{s}</option>" for s in STATES)
-interests = ["Sweets", "Savory snacks", "Coffee & tea", "Home goods", "Art & prints", "Music", "History", "Outdoors"]
-interest_html = "".join(f'<label><input type="checkbox" name="interests" value="{i}"><span>{i.replace("&", "&amp;")}</span></label>' for i in interests)
 
-join = f'''{page_head(("Preview your", "first box."), "Explore the reservation flow for this concept site. The form does not send or store your information, and no payment is collected.")}
+join = f'''{page_head(("Choose your", "first box."), "Preview the total. This demo sends and saves nothing.")}
 
     <section class="section section--tight">
       <div class="container">
@@ -1533,10 +1541,6 @@ join = f'''{page_head(("Preview your", "first box."), "Explore the reservation f
                   <label><input type="radio" name="billing" value="monthly" checked><span>Monthly</span></label>
                   <label><input type="radio" name="billing" value="annual"><span>Yearly, save 15%</span></label>
                 </div>
-              </fieldset>
-              <fieldset class="field">
-                <legend>What do you like? <span class="note-small">(optional)</span></legend>
-                <div class="pill-choices">{interest_html}</div>
               </fieldset>
               <div class="field" style="display:flex;gap:10px;align-items:center">
                 <input type="checkbox" id="gift" name="gift" value="yes" style="width:auto">
@@ -1585,7 +1589,7 @@ join = f'''{page_head(("Preview your", "first box."), "Explore the reservation f
         <div class="tile form-card success" id="join-success" hidden>
           <img src="img/mark.svg" alt="" width="120" height="130">
           <h2 tabindex="-1">Demo complete, <span class="success-name"></span>.</h2>
-          <p class="lead" style="margin-inline:auto">This is a concept demo. No reservation or personal information was sent or saved.</p>
+          <p class="lead" style="margin-inline:auto">Nothing was sent or saved.</p>
           <a class="btn btn--primary" href="cities.html">See the 2027 route</a>
         </div>
       </div>
@@ -1922,6 +1926,9 @@ WORKS = [
   "<em>MotionSites</em>, motionsites.ai. Studied for scroll-animation ideas only. Accessed 6 Dec. 2026.",
   "<em>Transitions.dev</em>, transitions.dev. Interface transition timings and techniques. Accessed 6 Dec. 2026.",
   "<em>Atlas Coffee Club</em>. “Our Coffee.” atlascoffeeclub.com/pages/our-coffee. Studied for page structure and visual direction only. Accessed 14 Dec. 2026.",
+  "<em>Oryzo</em>. “Oryzo AI.” Lusion, oryzo.ai. Studied for single-subject product storytelling and scroll-led motion. Accessed 15 Dec. 2026.",
+  "<em>Designeer</em>. “Inspiration.” designeer.xyz/inspiration. Reference link supplied for visual research; page unavailable during review, 15 Dec. 2026.",
+  "“USA.json.” <em>AndrewKis/datasets</em>, github.com/AndrewKis/datasets/blob/main/USA.json. U.S. state boundary GeoJSON supplied by Apache ECharts Examples under the Apache License 2.0; simplified for this map. Accessed 15 Dec. 2026.",
   "Apple. “Compare iPhone Models.” <em>Apple</em>, www.apple.com/iphone/compare/. Studied for product comparison layout only. Accessed 14 Dec. 2026.",
   "<em>Bella Kitchenware</em>, bellakitchenware.com. Accessed 7 Nov. 2026.",
   "<em>Bokksu</em>, www.bokksu.com. Accessed 25 Nov. 2026.",
@@ -1950,7 +1957,7 @@ SELF = [
   "“Unboxing Scene: Balloon Drop, Products and Toaster.” Self-created 3D animation and product models, coded with three.js, with AI assistance as cited. 6 Dec. 2026.",
   "“City Skylines of the 2027 Route.” Self-created 3D models of eleven city skylines from their public landmarks, coded with three.js, with AI assistance as cited. 26 Nov. 2026.",
   "“Box Photographs, Shelf Room and Falling-Box Hero.” Self-created 3D graphics, coded with three.js and rendered to WebP files at build time, with AI assistance as cited. 2026.",
-  "“Map of the 2027 Route.” Self-created SVG map plotted from public latitude and longitude points. 2026.",
+  "“Map of the 2027 Route.” Self-created SVG map using state polygons from the cited USA.json dataset and city coordinates, projected with Albers equal-area. 2026.",
   "<em>Marlowby</em>. Self-created website: page layout, written content, navigation and code, with AI assistance as cited. 2026, gopsmonkey.github.io/marlowby.",
   "“Marlowby Logo.” Self-created digital design, redrawn as SVG. 2026.",
   "“Social Sharing Card.” Self-created digital image. 25 Nov. 2026.",
@@ -1982,7 +1989,7 @@ credits = f'''{page_head(("Works", "cited."), "Sources, tools, AI use and self-c
       <div class="container" style="max-width:880px">
         <div class="tile tile--sky">
           <h2 id="note-title" class="wc-note-h">About this site</h2>
-          <p>Marlowby is a fictional company, and this website was made for the Business Professionals of America (BPA) 365 Website Design and Development Team event, 2026&ndash;2027. The makers, products, test-box quotes and vote counts are illustrative, not real people or businesses. Apart from one credited photograph of the Forsyth Park fountain (Jennifer Morrow, CC BY 2.0, cropped), no stock photography or third-party images are used: every other picture, map, illustration and 3D scene is drawn by code written for this project. The websites listed were studied for layout and market research only; no text, images, code or branding from them was copied.</p>
+          <p>Marlowby is a fictional company made for the BPA 365 Website Design and Development Team event, 2026&ndash;2027. Makers, products, test-box quotes and vote counts are illustrative. City photographs are credited below; the route map uses the cited state-boundary data. Other illustrations and 3D scenes were created for this project. Reference sites informed design research only; their text, images, code and branding were not copied.</p>
         </div>
       </div>
     </section>
