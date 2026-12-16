@@ -16,6 +16,7 @@
 }
 .plan--pick { background: #d8e6fa; border-color: #aebfe0; box-shadow: 0 16px 38px rgba(20,35,79,.1); }
 .plan .plan-img {
+  position: relative;
   height: auto;
   aspect-ratio: 1.32;
   display: grid;
@@ -33,6 +34,15 @@
   padding: 8px;
   transition: transform .55s cubic-bezier(.2, .8, .2, 1);
 }
+.plan-box-sticker {
+  position: absolute; z-index: 2; left: 49%; top: 54%; display: grid; place-items: center;
+  width: clamp(66px, 6.4vw, 86px); aspect-ratio: 1; padding: 8px;
+  border: 2px solid rgba(255,255,255,.9); border-radius: 50%; outline: 1px solid rgba(20,35,79,.4);
+  background: var(--tier-sticker); color: #14234f; box-shadow: 0 5px 10px rgba(20,35,79,.22);
+  font: 800 clamp(7px, .68vw, 10px)/1.1 var(--body); letter-spacing: .045em; text-align: center; text-transform: uppercase;
+  transform: translate(-50%,-50%) rotate(-9deg); pointer-events:none;
+}
+.plan-box-sticker::before { content:""; position:absolute; inset:6px; border:1px dashed rgba(20,35,79,.38); border-radius:50%; }
 .plan:hover .plan-img img { transform: translateY(-3px) scale(1.025); }
 #postcard .plan-img img { height: 100%; }
 #neighborhood .plan-img img { height: 100%; }
@@ -117,6 +127,7 @@
   .plan { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 0 16px; padding: 16px; }
   .plan .plan-img { grid-area: 1 / 1 / span 4 / 2; width: 112px; height: 126px; aspect-ratio: auto; margin: 0; border-radius: 14px; align-self: start; }
   .plan .plan-img img { padding: 0; }
+  .plan-box-sticker { left:50%; top:54%; width:48px; font-size:6px; }
   .plan--pick .plan-flag { position: static; grid-column: 2; justify-self: start; transform: none; margin: 0 0 4px; }
   .plan h2 { grid-column: 2; align-self: end; font-size: 1.7rem; margin: 0 0 var(--sp-1); }
   .plan-desc { grid-column: 2; font-size: .9rem; line-height: 1.4; }

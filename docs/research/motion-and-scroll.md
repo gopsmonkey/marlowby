@@ -63,3 +63,19 @@ smooth scroll-driven animation.
    implemented in `js/scene.js`.
 8. **UI micro-motion** (cards, buttons, tabs): 150–300 ms ease-out going in, 120–200 ms going out. Nothing
    loops except loading signals.
+
+## Reference review (15 Dec. 2026)
+
+[Oryzo](https://oryzo.ai/) and the [Lusion Oryzo project](https://lusion.co/projects/oryzo_ai/)
+use a tightly controlled scroll story: each beat has a clear subject, and the surrounding interface stays
+quiet. Marlowby can borrow that discipline without borrowing Oryzo's visual treatment or heavier motion.
+The site is a product story, so movement should clarify the box and its contents. During the item spread,
+keep the step rail out of the way, give product labels a short name-only treatment, and hold each label at
+its settled position instead of following a moving object. The dark-to-cream route selector also gets a
+soft fade at its lower edge so the background change reads as one section transition.
+
+The user's Designeer inspiration link, `https://designeer.xyz/inspiration`, was not reachable by the
+research browser during this review, so no design claims are attributed to that page. Similar city-box
+pages such as [Explore Local](https://www.shopexplorelocal.com/) and [Destination Delivered](https://destinationdelivered.net/products/destination-delivered-subscription-box)
+were considered for the need to make the city and contents immediately understandable; Marlowby's selector
+keeps that information compact rather than adding another long content chapter.
