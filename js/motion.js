@@ -277,24 +277,4 @@
     });
   }
 
-  /* ---------- 3D tilt: box cards lean toward the pointer, with a glare ---------- */
-  if (matchMedia("(hover: hover) and (pointer: fine)").matches) {
-    $$(".product, .route-card, .maker-tile, .vote-tile, .plan").forEach((card) => {
-      card.classList.add("tilt");
-      const glare = document.createElement("span"); glare.className = "tilt-glare"; glare.setAttribute("aria-hidden", "true");
-      card.appendChild(glare);
-      card.addEventListener("pointermove", (e) => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        card.style.setProperty("--rx", ((0.5 - y) * 7).toFixed(2) + "deg");
-        card.style.setProperty("--ry", ((x - 0.5) * 9).toFixed(2) + "deg");
-        card.style.setProperty("--gx", (x * 100).toFixed(1) + "%"); card.style.setProperty("--gy", (y * 100).toFixed(1) + "%");
-        card.classList.add("is-tilting");
-      });
-      card.addEventListener("pointerleave", () => {
-        card.classList.remove("is-tilting");
-        card.style.setProperty("--rx", "0deg"); card.style.setProperty("--ry", "0deg");
-      });
-    });
-  }
 })();
