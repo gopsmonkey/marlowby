@@ -2641,11 +2641,12 @@
     const elastic = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(2, -9 * x) * Math.cos(x * Math.PI * 2.6);
 
     let prog = null, lastNow = 0;
-    const stickerStart = new THREE.Vector3(), stickerDirection = new THREE.Vector3();
+    const stickerStart = new THREE.Vector3(), stickerWaypoint = new THREE.Vector3(), stickerDirection = new THREE.Vector3();
     const stickerCenter = new THREE.Vector3(), stickerCenterRay = new THREE.Vector3(0,0,.5);
     const stickerSideQ = new THREE.Quaternion(), stickerFrontQ = new THREE.Quaternion(), stickerBackQ = new THREE.Quaternion();
     const stickerSideLocalQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.PI/2,0));
     const stickerFlipLocalQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI);
+    const stickerRollQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),Math.PI/2);
     const stickerAim = new THREE.Object3D();
     function render(now, snap) {
       // progress tracks the window where the sticky frame is pinned
@@ -2664,8 +2665,9 @@
       lastNow = now;
       const G = prog, t = now / 1000;
       const o = DROP ? clamp((G - DROP) / (1 - DROP)) : G;   // progress of the unboxing itself
-      const stickerShake = smooth(0.07,0.09,o) * (1-smooth(0.14,0.17,o));
-      const stickerTravel = smooth(0.12,0.36,o);
+      const stickerShake = reduce ? 0 : smooth(0.07,0.09,o) * (1-smooth(0.14,0.17,o));
+      const stickerEscape = smooth(0.12,0.27,o);
+      const stickerTravel = smooth(0.27,0.36,o);
       const stickerFlip = smooth(0.36,0.52,o);
       const stickerFade = 1-smooth(0.68,0.72,o);
       const stickerGlimmerStart = smooth(0.48,0.53,o);
@@ -2870,17 +2872,24 @@
       // current camera view, then flips to the city name and holds for a beat.
       carton.updateMatrixWorld(true);
       stickerStart.set(W/2 + .8,H*.62,0); carton.localToWorld(stickerStart);
+      stickerWaypoint.set(W/2 + stickerRadius + 30,H + stickerRadius + 40,D/2 + stickerRadius + 30);
+      carton.localToWorld(stickerWaypoint);
       carton.getWorldQuaternion(stickerSideQ).multiply(stickerSideLocalQ);
       cam.updateMatrixWorld(true);
       stickerCenterRay.set(0,0,.5).unproject(cam);
       stickerDirection.copy(stickerCenterRay).sub(cam.position).normalize();
-      stickerCenter.copy(cam.position).addScaledVector(stickerDirection,1050);
+      const safeY = carton.position.y + H + stickerRadius + 28;
+      const centerDistance = stickerDirection.y < -.05
+        ? Math.min(1050,Math.max(500,(safeY-cam.position.y)/stickerDirection.y)) : 1050;
+      stickerCenter.copy(cam.position).addScaledVector(stickerDirection,centerDistance);
       stickerAim.position.copy(stickerCenter); stickerAim.lookAt(cam.position);
-      stickerFrontQ.copy(stickerAim.quaternion);
+      stickerFrontQ.copy(stickerAim.quaternion).multiply(stickerRollQ);
       stickerBackQ.copy(stickerFrontQ).multiply(stickerFlipLocalQ);
-      stickerGroup.position.copy(stickerStart).lerp(stickerCenter,stickerTravel);
-      stickerGroup.position.y += Math.sin(stickerTravel*Math.PI)*56 + Math.sin(t*105)*5*stickerShake;
-      stickerGroup.quaternion.copy(stickerSideQ).slerp(stickerFrontQ,stickerTravel).slerp(stickerBackQ,stickerFlip);
+      stickerGroup.position.copy(stickerStart).lerp(stickerWaypoint,stickerEscape);
+      stickerGroup.position.y += Math.sin(stickerEscape*Math.PI)*34;
+      stickerGroup.position.lerp(stickerCenter,stickerTravel);
+      stickerGroup.position.y += Math.sin(stickerTravel*Math.PI)*30 + Math.sin(t*105)*5*stickerShake;
+      stickerGroup.quaternion.copy(stickerSideQ).slerp(stickerFrontQ,stickerEscape).slerp(stickerFrontQ,stickerTravel).slerp(stickerBackQ,stickerFlip);
       stickerGroup.rotateZ(Math.sin(t*105)*.04*stickerShake);
       stickerGroup.scale.setScalar(stickerFade);
       stickerGroup.visible = stickerFade > .01;
