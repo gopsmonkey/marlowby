@@ -21,14 +21,13 @@ tracking. ([see avoiding-the-ai-look.md](avoiding-the-ai-look.md))
 
 1. Body copy: 17 px or larger, line-height around 1.55, measure capped at about 66ch (`max-width: 66ch` or
    less on lead paragraphs).
-2. Roles stay strict, as already set in `css/type.css`:
-   - Nunito for headings and numbers
-   - Figtree for text
-   - Instrument Serif italic only for the accent phrase
-   - DM Mono only for tiny tags
+2. Roles stay strict, as set in `css/type.css`:
+   - Gabarito for headings, numerals, and short emphasis
+   - Instrument Sans for reading, navigation, and controls
+   - DM Mono only for compact factual labels
 
-   No new faces.
+   Keep emphasis upright; do not add a decorative italic voice.
 3. Headings get negative tracking (−0.02em). Small uppercase labels get positive tracking (+0.08em).
 4. Spacing signals importance: more space above a new topic than between its parts. Avoid identical padding
    everywhere.
-5. One radius vocabulary: 24 / 16 / 10 px (`--r-lg / --r-md / --r-sm`). No other values.
+5. Use the existing radius tokens consistently. Avoid introducing new radii for one-off decoration.

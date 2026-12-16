@@ -38,7 +38,7 @@
   // Box labels use the brand fonts, so wait for them (max 3s) before drawing anything.
   const fontsReady = document.fonts
     ? Promise.race([
-        Promise.all([document.fonts.load("900 80px Gabarito"), document.fonts.load("700 30px 'Instrument Sans'"), document.fonts.load("400 40px 'Instrument Serif'"), document.fonts.load("italic 400 40px 'Instrument Serif'")]),
+        Promise.all([document.fonts.load("900 80px Gabarito"), document.fonts.load("700 30px 'Instrument Sans'")]),
         new Promise((r) => setTimeout(r, 3000))])
     : Promise.resolve();
   fontsReady.then(start).catch((err) => { console.error(err); root.classList.add("no-gl"); });
@@ -1333,7 +1333,7 @@
 
       // the house number, in brass, on the right-hand casing
       const numTex = canvasTexture("house-number", 128, 256, (g, w, h) => {
-        g.clearRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "italic 400 220px 'Instrument Serif', Georgia, serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("1", w / 2, h * 0.56);
+        g.clearRect(0, 0, w, h); g.fillStyle = "#fff"; g.font = "900 220px Gabarito, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("1", w / 2, h * 0.56);
       });
       const num = new THREE.Mesh(new THREE.PlaneGeometry(70, 140), new THREE.MeshStandardMaterial({ color: srgb("#C8A15A"), metalness: 1, roughness: 0.3, alphaMap: numTex, transparent: true, envMapIntensity: 1.2 }));
       num.position.set(DX + DW / 2 + 55, 1700, WALL_Z + 32); house.add(num);
@@ -1585,7 +1585,7 @@
        Each one is modelled on the real object: glass has a wall and a base,
        contents sit inside it, paper has grain and folds, and every label is a
        small printed design with the details a real maker would print. */
-    const SERIF = "'Instrument Serif', Georgia, serif";
+    const SERIF = "'Gabarito', system-ui, sans-serif";
     const label = (key, w, h, draw) => canvasTexture(`lbl-${key}`, w, h, draw);
     const at = (m, x, y, z) => { m.position.set(x, y, z); return m; };
     const lathe = (pts, seg = 48) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
@@ -1612,7 +1612,7 @@
     };
     const serif = (g, text, x, y, size, color, italic = false) => {
       g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "alphabetic";
-      g.font = `${italic ? "italic " : ""}400 ${size}px ${SERIF}`; g.fillText(text, x, y);
+      g.font = `700 ${size}px ${SERIF}`; g.fillText(text, x, y);
     };
     const small = (g, text, x, y, size, color, track = 0.18, weight = 700) => {
       g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "alphabetic";
@@ -2530,16 +2530,16 @@
     const V = (x, y, z) => new THREE.Vector3(x, y, z);
     const PATH = [
       [0.00, V(0, 640, 940), V(0, 100, 0)],
-      [0.10, V(-60, 620, 1120), V(0, 180, 0)],
-      [0.27, V(40, 650, 1220), V(0, 170, 0)],
-      [0.46, V(0, 880, 1160), V(0, 100, 0)],
-      [0.54, V(0, 850, 1240), V(0, 120, 0)],
-      [0.64, V(0, 700, 1500), V(0, 450, 0)],
-      [0.80, V(0, 700, 1500), V(0, 450, 0)],
-      [0.87, V(0, 700, 1500), V(0, 450, 0)],
+      [0.10, V(-60, 620, 1320), V(0, 180, 0)],
+      [0.27, V(40, 650, 1420), V(0, 170, 0)],
+      [0.46, V(0, 880, 1360), V(0, 100, 0)],
+      [0.54, V(0, 850, 1460), V(0, 120, 0)],
+      [0.64, V(0, 700, 1700), V(0, 450, 0)],
+      [0.80, V(0, 700, 1700), V(0, 450, 0)],
+      [0.87, V(0, 700, 1700), V(0, 450, 0)],
       // Keep the spread steady until the final item lands, then pull back and
       // center the whole set for a clean, readable final frame.
-      [0.94, V(0, 700, 1500), V(0, 450, 0)],
+      [0.94, V(0, 700, 1700), V(0, 450, 0)],
       [0.988, V(0, 0, 0), V(0, 0, 0)],
       [1.00, V(0, 0, 0), V(0, 0, 0)],
     ];
@@ -2566,7 +2566,7 @@
         colWidths[col] = Math.max(colWidths[col], h.userData.vw);
         rowHeights[row] = Math.max(rowHeights[row], h.userData.vh);
       });
-      const gapX = aspect >= 1.25 ? 220 : 180, gapY = 170;
+      const gapX = aspect >= 1.25 ? 280 : 260, gapY = 250;
       const layoutWidth = colWidths.reduce((sum, width) => sum + width, 0) + gapX * Math.max(0, cols - 1);
       layoutHeight = rowHeights.reduce((sum, height) => sum + height, 0) + gapY * Math.max(0, rows - 1);
       const colCenters = [], rowCenters = [];
@@ -2580,9 +2580,9 @@
       });
       finalLook.set(0, layoutBottom + layoutHeight / 2, 0);
       const tan = Math.tan(cam.fov * Math.PI / 360);
-      const fitHeight = layoutHeight / (2 * tan * 0.78);
-      const fitWidth = layoutWidth / (2 * tan * aspect * 0.78);
-      const distance = Math.max(1500, fitHeight, fitWidth) + 220;
+      const fitHeight = layoutHeight / (2 * tan * 0.68);
+      const fitWidth = layoutWidth / (2 * tan * aspect * 0.68);
+      const distance = Math.max(1750, fitHeight, fitWidth) + 280;
       PATH[9][1].set(0, finalLook.y + 100, distance);
       PATH[9][2].copy(finalLook);
       PATH[10][1].copy(PATH[9][1]);
@@ -2592,8 +2592,8 @@
       const R = rng(97 + i * 13);
       // The postcard clears the box first. Then each product gets its own
       // launch beat, so objects do not bunch together over the opening.
-      return { t0: 0.69 + i * 0.041, dur: 0.035 + R() * 0.004, arc: 125 + R() * 55,
-        sx: (R() - 0.5) * 2.4, sy: (R() - 0.5) * 3.2, sz: (R() - 0.5) * 1.6,
+      return { t0: 0.69 + i * 0.045, dur: 0.033, arc: 75 + R() * 30,
+        sx: (R() - 0.5) * 1.2, sy: (R() - 0.5) * 1.6, sz: (R() - 0.5) * 0.7,
         rx: (R() - 0.5) * 0.16, ry: (R() - 0.5) * 0.36, rz: (R() - 0.5) * 0.14, jx: R() - 0.5, jy: R() - 0.5, ph: R() * 6 };
     }
     function spot(i, n, vh, f) {
@@ -2877,7 +2877,7 @@
       r.setSize(w, h, false);
       aspect = w / h;
       cam.aspect = aspect;
-      cam.fov = aspect < 1.25 ? 44 : 36;
+      cam.fov = aspect < 1.25 ? 50 : 42;
       view.w = w; view.h = h; view.max = aspect >= 1.25 ? Math.min(w * 0.1, 170) : 0;
       cam.updateProjectionMatrix();
       rebuildLayout();

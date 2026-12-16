@@ -1,28 +1,25 @@
-/* ==========================================================
-   Type rules (loaded last on every page). Kept strict:
-   Instrument Serif – display headings and expressive numerals
-   Instrument Sans – all running text, nav, chips, labels
-   Instrument Serif italic – the accent phrase and rotating hero city
-   DM Mono – only tiny tags: pills, ticker, product tags, dates
-   ========================================================== */
+/* The voice is rounded and direct. Keep serif italics out of the interface. */
 h1, h2, h3, h4 {
-  font-family: "Instrument Serif", Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -.01em;
+  font-family: "Gabarito", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -.035em;
 }
 .wm { font-family: "Gabarito", "Arial Rounded MT Bold", system-ui, sans-serif; }
 .num, .cal-mo, .vote-tile .pct, .money-legend strong,
 .price .amount, .ps-num, .compare .cmp-figure td, .cal-vote {
-  font-family: var(--numeric);
-  font-weight: 400;
+  font-family: "Gabarito", system-ui, sans-serif;
+  font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0;
 }
 .promise-list li::before, .steps-big li::before, .map-detail .month,
 .city-card .when, .summary-total, .gift-list b {
-  font-family: var(--numeric);
-  font-weight: 400;
+  font-family: "Gabarito", system-ui, sans-serif;
+  font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: 0;
 }
-.rotator { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.12em; letter-spacing: 0; }
+em { font-style: normal; font-weight: 700; }
+h1 em, h2 em { color: var(--blue); }
+.tile--navy h1 em, .tile--navy h2 em, .tile--blue h2 em, .footer h2 em { color: var(--amber); }
+.rotator { font-family: "Gabarito", system-ui, sans-serif; font-style: normal; font-weight: 700; font-size: 1em; letter-spacing: -.035em; }
