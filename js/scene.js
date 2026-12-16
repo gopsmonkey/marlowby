@@ -836,7 +836,7 @@
   const PLANS = {
     postcard: { w: 120, h: 50, d: 90 },
     neighborhood: BOX,
-    grandtour: { w: 204, h: 148, d: 144 },
+    grandtour: { w: 236, h: 172, d: 166 },
   };
   // shared material helper; defined before the early exit below because the
   // box-opening scene on city pages needs it too
