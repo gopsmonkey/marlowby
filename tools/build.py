@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H, json, math
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "184"  # bump to make browsers reload css/js
+VER = "185"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -59,7 +59,7 @@ FOOTER = f'''  <footer class="site-footer">
     <div class="container">
       <div class="footer-top">
         <div>
-          <p style="color:#fff;font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1.2;max-width:18ch">Explore your city, one box at a time.</p>
+          <p style="color:#14234f;font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1.2;max-width:18ch">Explore your city, one box at a time.</p>
           <p>First box ships January 1, 2027.</p>
         </div>
         <div>
@@ -946,15 +946,12 @@ page("index.html", "Marlowby | A new U.S. city in a box, every month",
         "description": "Marlowby ships a monthly box of local products from a different U.S. city, bought at fair prices from independent businesses."}]}))
 
 # ================================================================== HOW IT WORKS
-HIW_PLANE = '''<svg viewBox="0 0 160 72" aria-hidden="true"><path d="M69 29 43 5 Q40 3 35 5 L48 29 M69 43 43 67 Q40 69 35 67 L48 43 M29 29 14 17 Q11 15 8 17 L17 30 M29 43 14 55 Q11 57 8 55 L17 42"/><path d="M10 34 C19 29 34 27 52 27 H123 Q133 27 141 32 L154 34 L154 38 L141 40 Q133 45 123 45 H52 C34 45 19 43 10 38Z"/><path d="M130 32h7m-11 0h-3m-4 0h-3m-4 0h-3m-4 0h-3m-4 0h-3"/></svg>'''
-HIW_TRUCK = _route_truck(0).replace('class="route-truck"', 'class="hiw-truck"')
-
 def hiw_transport():
     return f'''<div class="hiw-transport" role="img" aria-label="A delivery vehicle carries the box to the city">
       <div class="hiw-track" aria-hidden="true"></div>
-      <div class="hiw-vehicle hiw-vehicle--plane">{HIW_PLANE}</div>
-      <div class="hiw-vehicle hiw-vehicle--truck">{HIW_TRUCK}</div>
-      <div class="hiw-vehicle hiw-vehicle--parcel"><span></span></div>
+      <div class="hiw-vehicle hiw-vehicle--plane"><img src="img/how/cargo-plane.jpg" alt="" width="1280" height="960" loading="lazy"></div>
+      <div class="hiw-vehicle hiw-vehicle--truck"><img src="img/how/delivery-truck.jpg" alt="" width="1280" height="848" loading="lazy"></div>
+      <div class="hiw-vehicle hiw-vehicle--parcel"><img data-shot="postcard" src="img/shots/postcard.webp" alt="" width="960" height="800" loading="lazy"></div>
     </div>'''
 
 hiw = f'''{page_head(("A city, packed", "into a box."), "From choosing a size to meeting the makers.")}
@@ -962,10 +959,10 @@ hiw = f'''{page_head(("A city, packed", "into a box."), "From choosing a size to
     <section class="section section--tight" aria-label="How it works">
       <div class="container tile tile--sky hiw-flow-card">
       <div class="cards cards--4" data-rise-group>
-        <div class="tile tile--sky"><div class="hiw-art hiw-art--sizes" role="img" aria-label="Three box sizes, from Postcard to Grand Tour"><div class="hiw-size-box hiw-size-box--small"><i></i><b>POSTCARD</b></div><div class="hiw-size-box hiw-size-box--mid"><i></i><b>NEIGHBORHOOD</b></div><div class="hiw-size-box hiw-size-box--large"><i></i><b>GRAND TOUR</b></div></div><span class="num">1</span><h3>Pick a size</h3><p>Choose 4–5, 7–9, or 10–12 goods.</p></div>
+        <div class="tile tile--sky"><div class="hiw-art hiw-art--sizes" role="img" aria-label="Three box sizes, from Postcard to Grand Tour"><img class="hiw-size-model hiw-size-model--small" data-shot="postcard" src="img/shots/postcard.webp" alt="" width="960" height="800" loading="eager" decoding="async"><img class="hiw-size-model hiw-size-model--mid" data-shot="neighborhood" src="img/shots/neighborhood.webp" alt="" width="960" height="800" loading="eager" decoding="async"><img class="hiw-size-model hiw-size-model--large" data-shot="grandtour" src="img/shots/grandtour.webp" alt="" width="960" height="800" loading="eager" decoding="async"></div><span class="num">1</span><h3>Pick a size</h3><p>Choose 4–5, 7–9, or 10–12 goods.</p></div>
         <div class="tile tile--cream"><div class="hiw-art hiw-art--route">{hiw_transport()}</div><span class="num">2</span><h3>We go to the city</h3><p>We visit makers and buy directly from them.</p></div>
         <div class="tile tile--amber"><div class="hiw-art hiw-art--ship"><div class="hiw-calendar" aria-hidden="true"><div class="hiw-cal-head">JAN</div><div class="hiw-cal-stack"><span>31</span><strong>01</strong></div></div>{hiw_transport()}</div><span class="num">3</span><h3>It ships on the 1st</h3><p>Tracking arrives when your box leaves.</p></div>
-        <div class="tile tile--navy"><div class="hiw-art hiw-art--open" role="img" aria-label="A Marlowby box opening"><div class="hiw-open-box"><i class="hiw-flap hiw-flap--back"></i><i class="hiw-flap hiw-flap--left"></i><i class="hiw-flap hiw-flap--right"></i><i class="hiw-flap hiw-flap--front"></i><i class="hiw-box-body"></i></div></div><span class="num">4</span><h3>Open it up</h3><p>A box opens. The city is yours to explore.</p></div>
+        <div class="tile tile--sky"><div class="hiw-art hiw-art--open" role="img" aria-label="A Marlowby box opening"><div class="hiw-open-box"><i class="hiw-flap hiw-flap--back"></i><i class="hiw-flap hiw-flap--left"></i><i class="hiw-flap hiw-flap--right"></i><i class="hiw-flap hiw-flap--front"></i><i class="hiw-box-body"></i></div></div><span class="num">4</span><h3>Open it up</h3><p>A box opens. The city is yours to explore.</p></div>
       </div>
       </div>
     </section>
@@ -1031,10 +1028,9 @@ def plan_card(name, price, desc, shot_name, goods, featured=False):
     flag = '<span class="plan-flag">Most picked</span>' if featured else ""
     slug = name.replace(" ", "%20")
     tier = name.lower().replace(" ", "-")
-    swatch = {"postcard": "#F7B731", "neighborhood": "#769878", "grand-tour": "#C46150"}[tier]
     return f'''          <article class="plan{" plan--pick" if featured else ""}" id="{shot_name}" data-monthly="{price}">
             {flag}
-            <div class="plan-img plan-img--{tier}"><img data-shot="{shot_name}" src="img/shots/{shot_name}.webp" alt="" width="960" height="800" loading="eager" decoding="async"><span class="plan-box-sticker" style="--tier-sticker:{swatch}" aria-hidden="true">{name}</span></div>
+            <div class="plan-img plan-img--{tier}"><img data-shot="{shot_name}" src="img/shots/{shot_name}.webp" alt="" width="960" height="800" loading="eager" decoding="async"></div>
             <h2>The {name}</h2>
             <p class="plan-desc">{desc}</p>
             <div class="plan-stats">
@@ -1905,6 +1901,8 @@ def photo_license_url(license):
     version = bits[-1]
     return f"https://creativecommons.org/licenses/{kind}/{version}/"
 WORKS = [
+  "Alf van Beem. “Boeing 747 KLM Cargo PH-CKA landing at Schiphol.” <em>Wikimedia Commons</em>, https://commons.wikimedia.org/wiki/File:Boeing_747_KLM_Cargo_PH-CKA_landing_at_Schiphol.JPG. CC0 1.0. Accessed 15 Dec. 2026.",
+  "Raysonho @ Open Grid Scheduler / Grid Engine. “FedExTruck.JPG.” <em>Wikimedia Commons</em>, https://commons.wikimedia.org/wiki/File:FedExTruck.JPG. CC0 1.0. Accessed 15 Dec. 2026.",
   # generative AI, in the BPA policy's format
   "“Improve the Marlowby site’s UI, accessibility and functionality to better match the competition prompt” prompt. " + CC.format(v="Claude Opus 5", d="7 Nov. 2026"),
   "“Compare the site with the WSAP rubric, fix validation errors, and add site search, SEO and self-hosted fonts and libraries” prompt. " + CC.format(v="Claude Opus 5", d="14 Nov. 2026"),

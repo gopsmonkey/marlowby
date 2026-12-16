@@ -164,13 +164,13 @@
 @media (max-width: 860px) { .promise-head, .promise-list { grid-column: 1 / -1; position: static; } }
 
 /* ---------- About: makers ---------- */
-.maker-tile { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: center; }
+.maker-tile { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: center; background: linear-gradient(140deg, #eaf2fc, #d8e8fb); color: #14234f; }
 .maker-tile > div { grid-column: 1 / span 5; }
-.maker-tile .lead { color: #e4edfb; }
+.maker-tile .lead { color: #43516b; }
 .maker-list { grid-column: 7 / span 6; list-style: none; margin: 0; padding: 0; counter-reset: m; }
-.maker-list li { counter-increment: m; display: grid; grid-template-columns: 40px 1fr; padding: 16px 0; border-top: 1px solid rgba(255, 255, 255, .25); color: #e4edfb; }
-.maker-list li::before { content: counter(m); grid-row: span 2; font-family: var(--display); font-weight: 900; font-size: 1.4rem; color: var(--amber); }
-.maker-list strong { color: #fff; font-family: var(--display); font-weight: 800; font-size: 1.2rem; }
+.maker-list li { counter-increment: m; display: grid; grid-template-columns: 40px 1fr; padding: 16px 0; border-top: 1px solid rgba(20, 35, 79, .18); color: #43516b; }
+.maker-list li::before { content: counter(m); grid-row: span 2; font-family: var(--display); font-weight: 900; font-size: 1.4rem; color: var(--blue); }
+.maker-list strong { color: #14234f; font-family: var(--display); font-weight: 800; font-size: 1.2rem; }
 @media (max-width: 860px) { .maker-tile > div, .maker-list { grid-column: 1 / -1; } }
 
 /* ---------- September: the members' vote ---------- */

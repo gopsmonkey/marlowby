@@ -388,19 +388,19 @@ fieldset { border: 0; margin: 0 0 16px; padding: 0; }
 .inline-form input { flex: 1 1 220px; height: 50px; padding: 0 20px; border: 0; border-radius: 999px; font: 1rem var(--body); color: var(--navy); }
 
 /* ---------- Footer ---------- */
-.site-footer { margin-top: clamp(40px, 6vw, 80px); background: linear-gradient(180deg, #203c78 0, #14234f 130px); color: #c5cfea; padding: clamp(56px, 7vw, 88px) 0 28px; font-size: .95rem; }
+.site-footer { margin-top: clamp(40px, 6vw, 80px); background: linear-gradient(180deg, #edf4fc 0, #dbe9fa 130px); color: #33415f; padding: clamp(56px, 7vw, 88px) 0 28px; font-size: .95rem; }
 .footer-top { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 32px; }
 @media (max-width: 860px) { .footer-top { grid-template-columns: 1fr 1fr; } }
-.site-footer h4 { font-family: var(--body); font-weight: 600; font-size: .95rem; color: #fff; margin-bottom: 14px; letter-spacing: 0; }
+.site-footer h3, .site-footer h4 { font-family: var(--body); font-weight: 700; font-size: .95rem; color: #14234f; margin-bottom: 14px; letter-spacing: 0; }
 .site-footer ul { list-style: none; padding: 0; margin: 0; }
 .site-footer li { margin-bottom: 3px; }
 .site-footer a {
-  text-decoration: none; color: #c5cfea;
+  text-decoration: none; color: #293b67;
   display: inline-block; padding: 4px 0;   /* 24px minimum target (WCAG 2.5.8) */
 }
-.site-footer a:hover { color: #fff; }
-.footer-wm { color: #fff; font-size: clamp(3.4rem, 13vw, 11rem); margin-top: clamp(40px, 6vw, 72px); display: block; line-height: .9; }
-.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .14); font-size: .85rem; color: #8f9cc4; }
+.site-footer a:hover { color: #14234f; }
+.footer-wm { color: #29447d; font-size: clamp(3.4rem, 13vw, 11rem); margin-top: clamp(40px, 6vw, 72px); display: block; line-height: .9; }
+.footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 24px; padding-top: 20px; border-top: 1px solid rgba(20, 35, 79, .2); font-size: .85rem; color: #53627f; }
 
 /* ---------- Closing call-to-action block ---------- */
 .cta { display: grid; grid-template-columns: 7fr 5fr; gap: 32px; align-items: end; min-height: 300px; }
@@ -919,7 +919,23 @@ img.revealed { animation: reveal .4s var(--ease-out) both; }
 
 /* A light fade carries the page into the dark footer without a hard seam. */
 .site-footer { position: relative; }
-.site-footer::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 72px; pointer-events: none; background: linear-gradient(180deg, rgba(20,35,79,0), rgba(20,35,79,.18)); }
+.site-footer::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 72px; pointer-events: none; background: linear-gradient(180deg, rgba(219,233,250,0), #edf4fc); }
+
+/* End-of-page calls to action keep the same readable contrast as the light sections. */
+.tile--navy.cta { background: linear-gradient(140deg, #eaf2fc, #d8e8fb); color: #14234f; }
+.tile--navy.cta .lead, .tile--navy.cta .muted { color: #43516b; }
+.tile--navy.cta h1 em, .tile--navy.cta h2 em { color: #315ca8; }
+.tile--navy.cta .btn--ghost { color: #14234f; box-shadow: inset 0 0 0 1.5px rgba(20,35,79,.48); }
+.tile--navy.cta .btn--ghost:hover { background: rgba(255,255,255,.72); box-shadow: inset 0 0 0 1.5px #14234f; }
+.tile--navy.cta .dispatch-plane::before { border-color: rgba(20,35,79,.34); }
+
+/* End-of-page calls to action keep the same readable contrast as the light sections. */
+.tile--navy.cta { background: linear-gradient(140deg, #eaf2fc, #d8e8fb); color: #14234f; }
+.tile--navy.cta .lead, .tile--navy.cta .muted { color: #43516b; }
+.tile--navy.cta h1 em, .tile--navy.cta h2 em { color: #315ca8; }
+.tile--navy.cta .btn--ghost { color: #14234f; box-shadow: inset 0 0 0 1.5px rgba(20,35,79,.48); }
+.tile--navy.cta .btn--ghost:hover { background: rgba(255,255,255,.72); box-shadow: inset 0 0 0 1.5px #14234f; }
+.tile--navy.cta .dispatch-plane::before { border-color: rgba(20,35,79,.34); }
 
 /* Fleet animation at the bottom of the Cities route. */
 .city-shipment { background: linear-gradient(180deg, var(--bg) 0%, #eaf0fa 18%, #eaf0fa 82%, var(--bg) 100%); }

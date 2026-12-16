@@ -1443,62 +1443,57 @@
       kraft(g, w, h);
       const tw = W * 0.16 * PS; tape(g, w / 2 - tw / 2, -4, tw, h * 0.3, true);
     }));
-    // A separate paper disc lets the city mark peel up from the carton instead
-    // of being painted flat into the cardboard texture.
-    const stickerRadius = Math.min(D, H) * 0.24;
-    const stickerMount = new THREE.Group();
-    stickerMount.position.set(W / 2 + 0.8, H * 0.62, 0);
-    stickerMount.rotation.y = Math.PI / 2;
-    carton.add(stickerMount);
-    const stickerCityTex = canvasTexture(`revealed-city-${META.num}`, 512, 512, (g, w, h) => {
-      paper(g, w, h, "#FBF7F0");
-      g.fillStyle = "#F3E9D8"; g.fillRect(0, 0, w, h * 0.69);
-      g.fillStyle = "#1F3272"; g.fillRect(0, h * 0.63, w, h * 0.06);
-      g.fillStyle = "#14234F"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.font = "800 46px 'Instrument Sans', sans-serif";
-      g.fillText(`${META.city || "A NEW CITY"}`.toUpperCase(), w / 2, h * 0.79, w * 0.88);
-      g.font = "600 25px 'Instrument Sans', sans-serif";
-      g.fillText(`${META.stateName || META.state || ""}`.toUpperCase(), w / 2, h * 0.9);
+    // A separate coin rises from the box with the city number on one face
+    // and a small city photograph on the reverse.
+    const coinRadius = Math.min(D, H) * 0.24, coinDepth = 10;
+    const coinFrontTex = canvasTexture("city-coin-month-" + META.num, 512, 512, (g, w, h) => {
+      g.fillStyle = META.accent || C.amber; g.fillRect(0, 0, w, h);
+      g.strokeStyle = "rgba(20,35,79,.36)"; g.lineWidth = 12; g.beginPath(); g.arc(w/2,h/2,w*.44,0,Math.PI*2); g.stroke();
+      g.fillStyle = META.ink || C.navy; g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = "700 35px 'Instrument Sans', sans-serif"; g.fillText("CITY NO.", w/2, h*.29);
+      g.font = "800 174px Gabarito, sans-serif"; g.fillText(String(META.num).padStart(2,"0"), w/2, h*.57);
+      g.font = "700 24px 'Instrument Sans', sans-serif"; g.fillText("MARLOWBY", w/2, h*.82);
+    });
+    const coinBackTex = canvasTexture("city-coin-place-" + META.num, 512, 512, (g, w, h) => {
+      g.fillStyle = "#F8F5ED"; g.fillRect(0, 0, w, h);
+      g.fillStyle = "#243A78"; g.fillRect(0, h*.69, w, h*.31);
+      g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#fff";
+      g.font = "800 47px Gabarito, sans-serif"; g.fillText(META.city || "A NEW CITY", w/2, h*.79, w*.9);
+      g.font = "600 27px 'Instrument Sans', sans-serif"; g.fillText(META.stateName || META.state || "", w/2, h*.92);
     });
     if (ds.photo) {
-      const stickerPhoto = new Image();
-      stickerPhoto.onload = () => {
-        const c = stickerCityTex.image.getContext("2d"), w = 512, h = 512, img = stickerPhoto;
-        paper(c, w, h, "#FBF7F0");
-        const ih = h * 0.69, scale = Math.max(w / img.naturalWidth, ih / img.naturalHeight);
-        c.save(); c.beginPath(); c.rect(0, 0, w, ih); c.clip();
-        c.drawImage(img, (w - img.naturalWidth * scale) / 2, (ih - img.naturalHeight * scale) / 2, img.naturalWidth * scale, img.naturalHeight * scale); c.restore();
-        c.fillStyle = "#1F3272"; c.fillRect(0, h * 0.63, w, h * 0.06);
-        c.fillStyle = "#14234F"; c.textAlign = "center"; c.textBaseline = "middle";
-        c.font = "800 46px 'Instrument Sans', sans-serif"; c.fillText(`${META.city || "A NEW CITY"}`.toUpperCase(), w / 2, h * 0.79, w * 0.88);
-        c.font = "600 25px 'Instrument Sans', sans-serif"; c.fillText(`${META.stateName || META.state || ""}`.toUpperCase(), w / 2, h * 0.9);
-        stickerCityTex.needsUpdate = true;
+      const cityImg = new Image();
+      cityImg.onload = () => {
+        const g = coinBackTex.image.getContext("2d"), w = 512, h = 512;
+        g.fillStyle = "#F8F5ED"; g.fillRect(0, 0, w, h);
+        const ih = h*.73, scale = Math.max(w/cityImg.naturalWidth, ih/cityImg.naturalHeight);
+        g.save(); g.beginPath(); g.rect(0,0,w,ih); g.clip();
+        g.drawImage(cityImg,(w-cityImg.naturalWidth*scale)/2,(ih-cityImg.naturalHeight*scale)/2,cityImg.naturalWidth*scale,cityImg.naturalHeight*scale); g.restore();
+        g.fillStyle = "#243A78"; g.fillRect(0,h*.69,w,h*.31);
+        g.textAlign="center"; g.textBaseline="middle"; g.fillStyle="#fff";
+        g.font="800 47px Gabarito, sans-serif"; g.fillText(META.city || "A NEW CITY",w/2,h*.79,w*.9);
+        g.font="600 27px 'Instrument Sans', sans-serif"; g.fillText(META.stateName || META.state || "",w/2,h*.92);
+        coinBackTex.needsUpdate = true;
       };
-      stickerPhoto.src = ds.photo;
+      cityImg.src = ds.photo;
     }
-    const stickerBase = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius, 56), new THREE.MeshStandardMaterial({ map: stickerCityTex, roughness: 0.92, side: THREE.DoubleSide }));
-    stickerBase.position.z = 0.25; stickerBase.castShadow = true; stickerMount.add(stickerBase);
-    const stickerCoverTex = canvasTexture(`month-cover-${META.num}`, 512, 512, (g, w, h) => {
-      g.fillStyle = META.accent || C.amber; g.fillRect(0, 0, w, h);
-      g.strokeStyle = "rgba(20,35,79,.28)"; g.lineWidth = 8; g.beginPath(); g.arc(w / 2, h / 2, w * 0.44, 0, Math.PI * 2); g.stroke();
-      g.fillStyle = META.ink || C.navy; g.textAlign = "center"; g.textBaseline = "middle";
-      g.font = "700 34px 'Instrument Sans', sans-serif"; g.fillText("MONTH", w / 2, h * 0.29);
-      g.font = "800 180px Gabarito, sans-serif"; g.fillText(String(META.num).padStart(2, "0"), w / 2, h * 0.58);
-      g.font = "700 24px 'Instrument Sans', sans-serif"; g.fillText("PEEL TO REVEAL", w / 2, h * 0.82);
+    const coinSide = new THREE.MeshStandardMaterial({ color: 0x9c7439, metalness: .28, roughness: .62 });
+    const coinMonth = new THREE.MeshStandardMaterial({ map: coinFrontTex, roughness: .74, side: THREE.DoubleSide });
+    const coinCity = new THREE.MeshStandardMaterial({ map: coinBackTex, roughness: .82, side: THREE.DoubleSide });
+    const cityCoin = new THREE.Group();
+    const coinMesh = new THREE.Mesh(new THREE.CylinderGeometry(coinRadius, coinRadius, coinDepth, 64), [coinSide, coinMonth, coinCity]);
+    coinMesh.rotation.x = Math.PI / 2;
+    coinMesh.castShadow = true; coinMesh.receiveShadow = true;
+    cityCoin.add(coinMesh);
+    const coinGlimmerMat = new THREE.ShaderMaterial({
+      transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
+      uniforms:{uProgress:{value:-1},uStrength:{value:0}},
+      vertexShader:"varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
+      fragmentShader:"uniform float uProgress; uniform float uStrength; varying vec2 vUv; void main(){float d=(vUv.x-uProgress)*8.0;float a=exp(-d*d)*uStrength;gl_FragColor=vec4(vec3(1.0),a);}"
     });
-    const stickerHinge = new THREE.Group(); stickerHinge.position.set(0, stickerRadius, 0.75); stickerMount.add(stickerHinge);
-    const stickerCoverMat = new THREE.MeshPhysicalMaterial({ map: stickerCoverTex, roughness: 0.52, clearcoat: 0.34, side: THREE.DoubleSide, transparent: true, depthWrite: false });
-    const stickerCover = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius * 0.99, 56), stickerCoverMat);
-    stickerCover.position.y = -stickerRadius; stickerCover.castShadow = true; stickerHinge.add(stickerCover);
-    const stickerGlimmerMat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      uniforms: { uProgress: { value: -1 }, uStrength: { value: 0 } },
-      vertexShader: "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
-      fragmentShader: "uniform float uProgress; uniform float uStrength; varying vec2 vUv; void main(){ float d=(vUv.x-uProgress)*9.0; float a=exp(-d*d)*uStrength; gl_FragColor=vec4(vec3(1.0),a); }",
-    });
-    const stickerGlimmer = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius * 0.92, 56), stickerGlimmerMat);
-    stickerGlimmer.position.z = 0.7; stickerMount.add(stickerGlimmer);
-    const cityStickerMotion = { mount: stickerMount, hinge: stickerHinge, cover: stickerCover, coverMat: stickerCoverMat, glimmer: stickerGlimmerMat, radius: stickerRadius };
+    const coinGlimmer = new THREE.Mesh(new THREE.CircleGeometry(coinRadius*.9, 56), coinGlimmerMat);
+    coinGlimmer.rotation.x = Math.PI/2; coinGlimmer.position.y = -coinDepth/2 - .35; cityCoin.add(coinGlimmer);
+    carton.add(cityCoin);
     const inWall = (len, key) => inside(key, len, H, 0.32);
     const wallZ = (z, outer) => {                     // front / back walls
       const m = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), [edge(H), edge(H), edge(W), edge(W),
@@ -2650,7 +2645,7 @@
       const R = rng(97 + i * 13);
       // The postcard clears the box first. Then each product gets its own
       // launch beat, so objects do not bunch together over the opening.
-      return { t0: 0.69 + i * 0.045, dur: 0.033, arc: 75 + R() * 30,
+      return { t0: 0.75 + i * 0.03, dur: 0.033, arc: 75 + R() * 30,
         sx: (R() - 0.5) * 1.2, sy: (R() - 0.5) * 1.6, sz: (R() - 0.5) * 0.7,
         rx: (R() - 0.5) * 0.16, ry: (R() - 0.5) * 0.36, rz: (R() - 0.5) * 0.14, jx: R() - 0.5, jy: R() - 0.5, ph: R() * 6 };
     }
@@ -2678,17 +2673,22 @@
       lastNow = now;
       const G = prog, t = now / 1000;
       const o = DROP ? clamp((G - DROP) / (1 - DROP)) : G;   // progress of the unboxing itself
-      const stickerShake = smooth(0.515, 0.535, o) * (1 - smooth(0.56, 0.585, o));
-      const stickerPeel = smooth(0.555, 0.65, o);
-      cityStickerMotion.mount.visible = true;
-      cityStickerMotion.mount.rotation.z = reduce ? 0 : Math.sin(o * 520) * 0.035 * stickerShake;
-      cityStickerMotion.hinge.rotation.x = reduce ? -1.55 * stickerPeel : -1.72 * stickerPeel;
-      cityStickerMotion.hinge.position.y = cityStickerMotion.radius + stickerPeel * cityStickerMotion.radius * 0.14;
-      cityStickerMotion.hinge.position.z = 0.75 + stickerPeel * cityStickerMotion.radius * 0.48;
-      cityStickerMotion.coverMat.opacity = 1 - smooth(0.65, 0.69, o);
-      cityStickerMotion.cover.visible = cityStickerMotion.coverMat.opacity > 0.01;
-      cityStickerMotion.glimmer.uniforms.uProgress.value = lerp(-0.1, 1.1, smooth(0.655, 0.79, o));
-      cityStickerMotion.glimmer.uniforms.uStrength.value = (reduce ? 0 : 0.8) * smooth(0.65, 0.68, o) * (1 - smooth(0.76, 0.82, o));
+      const coinRise = smooth(0.47, 0.57, o);
+      const coinFlip = smooth(0.59, 0.69, o);
+      const coinShake = smooth(0.49, 0.505, o) * (1 - smooth(0.555, 0.59, o));
+      const coinFade = 1 - smooth(0.765, 0.80, o);
+      cityCoin.visible = o >= 0.47 && o < 0.81;
+      cityCoin.position.set(aspect < 0.8 ? 45 : aspect < 1.25 ? 78 : 100,
+        lerp(T + coinRadius * .45, H + coinRadius + 28, coinRise),
+        D * .14 + coinRise * 18);
+      cityCoin.rotation.set(
+        Math.PI*coinFlip + (reduce ? 0 : Math.sin(o*380)*.07*coinShake),
+        0,
+        reduce ? 0 : Math.sin(o*420)*.13*coinShake
+      );
+      cityCoin.scale.setScalar(coinFade);
+      coinGlimmerMat.uniforms.uProgress.value = lerp(-.1, 1.1, smooth(.65,.78,o));
+      coinGlimmerMat.uniforms.uStrength.value = (reduce ? 0 : .72) * smooth(.65,.68,o) * (1-smooth(.75,.80,o));
 
       // 0. home page: the box comes down out of the sky under its hot air balloon
       let dropCam = 1;
@@ -2845,7 +2845,7 @@
       // governed by the scroll reveal rather than rotating under the cursor.
       glare.material.uniforms.uAmt.value += ((tilt.hot ? 0.32 : 0) - glare.material.uniforms.uAmt.value) * 0.12;
       glare.material.uniforms.uPos.value.set(tilt.gx, tilt.gy);
-      const phase = o >= 0.64 && o < 1 ? "items" : o >= 0.52 && o < 0.64 ? "reveal" : o >= 0.46 && o < 0.52 ? "ask" : "none";
+      const phase = o >= 0.70 && o < 1 ? "items" : o >= 0.47 && o < 0.70 ? "reveal" : o >= 0.44 && o < 0.47 ? "ask" : "none";
       if (stage.dataset.phase !== phase) stage.dataset.phase = phase;
       sticky.classList.toggle("is-started", G > 0.03);
 
