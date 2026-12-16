@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H, json, math
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "186"  # bump to make browsers reload css/js
+VER = "187"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '

@@ -1442,49 +1442,43 @@
     const outSide = mat(tex("side", D, H, (g, w, h) => {
       kraft(g, w, h);
       const tw = W * 0.16 * PS; tape(g, w / 2 - tw / 2, -4, tw, h * 0.3, true);
-      sticker(g, w / 2, h * 0.62, Math.min(w, h) * 0.24, ANON);
     }));
-    // A paper label is layered over the printed side sticker. Its round cover
-    // curls away to reveal the city name underneath.
-    const stickerRadius = Math.min(D, H) * 0.24;
-    const stickerPlaceTex = canvasTexture("side-sticker-place-" + META.num, 512, 512, (g, w, h) => {
-      g.fillStyle = "#F7F3EB"; g.fillRect(0,0,w,h);
-      g.strokeStyle = "#243A78"; g.lineWidth = 12; g.beginPath(); g.arc(w/2,h/2,w*.43,0,Math.PI*2); g.stroke();
-      g.fillStyle = "#243A78"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.font = "800 54px Gabarito, sans-serif"; g.fillText(META.city || "A NEW CITY",w/2,h*.44,w*.8);
-      g.font = "700 39px 'Instrument Sans', sans-serif"; g.fillText(META.stateName || META.state || "",w/2,h*.59,w*.8);
-      g.font = "600 22px 'Instrument Sans', sans-serif"; g.fillText("A CITY TO DISCOVER",w/2,h*.75,w*.78);
-    });
-    const stickerCoverTex = canvasTexture("side-sticker-cover-" + META.num, 512, 512, (g, w, h) => {
+    // A thin, two-sided paper sticker lifts from the box and floats to the
+    // camera center. The city name is printed on its reverse; no photo is used.
+    const stickerRadius = Math.min(D, H) * 0.24, stickerDepth = 2.4;
+    const stickerFrontTex = canvasTexture("travel-sticker-number-" + META.num, 512, 512, (g, w, h) => {
       g.fillStyle = META.accent || C.amber; g.fillRect(0,0,w,h);
-      g.strokeStyle = "rgba(20,35,79,.42)"; g.lineWidth = 10; g.beginPath(); g.arc(w/2,h/2,w*.43,0,Math.PI*2); g.stroke();
+      g.strokeStyle = "rgba(20,35,79,.4)"; g.lineWidth = 10; g.beginPath(); g.arc(w/2,h/2,w*.43,0,Math.PI*2); g.stroke();
       g.fillStyle = META.ink || C.navy; g.textAlign = "center"; g.textBaseline = "middle";
       g.font = "700 31px 'Instrument Sans', sans-serif"; g.fillText("CITY NO.",w/2,h*.35);
       g.font = "800 150px Gabarito, sans-serif"; g.fillText(String(META.num).padStart(2,"0"),w/2,h*.59);
-      g.font = "700 23px 'Instrument Sans', sans-serif"; g.fillText("PEEL TO EXPLORE",w/2,h*.81);
+      g.font = "700 23px 'Instrument Sans', sans-serif"; g.fillText("MARLOWBY",w/2,h*.81);
     });
-    const stickerCityMat = new THREE.MeshStandardMaterial({ map:stickerPlaceTex, roughness:.9, side:THREE.DoubleSide });
-    const stickerCoverMat = new THREE.MeshPhysicalMaterial({ map:stickerCoverTex, roughness:.68, clearcoat:.18, side:THREE.DoubleSide, transparent:true, depthWrite:false });
+    const stickerBackTex = canvasTexture("travel-sticker-city-" + META.num, 512, 512, (g, w, h) => {
+      g.fillStyle = "#F7F3EB"; g.fillRect(0,0,w,h);
+      g.strokeStyle = "#243A78"; g.lineWidth = 12; g.beginPath(); g.arc(w/2,h/2,w*.43,0,Math.PI*2); g.stroke();
+      g.fillStyle = "#243A78"; g.textAlign = "center"; g.textBaseline = "middle";
+      g.font = "800 54px Gabarito, sans-serif"; g.fillText(META.city || "A NEW CITY",w/2,h*.46,w*.8);
+      g.font = "700 39px 'Instrument Sans', sans-serif"; g.fillText(META.stateName || META.state || "",w/2,h*.62,w*.8);
+      g.font = "600 22px 'Instrument Sans', sans-serif"; g.fillText("A CITY TO DISCOVER",w/2,h*.77,w*.78);
+    });
+    const stickerEdgeMat = new THREE.MeshStandardMaterial({ color:0xe2d5bb, roughness:.88 });
+    const stickerFrontMat = new THREE.MeshStandardMaterial({ map:stickerFrontTex, roughness:.82, side:THREE.DoubleSide });
+    const stickerBackMat = new THREE.MeshStandardMaterial({ map:stickerBackTex, roughness:.86, side:THREE.DoubleSide });
     const stickerGlimmerMat = new THREE.ShaderMaterial({
       transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
       uniforms:{uProgress:{value:-1},uStrength:{value:0}},
       vertexShader:"varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
       fragmentShader:"uniform float uProgress; uniform float uStrength; varying vec2 vUv; void main(){float d=(vUv.x-uProgress)*8.0;float a=exp(-d*d)*uStrength;gl_FragColor=vec4(vec3(1.0),a);}"
     });
-    const sideStickers = [-1,1].map((side) => {
-      const mount = new THREE.Group();
-      mount.position.set(side * (W/2 + .65), H*.62, 0);
-      mount.rotation.y = side < 0 ? -Math.PI/2 : Math.PI/2;
-      carton.add(mount);
-      const base = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius,56),stickerCityMat);
-      base.castShadow = true; mount.add(base);
-      const shine = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius*.94,56),stickerGlimmerMat);
-      shine.position.z = .42; mount.add(shine);
-      const hinge = new THREE.Group(); hinge.position.set(0,stickerRadius,.72); mount.add(hinge);
-      const cover = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius*.99,56),stickerCoverMat);
-      cover.position.y = -stickerRadius; cover.castShadow = true; hinge.add(cover);
-      return { mount, hinge, cover };
-    });
+    const stickerGroup = new THREE.Group();
+    const stickerDisc = new THREE.Mesh(new THREE.CylinderGeometry(stickerRadius,stickerRadius,stickerDepth,64),[stickerEdgeMat,stickerFrontMat,stickerBackMat]);
+    stickerDisc.rotation.x = Math.PI/2; stickerDisc.castShadow = true;
+    stickerGroup.add(stickerDisc);
+    const stickerGlimmer = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius*.92,56),stickerGlimmerMat);
+    stickerGlimmer.rotation.x = Math.PI/2; stickerGlimmer.position.y = -stickerDepth/2-.35;
+    stickerGroup.add(stickerGlimmer);
+    scene.add(stickerGroup);
     const inWall = (len, key) => inside(key, len, H, 0.32);
     const wallZ = (z, outer) => {                     // front / back walls
       const m = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), [edge(H), edge(H), edge(W), edge(W),
@@ -2636,7 +2630,7 @@
       const R = rng(97 + i * 13);
       // The postcard clears the box first. Then each product gets its own
       // launch beat, so objects do not bunch together over the opening.
-      return { t0: 0.75 + i * 0.03, dur: 0.033, arc: 75 + R() * 30,
+      return { t0: 0.84 + i * 0.02, dur: 0.033, arc: 75 + R() * 30,
         sx: (R() - 0.5) * 1.2, sy: (R() - 0.5) * 1.6, sz: (R() - 0.5) * 0.7,
         rx: (R() - 0.5) * 0.16, ry: (R() - 0.5) * 0.36, rz: (R() - 0.5) * 0.14, jx: R() - 0.5, jy: R() - 0.5, ph: R() * 6 };
     }
@@ -2647,6 +2641,12 @@
     const elastic = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(2, -9 * x) * Math.cos(x * Math.PI * 2.6);
 
     let prog = null, lastNow = 0;
+    const stickerStart = new THREE.Vector3(), stickerDirection = new THREE.Vector3();
+    const stickerCenter = new THREE.Vector3(), stickerCenterRay = new THREE.Vector3(0,0,.5);
+    const stickerSideQ = new THREE.Quaternion(), stickerFrontQ = new THREE.Quaternion(), stickerBackQ = new THREE.Quaternion();
+    const stickerSideLocalQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.PI/2,0));
+    const stickerFlipLocalQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI);
+    const stickerAim = new THREE.Object3D();
     function render(now, snap) {
       // progress tracks the window where the sticky frame is pinned
       const st = stage.getBoundingClientRect();
@@ -2664,20 +2664,11 @@
       lastNow = now;
       const G = prog, t = now / 1000;
       const o = DROP ? clamp((G - DROP) / (1 - DROP)) : G;   // progress of the unboxing itself
-      const stickerShake = smooth(0.035, 0.055, o) * (1 - smooth(0.12, 0.15, o));
-      const stickerPeel = smooth(0.10, 0.29, o);
-      const stickerFade = 1 - smooth(0.31, 0.36, o);
-      sideStickers.forEach(({ mount, hinge, cover }) => {
-        mount.visible = true;
-        mount.rotation.z = reduce ? 0 : Math.sin(o*430)*.035*stickerShake;
-        hinge.rotation.x = reduce ? -1.45*stickerPeel : -1.55*stickerPeel;
-        hinge.position.y = stickerRadius + stickerPeel*stickerRadius*.12;
-        hinge.position.z = .72 + stickerPeel*stickerRadius*.42;
-        stickerCoverMat.opacity = stickerFade;
-        cover.visible = stickerFade > .01;
-      });
-      stickerGlimmerMat.uniforms.uProgress.value = lerp(-.1,1.1,smooth(.22,.38,o));
-      stickerGlimmerMat.uniforms.uStrength.value = (reduce ? 0 : .72)*smooth(.22,.25,o)*(1-smooth(.35,.41,o));
+      const stickerShake = smooth(0.07,0.09,o) * (1-smooth(0.14,0.17,o));
+      const stickerTravel = smooth(0.12,0.36,o);
+      const stickerFlip = smooth(0.36,0.52,o);
+      const stickerFade = 1-smooth(0.68,0.72,o);
+      const stickerGlimmerStart = smooth(0.48,0.53,o);
 
       // 0. home page: the box comes down out of the sky under its hot air balloon
       let dropCam = 1;
@@ -2816,9 +2807,9 @@
       // 5. The Savannah postcard comes out as soon as the tissue parts. It
       // clears the rim first, turns toward the viewer, then lifts out of the
       // product area before the goods begin their staggered reveal.
-      const cardFly = clamp((o - 0.52) / 0.07);
-      const cardExit = smooth(0.62, 0.68, o);
-      card.visible = o >= 0.52 && o < 0.68;
+      const cardFly = clamp((o - 0.72) / 0.05);
+      const cardExit = smooth(0.78, 0.84, o);
+      card.visible = o >= 0.72 && o < 0.84;
       const cardStartY = RIM + CH * 0.55 + 8;
       const cardParkY = RIM + CH * 0.55 + 220;
       const cardExitY = aspect < 0.8 ? 820 : cardParkY + 90;
@@ -2839,7 +2830,7 @@
       // governed by the scroll reveal rather than rotating under the cursor.
       glare.material.uniforms.uAmt.value += ((tilt.hot ? 0.32 : 0) - glare.material.uniforms.uAmt.value) * 0.12;
       glare.material.uniforms.uPos.value.set(tilt.gx, tilt.gy);
-      const phase = o >= 0.70 && o < 1 ? "items" : o >= 0.10 && o < 0.36 ? "reveal" : o >= 0.06 && o < 0.10 ? "ask" : "none";
+      const phase = o >= 0.84 && o < 1 ? "items" : o >= 0.10 && o < 0.72 ? "reveal" : o >= 0.06 && o < 0.10 ? "ask" : "none";
       if (stage.dataset.phase !== phase) stage.dataset.phase = phase;
       sticky.classList.toggle("is-started", G > 0.03);
 
@@ -2874,6 +2865,27 @@
       const slide = view.max * smooth(0.04, 0.09, G) * (1 - smooth(0.88, 0.93, o)) * (1 - smooth(0.5, 0.56, o) * (1 - smooth(0.8, 0.87, o)));
       if (slide > 0.5) cam.setViewOffset(view.w, view.h, -slide, 0, view.w, view.h);
       else if (cam.view && cam.view.enabled) cam.clearViewOffset();
+
+      // The month-number face peels off the side, travels to the center of the
+      // current camera view, then flips to the city name and holds for a beat.
+      carton.updateMatrixWorld(true);
+      stickerStart.set(W/2 + .8,H*.62,0); carton.localToWorld(stickerStart);
+      carton.getWorldQuaternion(stickerSideQ).multiply(stickerSideLocalQ);
+      cam.updateMatrixWorld(true);
+      stickerCenterRay.set(0,0,.5).unproject(cam);
+      stickerDirection.copy(stickerCenterRay).sub(cam.position).normalize();
+      stickerCenter.copy(cam.position).addScaledVector(stickerDirection,1050);
+      stickerAim.position.copy(stickerCenter); stickerAim.lookAt(cam.position);
+      stickerFrontQ.copy(stickerAim.quaternion);
+      stickerBackQ.copy(stickerFrontQ).multiply(stickerFlipLocalQ);
+      stickerGroup.position.copy(stickerStart).lerp(stickerCenter,stickerTravel);
+      stickerGroup.position.y += Math.sin(stickerTravel*Math.PI)*56 + Math.sin(t*105)*5*stickerShake;
+      stickerGroup.quaternion.copy(stickerSideQ).slerp(stickerFrontQ,stickerTravel).slerp(stickerBackQ,stickerFlip);
+      stickerGroup.rotateZ(Math.sin(t*105)*.04*stickerShake);
+      stickerGroup.scale.setScalar(stickerFade);
+      stickerGroup.visible = stickerFade > .01;
+      stickerGlimmerMat.uniforms.uProgress.value = lerp(-.1,1.1,stickerGlimmerStart);
+      stickerGlimmerMat.uniforms.uStrength.value = (reduce?0:.78)*stickerGlimmerStart*(1-smooth(.62,.69,o));
 
       // hover: only while the goods are up
       hot = null;
