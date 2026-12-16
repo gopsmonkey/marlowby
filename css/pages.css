@@ -115,6 +115,13 @@
   .journey li:nth-child(3) { animation-range: entry 16% cover 48%; }
   .journey li:nth-child(4) { animation-range: entry 20% cover 54%; }
 }
+/* Scroll-driven, so the reader is in control, but the 12px rise is still
+   motion: hold the finished state when reduced motion is asked for. */
+@media (prefers-reduced-motion: reduce) {
+  .journey::before, .journey li { animation: none !important; }
+  .journey::before { transform: scaleX(1); }
+  .journey li { opacity: 1; translate: none; }
+}
 @keyframes journey-route { to { transform: scaleX(1); } }
 @keyframes journey-stop { from { opacity:.48; translate:0 12px; } to { opacity:1; translate:0 0; } }
 @media (max-width: 860px) {

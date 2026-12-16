@@ -758,16 +758,6 @@ img.revealed { animation: reveal .4s var(--ease-out) both; }
 .pin-tip.is-on { opacity: 1; transform: translate(calc(var(--x) - 50%), calc(var(--y) - 100% - 10px)); transition: opacity .15s var(--ease-out), transform .15s var(--ease-out); }
 .pin-tip.is-moving { transition: opacity .15s var(--ease-out), transform .16s var(--ease-out); }
 
-/* 3D tilt with glare */
-.tilt { transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 1s var(--ease-out); position: relative; }
-.tilt.is-tilting { transition: transform .4s var(--ease-out); }
-.tilt-glare {
-  position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; opacity: 0;
-  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, .32), transparent 55%);
-  mix-blend-mode: soft-light; transition: opacity .3s ease;
-}
-.tilt.is-tilting .tilt-glare { opacity: 1; }
-
 /* Learn more hover: arrows on "more" links nudge forward */
 .btn-mega span[aria-hidden="true"], a.link span[aria-hidden="true"], .md-more::after {
   display: inline-block; transition: transform .35s var(--ease-out);
@@ -791,7 +781,7 @@ img.revealed { animation: reveal .4s var(--ease-out) both; }
 @media (prefers-reduced-motion: reduce) {
   .pop-digit, .subtle-digit, .ok-check, .ok-check path, img.revealed, #search-results li, .clear-ghost span, .nav-links.open li { animation: none !important; }
   .ok-check path { stroke-dashoffset: 0; }
-  .slide-pill, .drum-reel, .toast, .tilt, .pin-tip { transition: none !important; }
+  .slide-pill, .drum-reel, .toast, .pin-tip { transition: none !important; }
 }
 
 /* ---------- Quality pass (docs/research/APPLIED.md) ---------- */
