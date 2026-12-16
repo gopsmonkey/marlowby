@@ -537,6 +537,17 @@
   .hiw-flap--back { transform:rotateX(62deg); }.hiw-flap--left { transform:rotateY(-72deg); }.hiw-flap--right { transform:rotateY(72deg); }.hiw-flap--front { transform:rotateX(-56deg); }
 }
 
+/* Original How It Works panel: four still illustrations, without the newer
+   animated transport scenes. */
+.hiw-original .step-img {
+  height: 128px; margin-bottom: 18px;
+  display: flex; align-items: flex-end; justify-content: flex-start;
+}
+.hiw-original .step-img img {
+  width: 100%; height: 100%; object-fit: contain; object-position: 0% 100%;
+}
+@media (max-width: 620px) { .hiw-original .step-img { height: 104px; } }
+
 /* ---------- Plan selector: what each plan actually holds ---------- */
 .plan-pick {
   margin-top: var(--sp-6);

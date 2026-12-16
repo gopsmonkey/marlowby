@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H, json, math
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "191"  # bump to make browsers reload css/js
+VER = "192"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -946,24 +946,15 @@ page("index.html", "Marlowby | A new U.S. city in a box, every month",
         "description": "Marlowby ships a monthly box of local products from a different U.S. city, bought at fair prices from independent businesses."}]}))
 
 # ================================================================== HOW IT WORKS
-def hiw_transport():
-    return f'''<div class="hiw-transport" role="img" aria-label="A delivery vehicle carries the box to the city">
-      <div class="hiw-track" aria-hidden="true"></div>
-      <div class="hiw-vehicle hiw-vehicle--plane"><img src="img/how/cargo-plane.jpg" alt="" width="1280" height="960" loading="lazy"></div>
-      <div class="hiw-vehicle hiw-vehicle--truck"><img src="img/how/delivery-truck.jpg" alt="" width="1280" height="848" loading="lazy"></div>
-      <div class="hiw-vehicle hiw-vehicle--parcel"><img data-shot="postcard" src="img/shots/postcard.webp" alt="" width="960" height="800" loading="lazy"></div>
-    </div>'''
-
-hiw = f'''{page_head(("A city, packed", "into a box."), "From choosing a size to meeting the makers.")}
+hiw = f'''{page_head(("A city, packed", "into a box."), "Here is what happens between a city and your front door, and what you will find when you open the lid.")}
 
     <section class="section section--tight" aria-label="How it works">
-      <div class="container tile tile--sky hiw-flow-card">
-      <div class="cards cards--4" data-rise-group>
-        <div class="tile tile--sky"><div class="hiw-art hiw-art--sizes" role="img" aria-label="Three box sizes, from Postcard to Grand Tour"><img class="hiw-size-model hiw-size-model--small" data-shot="postcard" src="img/shots/postcard.webp" alt="" width="960" height="800" loading="eager" decoding="async"><img class="hiw-size-model hiw-size-model--mid" data-shot="neighborhood" src="img/shots/neighborhood.webp" alt="" width="960" height="800" loading="eager" decoding="async"><img class="hiw-size-model hiw-size-model--large" data-shot="grandtour" src="img/shots/grandtour.webp" alt="" width="960" height="800" loading="eager" decoding="async"></div><span class="num">1</span><h3>Pick a size</h3><p>Choose 4–5, 7–9, or 10–12 goods.</p></div>
-        <div class="tile tile--cream"><div class="hiw-art hiw-art--route">{hiw_transport()}</div><span class="num">2</span><h3>We go to the city</h3><p>We visit makers and buy directly from them.</p></div>
-        <div class="tile tile--amber"><div class="hiw-art hiw-art--ship"><div class="hiw-calendar" aria-hidden="true"><div class="hiw-cal-head">JAN</div><div class="hiw-cal-stack"><span>31</span><strong>01</strong></div></div>{hiw_transport()}</div><span class="num">3</span><h3>It ships on the 1st</h3><p>Tracking arrives when your box leaves.</p></div>
-        <div class="tile tile--sky"><div class="hiw-art hiw-art--open" role="img" aria-label="A Marlowby box opening"><div class="hiw-open-box"><i class="hiw-flap hiw-flap--back"></i><i class="hiw-flap hiw-flap--left"></i><i class="hiw-flap hiw-flap--right"></i><i class="hiw-flap hiw-flap--front"></i><i class="hiw-box-body"></i></div></div><span class="num">4</span><h3>Open it up</h3><p>A box opens. The city is yours to explore.</p></div>
-      </div>
+      <h2 class="visually-hidden">Four steps</h2>
+      <div class="container cards cards--4 hiw-original" data-rise-group>
+        <div class="tile tile--sky"><div class="step-img">{shot("neighborhood", "")}</div><span class="num">1</span><h3>Pick a size</h3><p>Postcard, Neighborhood or Grand Tour. Pay monthly, or yearly and save 15%.</p><p class="step-aside">Change size whenever you like. The new size starts with the next box, not this one.</p></div>
+        <div class="tile tile--cream"><div class="step-img">{skyline_img("sav", "The Savannah skyline, drawn for Marlowby")}</div><span class="num">2</span><h3>We go to the city</h3><p>Weeks on the ground before anything is bought, and every maker paid in full up front.</p><p class="step-aside">How that works is below.</p></div>
+        <div class="tile tile--amber"><div class="step-img">{shot("grandtour-b", "")}</div><span class="num">3</span><h3>It ships on the 1st</h3><p>Free shipping in the lower 48. Arrives in 3 to 6 business days, with tracking.</p><p class="step-aside">Every box ships the same day, so the city is a surprise for everyone at once.</p></div>
+        <div class="tile tile--navy"><div class="step-img">{item_img("guide", "The Savannah field guide")}</div><span class="num">4</span><h3>Open it up</h3><p>Taste it, use it, read the stories, then plan a trip if you fall for the place.</p><p class="step-aside">The field guide stays useful after the food is gone.</p></div>
       </div>
     </section>
 
