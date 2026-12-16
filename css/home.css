@@ -383,6 +383,20 @@
 }
 .open-stage[data-phase="ask"] .or-ask { opacity: 1; }
 .open-stage[data-phase="reveal"] .or-ask { opacity: 0; transform: translateY(-10px); filter: blur(3px); }
+/* The city's name, big, while its postcard flips out of the box: blue type on
+   a white plate with an amber underline, so it reads against the blue sky. */
+.or-city {
+  justify-self: center;
+  font-family: var(--display); font-weight: 900; letter-spacing: -.025em;
+  font-size: clamp(2rem, 5.4vw, 3.9rem); line-height: 1.05; color: var(--blue);
+  background: #fff; padding: .18em .5em .3em; border-radius: 20px;
+  box-shadow: 0 14px 34px rgba(20, 35, 79, .2);
+  text-decoration: underline; text-decoration-color: var(--amber);
+  text-decoration-thickness: 6px; text-underline-offset: 10px; text-decoration-skip-ink: none;
+  text-wrap: balance;
+  transform: translateY(18px) scale(.96); filter: blur(4px);
+}
+.open-stage[data-phase="reveal"] .or-city { opacity: 1; transform: none; filter: none; }
 .open-steps { transition: opacity .25s ease, visibility .25s ease; }
 .open-stage[data-phase="items"] .open-steps { opacity: 0; visibility: hidden; }
 .no-gl .open-caption, .open-failed .open-caption { position: static; padding: 0 0 24px; }

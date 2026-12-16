@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H, json, math
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "199"  # bump to make browsers reload css/js
+VER = "200"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -817,6 +817,7 @@ def open_zone(c, title_html, lead, ask, hid="open-title", intro=None):
           <div class="open-caption">
             <p class="open-reveal">
               <span class="or-ask">{ask}&hellip;</span>
+              <span class="or-city">{c[3]}</span>
             </p>
           </div>
           <a class="open-skip" href="#after-open-{c[0]}">Skip the unboxing</a>
