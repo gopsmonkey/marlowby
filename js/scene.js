@@ -1472,11 +1472,14 @@
       fragmentShader:"uniform float uProgress; uniform float uStrength; varying vec2 vUv; void main(){float d=(vUv.x-uProgress)*8.0;float a=exp(-d*d)*uStrength;gl_FragColor=vec4(vec3(1.0),a);}"
     });
     const stickerGroup = new THREE.Group();
-    const stickerDisc = new THREE.Mesh(new THREE.CylinderGeometry(stickerRadius,stickerRadius,stickerDepth,64),[stickerEdgeMat,stickerFrontMat,stickerBackMat]);
-    stickerDisc.rotation.x = Math.PI/2; stickerDisc.castShadow = true;
-    stickerGroup.add(stickerDisc);
+    const stickerEdge = new THREE.Mesh(new THREE.CylinderGeometry(stickerRadius,stickerRadius,stickerDepth,64,1,true),stickerEdgeMat);
+    stickerEdge.rotation.x = Math.PI/2; stickerEdge.castShadow = true; stickerGroup.add(stickerEdge);
+    const stickerFront = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius-.5,64),stickerFrontMat);
+    stickerFront.position.z = stickerDepth/2+.2; stickerFront.castShadow = true; stickerGroup.add(stickerFront);
+    const stickerBack = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius-.5,64),stickerBackMat);
+    stickerBack.position.z = -stickerDepth/2-.2; stickerBack.rotation.y = Math.PI; stickerBack.castShadow = true; stickerGroup.add(stickerBack);
     const stickerGlimmer = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius*.92,56),stickerGlimmerMat);
-    stickerGlimmer.rotation.x = Math.PI/2; stickerGlimmer.position.y = -stickerDepth/2-.35;
+    stickerGlimmer.rotation.y = Math.PI; stickerGlimmer.position.z = -stickerDepth/2-.45;
     stickerGroup.add(stickerGlimmer);
     scene.add(stickerGroup);
     const inWall = (len, key) => inside(key, len, H, 0.32);
@@ -2641,7 +2644,8 @@
     const elastic = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(2, -9 * x) * Math.cos(x * Math.PI * 2.6);
 
     let prog = null, lastNow = 0;
-    const stickerStart = new THREE.Vector3(), stickerWaypoint = new THREE.Vector3(), stickerDirection = new THREE.Vector3();
+    const stickerStart = new THREE.Vector3(), stickerPullPoint = new THREE.Vector3();
+    const stickerWaypoint = new THREE.Vector3(), stickerDirection = new THREE.Vector3();
     const stickerCenter = new THREE.Vector3(), stickerCenterRay = new THREE.Vector3(0,0,.5);
     const stickerSideQ = new THREE.Quaternion(), stickerFrontQ = new THREE.Quaternion(), stickerBackQ = new THREE.Quaternion();
     const stickerSideLocalQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.PI/2,0));
@@ -2666,8 +2670,9 @@
       const G = prog, t = now / 1000;
       const o = DROP ? clamp((G - DROP) / (1 - DROP)) : G;   // progress of the unboxing itself
       const stickerShake = reduce ? 0 : smooth(0.07,0.09,o) * (1-smooth(0.14,0.17,o));
-      const stickerEscape = smooth(0.12,0.27,o);
-      const stickerTravel = smooth(0.27,0.36,o);
+      const stickerPull = smooth(0.12,0.20,o);
+      const stickerEscape = smooth(0.20,0.28,o);
+      const stickerTravel = smooth(0.28,0.38,o);
       const stickerFlip = smooth(0.36,0.52,o);
       const stickerFade = 1-smooth(0.68,0.72,o);
       const stickerGlimmerStart = smooth(0.48,0.53,o);
@@ -2871,7 +2876,8 @@
       // The month-number face peels off the side, travels to the center of the
       // current camera view, then flips to the city name and holds for a beat.
       carton.updateMatrixWorld(true);
-      stickerStart.set(W/2 + .8,H*.62,0); carton.localToWorld(stickerStart);
+      stickerStart.set(W/2 + stickerDepth/2 + .8,H*.62,0); carton.localToWorld(stickerStart);
+      stickerPullPoint.set(W/2 + stickerRadius + 30,H*.62,0); carton.localToWorld(stickerPullPoint);
       stickerWaypoint.set(W/2 + stickerRadius + 30,H + stickerRadius + 40,D/2 + stickerRadius + 30);
       carton.localToWorld(stickerWaypoint);
       carton.getWorldQuaternion(stickerSideQ).multiply(stickerSideLocalQ);
@@ -2880,16 +2886,18 @@
       stickerDirection.copy(stickerCenterRay).sub(cam.position).normalize();
       const safeY = carton.position.y + H + stickerRadius + 28;
       const centerDistance = stickerDirection.y < -.05
-        ? Math.min(1050,Math.max(500,(safeY-cam.position.y)/stickerDirection.y)) : 1050;
+        ? Math.max(500,(safeY-cam.position.y)/stickerDirection.y) : 1050;
       stickerCenter.copy(cam.position).addScaledVector(stickerDirection,centerDistance);
       stickerAim.position.copy(stickerCenter); stickerAim.lookAt(cam.position);
       stickerFrontQ.copy(stickerAim.quaternion).multiply(stickerRollQ);
       stickerBackQ.copy(stickerFrontQ).multiply(stickerFlipLocalQ);
-      stickerGroup.position.copy(stickerStart).lerp(stickerWaypoint,stickerEscape);
-      stickerGroup.position.y += Math.sin(stickerEscape*Math.PI)*34;
+      stickerGroup.position.copy(stickerStart).lerp(stickerPullPoint,stickerPull);
+      stickerGroup.position.y += Math.sin(stickerPull*Math.PI)*10;
+      stickerGroup.position.lerp(stickerWaypoint,stickerEscape);
+      stickerGroup.position.y += Math.sin(stickerEscape*Math.PI)*24;
       stickerGroup.position.lerp(stickerCenter,stickerTravel);
-      stickerGroup.position.y += Math.sin(stickerTravel*Math.PI)*30 + Math.sin(t*105)*5*stickerShake;
-      stickerGroup.quaternion.copy(stickerSideQ).slerp(stickerFrontQ,stickerEscape).slerp(stickerFrontQ,stickerTravel).slerp(stickerBackQ,stickerFlip);
+      stickerGroup.position.y += Math.sin(stickerTravel*Math.PI)*24 + Math.sin(t*105)*5*stickerShake;
+      stickerGroup.quaternion.copy(stickerSideQ).slerp(stickerFrontQ,stickerTravel).slerp(stickerBackQ,stickerFlip);
       stickerGroup.rotateZ(Math.sin(t*105)*.04*stickerShake);
       stickerGroup.scale.setScalar(stickerFade);
       stickerGroup.visible = stickerFade > .01;
