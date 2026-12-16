@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H, json, math
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "198"  # bump to make browsers reload css/js
+VER = "199"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -1942,16 +1942,16 @@ WORKS = [
 ]
 # Self-created work: one author, so every entry after the first uses "---".
 SELF = [
-  "“Box-Opening Scene with the Savannah Skyline.” Self-created 3D animation, coded with three.js. 15 Nov. 2026.",
-  "“Unboxing Scene: Balloon Drop, Products and Toaster.” Self-created 3D animation and product models, coded with three.js. 6 Dec. 2026.",
-  "“City Skylines of the 2027 Route.” Self-created 3D models of eleven city skylines from their public landmarks, coded with three.js. 26 Nov. 2026.",
+  "“Box-Opening Scene with the Savannah Skyline.” Self-created 3D animation, coded with three.js, with AI assistance (“Make the box open”). 15 Nov. 2026.",
+  "“Unboxing Scene: Balloon Drop, Products and Toaster.” Self-created 3D animation and product models, coded with three.js, with AI assistance (“Make the unboxing scene realistic”; “Drop the box from the sky”). 6 Dec. 2026.",
+  "“City Skylines of the 2027 Route.” Self-created 3D models of eleven city skylines from their public landmarks, coded with three.js, with AI assistance (“Execute everything needed”). 26 Nov. 2026.",
   "“Box Photographs, Shelf Room and Falling-Box Hero.” Self-created 3D graphics, coded with three.js and rendered to WebP files at build time. 2026.",
   "“Map of the 2027 Route.” Self-created SVG map using state polygons from the cited USA.json dataset and city coordinates, projected with Albers equal-area. 2026.",
-  "<em>Marlowby</em>. Self-created website: page layout, written content, navigation and code. 2026, gopsmonkey.github.io/marlowby.",
+  "<em>Marlowby</em>. Self-created website: page layout, written content, navigation and code, with AI assistance as cited under Generative AI. 2026, gopsmonkey.github.io/marlowby.",
   "“Marlowby Logo.” Self-created digital design, redrawn as SVG. 2026.",
   "“Social Sharing Card.” Self-created digital image. 25 Nov. 2026.",
   "“What’s Inside Illustrations.” Self-created SVG illustrations. 15 Nov. 2026.",
-  "“Box No. 01 Item Renders.” Self-created 3D models of the twelve Savannah goods, modelled procedurally in three.js inside <em>js/scene.js</em> and rendered by <em>tools/render-shots.sh</em>. These are the same models the unboxing scene opens, so the plan selector and the box show one object. 9 Dec. 2026.",
+  "“Box No. 01 Item Renders.” Self-created 3D models of the twelve Savannah goods, modelled procedurally in three.js inside <em>js/scene.js</em> and rendered by <em>tools/render-shots.sh</em>, from AI reference renders (“Model and render the items in Box No. 01”). These are the same models the unboxing scene opens, so the plan selector and the box show one object. 9 Dec. 2026.",
   "“Savannah Box Item Illustrations, Second Set.” Self-created SVG illustrations of seven further Savannah goods. 8 Dec. 2026.",
 ]
 
@@ -1982,16 +1982,37 @@ _research = sorted([e for e in WORKS if not (_is_photo(e) or _is_code(e))], key=
 _self_sorted = sorted(SELF, key=_sort_key)
 _self = [f"{TEAM_NAME}. {_self_sorted[0]}"] + [f"---. {e}" for e in _self_sorted[1:]]
 
-# the one AI use listed for now: the renders of the box items used as references
-RENDER_REFS = [
-  "“Model and render the items in Box No. 01 as references for the site’s 3D item renders” prompt. "
-  "<em>Claude Code</em>, Claude Opus 5 version, Anthropic, 7 Dec. 2026, claude.com/claude-code.",
+# Generative AI, cited as the BPA Artificial Intelligence Usage & Citation Policy
+# (Policies and Procedures, rev. 25 June 2026, section IX.G) requires for Level 2:
+#   "Prompt description" prompt. Tool, Version, Developer, Date, URL.
+# Keep this list in step with each member's AI Usage & Documentation Form:
+# every tool, version and date on a form needs an entry here, and the reverse.
+def _cc(prompt, version, date):
+    return f"“{prompt}” prompt. <em>Claude Code</em>, {version} version, Anthropic, {date}, claude.com/claude-code."
+AI_REFS = [   # (sort date, citation), oldest first
+  ("2026-11-07", _cc("Improve the Marlowby site’s UI, accessibility and functionality to better match the competition prompt", "Claude Opus 5", "7 Nov. 2026")),
+  ("2026-11-14", _cc("Compare the site with the WSAP rubric, fix validation errors, and add site search, SEO and self-hosted fonts and libraries", "Claude Opus 5", "14 Nov. 2026")),
+  ("2026-11-15", _cc("Make the box open and show the month’s city skyline popping out, with boxes falling from the skyline", "Claude Opus 5", "15 Nov. 2026")),
+  ("2026-11-25", _cc("Find sites similar to Marlowby, take their best ideas and fix their worst habits where Marlowby has them", "Claude Opus 5.5", "25 Nov. 2026")),
+  ("2026-11-25", _cc("Rate the site against the official rubric, fix what is lacking and find ways to exceed it", "Claude Opus 5.5", "25 Nov. 2026")),
+  ("2026-11-26", _cc("Execute everything needed to take the site above and beyond the rubric", "Claude Opus 5.5", "26 Nov. 2026")),
+  ("2026-12-07", _cc("Model and render the items in Box No. 01 as references for the site’s 3D item renders", "Claude Opus 5", "7 Dec. 2026")),
+  ("2026-12-09", _cc("Make the unboxing scene realistic, with the goods spreading out of the box and a toaster card", "Claude Opus 5.5", "9 Dec. 2026")),
+  ("2026-12-12", _cc("Apply the design research to tighten the unboxing and clarify the page hierarchy", "Claude Opus 5.5", "12 Dec. 2026")),
+  ("2026-12-14", _cc("Drop the box from the sky onto the front porch of a house, keep the house in view and cut the flags into swallowtails", "Claude Opus 5.5", "14 Dec. 2026")),
+  ("2026-12-14", _cc("Merge the teammates’ latest changes into the site and resolve the conflicts", "Claude Opus 5.5", "14 Dec. 2026")),
+  ("2026-12-16", _cc("Add the team ID and a works cited section to the repository README", "Claude Opus 5.5", "16 Dec. 2026")),
+  ("2026-12-16", _cc("Add AI citations to the works cited that match the AI Usage and Documentation Form", "Claude Opus 5.5", "16 Dec. 2026")),
 ]
+_ai = [c for _d, c in sorted(AI_REFS, key=lambda x: x[0])]
+AI_NOTE = ("Event 365 is AI Policy Level 2: generative AI may support the entry, the final work must be the team’s own substantial "
+  "work and judgment, and every use is disclosed on the BPA AI Usage &amp; Documentation Form and cited here in MLA format. "
+  "Each team member signs a form for their own use and adds a matching entry here.")
 WC_GROUPS = [
   ("research", "Research and inspiration", "Sites and articles studied for design and market research. Nothing was copied from them.", _research, ""),
   ("photos", "Photographs", "Photographs used on the site, resized or cropped for the web under their licences.", _photos, ""),
   ("code", "Typefaces, code and data", "Fonts, libraries and data the site loads or was built from.", _code, ""),
-  ("render", "Render references", "AI used to make reference renders for the 3D models of the box items.", RENDER_REFS, ""),
+  ("ai", "Generative AI", "Each AI prompt in the BPA citation format, oldest first. The prompt is the title and the tool the container.", _ai, AI_NOTE),
   ("self", "Self-created work", "Made by the team for this project. One author, so every entry after the first begins with three hyphens.", _self, ""),
 ]
 
@@ -2018,7 +2039,7 @@ roles_html = ("" if not TEAM else
   '        <h2 id="roles-title">Team roles</h2>\n        <dl class="roles">'
   + "".join(f"<dt>{r}</dt><dd>{n}</dd>" for r, n in TEAM) + "</dl>\n      </div>\n    </section>")
 
-credits = page_head(("Works", "cited."), "Sources, tools and self-created work documented for the Marlowby website, in MLA format. Review these records against the full team history before submission.") + f"""
+credits = page_head(("Works", "cited."), "Sources, tools, AI use and self-created work documented for the Marlowby website, in MLA format. Review these records against the full team history before submission.") + f"""
 
     <section class="section section--tight" aria-labelledby="note-title">
       <div class="container" style="max-width:880px">
@@ -2157,8 +2178,8 @@ _readme = OUT / "README.md"
 if _readme.exists():
     _start, _end = "<!-- WORKS-CITED:START -->", "<!-- WORKS-CITED:END -->"
     _body = "\n".join(
-        f"\n### {t}\n\n{d}\n\n" + "\n".join(f"{i}. {_md(e)}" for i, e in enumerate(es, 1))
-        for _k, t, d, es, _n in WC_GROUPS if es)
+        f"\n### {t}\n\n{d}\n\n" + (f"> {_md(n)}\n\n" if n else "") + "\n".join(f"{i}. {_md(e)}" for i, e in enumerate(es, 1))
+        for _k, t, d, es, n in WC_GROUPS if es)
     _summary = " · ".join(f"[{t}](#{_wre.sub(r'[^a-z0-9 -]', '', t.lower()).replace(' ', '-')}) ({len(es)})"
                           for _k, t, _d, es, _n in WC_GROUPS if es)
     _block = (f"{_start}\n<!-- Generated by tools/build.py from the WORKS, SELF and RENDER_REFS lists. "

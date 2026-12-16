@@ -17,7 +17,7 @@ Concept website for **Marlowby**, a fictional monthly subscription box of local 
 
 MLA format, matching the site's [Works cited page](https://gopsmonkey.github.io/marlowby/credits.html).
 
-[Research and inspiration](#research-and-inspiration) (16) · [Photographs](#photographs) (13) · [Typefaces, code and data](#typefaces-code-and-data) (8) · [Render references](#render-references) (1) · [Self-created work](#self-created-work) (11)
+[Research and inspiration](#research-and-inspiration) (16) · [Photographs](#photographs) (13) · [Typefaces, code and data](#typefaces-code-and-data) (8) · [Generative AI](#generative-ai) (13) · [Self-created work](#self-created-work) (11)
 
 ### Research and inspiration
 
@@ -71,26 +71,40 @@ Fonts, libraries and data the site loads or was built from.
 7. three.js authors. *three.js*. Release r128, MIT License, [threejs.org](https://threejs.org). Accessed 7 Nov. 2026.
 8. “USA.json.” *AndrewKis/datasets*, [github.com/AndrewKis/datasets/blob/main/USA.json](https://github.com/AndrewKis/datasets/blob/main/USA.json). U.S. state boundary GeoJSON supplied by Apache ECharts Examples under the Apache License 2.0; simplified for this map. Accessed 15 Dec. 2026.
 
-### Render references
+### Generative AI
 
-AI used to make reference renders for the 3D models of the box items.
+Each AI prompt in the BPA citation format, oldest first. The prompt is the title and the tool the container.
 
-1. “Model and render the items in Box No. 01 as references for the site’s 3D item renders” prompt. *Claude Code*, Claude Opus 5 version, Anthropic, 7 Dec. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+> Event 365 is AI Policy Level 2: generative AI may support the entry, the final work must be the team’s own substantial work and judgment, and every use is disclosed on the BPA AI Usage & Documentation Form and cited here in MLA format. Each team member signs a form for their own use and adds a matching entry here.
+
+1. “Improve the Marlowby site’s UI, accessibility and functionality to better match the competition prompt” prompt. *Claude Code*, Claude Opus 5 version, Anthropic, 7 Nov. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+2. “Compare the site with the WSAP rubric, fix validation errors, and add site search, SEO and self-hosted fonts and libraries” prompt. *Claude Code*, Claude Opus 5 version, Anthropic, 14 Nov. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+3. “Make the box open and show the month’s city skyline popping out, with boxes falling from the skyline” prompt. *Claude Code*, Claude Opus 5 version, Anthropic, 15 Nov. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+4. “Find sites similar to Marlowby, take their best ideas and fix their worst habits where Marlowby has them” prompt. *Claude Code*, Claude Opus 5.5 version, Anthropic, 25 Nov. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+5. “Rate the site against the official rubric, fix what is lacking and find ways to exceed it” prompt. *Claude Code*, Claude Opus 5.5 version, Anthropic, 25 Nov. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+6. “Execute everything needed to take the site above and beyond the rubric” prompt. *Claude Code*, Claude Opus 5.5 version, Anthropic, 26 Nov. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+7. “Model and render the items in Box No. 01 as references for the site’s 3D item renders” prompt. *Claude Code*, Claude Opus 5 version, Anthropic, 7 Dec. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+8. “Make the unboxing scene realistic, with the goods spreading out of the box and a toaster card” prompt. *Claude Code*, Claude Opus 5.5 version, Anthropic, 9 Dec. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+9. “Apply the design research to tighten the unboxing and clarify the page hierarchy” prompt. *Claude Code*, Claude Opus 5.5 version, Anthropic, 12 Dec. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+10. “Drop the box from the sky onto the front porch of a house, keep the house in view and cut the flags into swallowtails” prompt. *Claude Code*, Claude Opus 5.5 version, Anthropic, 14 Dec. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+11. “Merge the teammates’ latest changes into the site and resolve the conflicts” prompt. *Claude Code*, Claude Opus 5.5 version, Anthropic, 14 Dec. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+12. “Add the team ID and a works cited section to the repository README” prompt. *Claude Code*, Claude Opus 5.5 version, Anthropic, 16 Dec. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+13. “Add AI citations to the works cited that match the AI Usage and Documentation Form” prompt. *Claude Code*, Claude Opus 5.5 version, Anthropic, 16 Dec. 2026, [claude.com/claude-code](https://claude.com/claude-code).
 
 ### Self-created work
 
 Made by the team for this project. One author, so every entry after the first begins with three hyphens.
 
-1. Marlowby Web Design Team. “Box No. 01 Item Renders.” Self-created 3D models of the twelve Savannah goods, modelled procedurally in three.js inside *js/scene.js* and rendered by *tools/render-shots.sh*. These are the same models the unboxing scene opens, so the plan selector and the box show one object. 9 Dec. 2026.
+1. Marlowby Web Design Team. “Box No. 01 Item Renders.” Self-created 3D models of the twelve Savannah goods, modelled procedurally in three.js inside *js/scene.js* and rendered by *tools/render-shots.sh*, from AI reference renders (“Model and render the items in Box No. 01”). These are the same models the unboxing scene opens, so the plan selector and the box show one object. 9 Dec. 2026.
 2. ---. “Box Photographs, Shelf Room and Falling-Box Hero.” Self-created 3D graphics, coded with three.js and rendered to WebP files at build time. 2026.
-3. ---. “Box-Opening Scene with the Savannah Skyline.” Self-created 3D animation, coded with three.js. 15 Nov. 2026.
-4. ---. “City Skylines of the 2027 Route.” Self-created 3D models of eleven city skylines from their public landmarks, coded with three.js. 26 Nov. 2026.
+3. ---. “Box-Opening Scene with the Savannah Skyline.” Self-created 3D animation, coded with three.js, with AI assistance (“Make the box open”). 15 Nov. 2026.
+4. ---. “City Skylines of the 2027 Route.” Self-created 3D models of eleven city skylines from their public landmarks, coded with three.js, with AI assistance (“Execute everything needed”). 26 Nov. 2026.
 5. ---. “Map of the 2027 Route.” Self-created SVG map using state polygons from the cited USA.json dataset and city coordinates, projected with Albers equal-area. 2026.
 6. ---. “Marlowby Logo.” Self-created digital design, redrawn as SVG. 2026.
-7. ---. *Marlowby*. Self-created website: page layout, written content, navigation and code. 2026, [gopsmonkey.github.io/marlowby](https://gopsmonkey.github.io/marlowby).
+7. ---. *Marlowby*. Self-created website: page layout, written content, navigation and code, with AI assistance as cited under Generative AI. 2026, [gopsmonkey.github.io/marlowby](https://gopsmonkey.github.io/marlowby).
 8. ---. “Savannah Box Item Illustrations, Second Set.” Self-created SVG illustrations of seven further Savannah goods. 8 Dec. 2026.
 9. ---. “Social Sharing Card.” Self-created digital image. 25 Nov. 2026.
-10. ---. “Unboxing Scene: Balloon Drop, Products and Toaster.” Self-created 3D animation and product models, coded with three.js. 6 Dec. 2026.
+10. ---. “Unboxing Scene: Balloon Drop, Products and Toaster.” Self-created 3D animation and product models, coded with three.js, with AI assistance (“Make the unboxing scene realistic”; “Drop the box from the sky”). 6 Dec. 2026.
 11. ---. “What’s Inside Illustrations.” Self-created SVG illustrations. 15 Nov. 2026.
 
 <!-- WORKS-CITED:END -->
