@@ -10,6 +10,7 @@
 > - **[Form 2 — Technical: code, SEO, accessibility (PDF)](ai-usage-forms/AI_Usage_Form_2_Technical_Code_SEO_Accessibility.pdf)**
 > - **[Form 3 — Content: research and site copy (PDF)](ai-usage-forms/AI_Usage_Form_3_Content_Research_Copy.pdf)**
 > - **[Form 4 — Content: writing and citations (PDF)](ai-usage-forms/AI_Usage_Form_4_Content_Writing_Citations.pdf)**
+> - **[Sujan Sankar Muthu Kumar — AI Usage and Documentation Form (PDF)](ai-usage-forms/Sujan_Sankar_Muthu_Kumar_AI_Usage_and_Documentation_Form.pdf)**
 >
 > AI citations in MLA format are under [Generative AI](#generative-ai) in the works cited below.
 
@@ -20,6 +21,7 @@
 > - **[Prajin Kannan Babu Sangitha — BPA Release Form (PDF)](release-forms/Prajin_Kannan_Babu_Sangitha_BPA_Release_Form.pdf)**
 > - **[Prithu Misra — BPA Release Form (PDF)](release-forms/Prithu_Misra_BPA_Release_Form.pdf)**
 > - **[Sathwik Gopu — BPA Release Form (PDF)](release-forms/Sathwik_Gopu_BPA_Release_Form.pdf)**
+> - **[Sujan Sankar Muthu Kumar — BPA Release Form (PDF)](release-forms/Sujan_Sankar_Muthu_Kumar_BPA_Release_Form.pdf)**
 
 > [!IMPORTANT]
 > ### 📚 [Works cited](#works-cited)
