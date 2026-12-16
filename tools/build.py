@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H, json, math
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "184"  # bump to make browsers reload css/js
+VER = "185"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -1944,8 +1944,6 @@ WORKS = [
   *[f'<span id="photo-{k}">{author}. “{title}.” <em>Wikimedia Commons</em>, <a href="{url}">{url}</a>. Licensed under <a href="{photo_license_url(license)}">{license}</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span>' for k, (title, author, license, url, path) in CITY_PHOTO_META.items()],
   # typefaces and code libraries
   "Assis, Leandro, et al. <em>Gabarito</em>. Naipe Foundry, SIL Open Font License, Google Fonts, fonts.google.com/specimen/Gabarito. Accessed 14 Dec. 2026.",
-  "Colophon Foundry. <em>DM Mono</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/DM+Mono. Accessed 7 Nov. 2026.",
-  "Fuenzalida, Rodrigo, and Jordan Egstad. <em>Instrument Serif</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Instrument+Serif. Accessed 7 Nov. 2026.",
   "GreenSock. <em>GSAP and ScrollTrigger</em>. Version 3.12.5, GreenSock Standard License, gsap.com. Accessed 7 Nov. 2026.",
   "Fuenzalida, Rodrigo, and Jordan Egstad. <em>Instrument Sans</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Instrument+Sans. Accessed 14 Dec. 2026.",
   "darkroom.engineering. <em>Lenis</em>. Version 1.1.13, MIT License, github.com/darkroomengineering/lenis. Accessed 7 Nov. 2026.",
