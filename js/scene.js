@@ -2646,11 +2646,12 @@
     let prog = null, lastNow = 0;
     const stickerStart = new THREE.Vector3(), stickerPullPoint = new THREE.Vector3();
     const stickerWaypoint = new THREE.Vector3(), stickerDirection = new THREE.Vector3();
-    const stickerCenter = new THREE.Vector3(), stickerCenterRay = new THREE.Vector3(0,0,.5);
+    const stickerCenter = new THREE.Vector3(), stickerExitPoint = new THREE.Vector3();
+    const stickerCenterRay = new THREE.Vector3(0,0,.5), stickerRight = new THREE.Vector3();
     const stickerSideQ = new THREE.Quaternion(), stickerFrontQ = new THREE.Quaternion(), stickerBackQ = new THREE.Quaternion();
     const stickerSideLocalQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.PI/2,0));
     const stickerFlipLocalQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI);
-    const stickerRollQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),Math.PI/2);
+    const stickerRollQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-Math.PI/2);
     const stickerAim = new THREE.Object3D();
     function render(now, snap) {
       // progress tracks the window where the sticky frame is pinned
@@ -2674,7 +2675,8 @@
       const stickerEscape = smooth(0.20,0.28,o);
       const stickerTravel = smooth(0.28,0.38,o);
       const stickerFlip = smooth(0.36,0.52,o);
-      const stickerFade = 1-smooth(0.68,0.72,o);
+      const stickerExit = smooth(0.68,0.83,o);
+      const stickerFade = 1-smooth(0.80,0.86,o);
       const stickerGlimmerStart = smooth(0.48,0.53,o);
 
       // 0. home page: the box comes down out of the sky under its hot air balloon
@@ -2826,7 +2828,7 @@
         lerp(cardStartY, cardParkY, cardLift) + lerp(0, cardExitY - cardParkY, cardExit),
         lerp(12, 80, cardLift));
       if (!reduce && cardFly > 0 && cardFly < 1) card.position.y += Math.sin(cardFly * Math.PI) * 34;
-      card.scale.setScalar(lerp(0.9, aspect < 0.8 ? 1.08 : 1.24, cardLift) * (1 - cardExit * 0.22));
+      card.scale.setScalar(lerp(0.9, aspect < 0.8 ? 1.17 : 1.34, cardLift) * (1 - cardExit * 0.22));
       cardAim.position.copy(card.position); cardAim.lookAt(cam.position);
       card.quaternion.copy(qUp).slerp(cardAim.quaternion, smooth(0.08, 0.68, cardFly));
       if (!reduce && cardFly > 0 && cardFly < 1) {
@@ -2888,6 +2890,9 @@
       const centerDistance = stickerDirection.y < -.05
         ? Math.max(500,(safeY-cam.position.y)/stickerDirection.y) : 1050;
       stickerCenter.copy(cam.position).addScaledVector(stickerDirection,centerDistance);
+      stickerRight.setFromMatrixColumn(cam.matrixWorld,0).normalize();
+      const halfViewWidth = Math.tan(cam.fov*Math.PI/360)*centerDistance*cam.aspect;
+      stickerExitPoint.copy(stickerCenter).addScaledVector(stickerRight,-(halfViewWidth+stickerRadius*1.6));
       stickerAim.position.copy(stickerCenter); stickerAim.lookAt(cam.position);
       stickerFrontQ.copy(stickerAim.quaternion).multiply(stickerRollQ);
       stickerBackQ.copy(stickerFrontQ).multiply(stickerFlipLocalQ);
@@ -2897,6 +2902,7 @@
       stickerGroup.position.y += Math.sin(stickerEscape*Math.PI)*24;
       stickerGroup.position.lerp(stickerCenter,stickerTravel);
       stickerGroup.position.y += Math.sin(stickerTravel*Math.PI)*24 + Math.sin(t*105)*5*stickerShake;
+      stickerGroup.position.lerp(stickerExitPoint,stickerExit);
       stickerGroup.quaternion.copy(stickerSideQ).slerp(stickerFrontQ,stickerTravel).slerp(stickerBackQ,stickerFlip);
       stickerGroup.rotateZ(Math.sin(t*105)*.04*stickerShake);
       stickerGroup.scale.setScalar(stickerFade);
