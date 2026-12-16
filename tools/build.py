@@ -1985,20 +1985,23 @@ _self = [f"{TEAM_NAME}. {_self_sorted[0]}"] + [f"---. {e}" for e in _self_sorted
 # Generative AI, cited as the BPA Artificial Intelligence Usage & Citation Policy
 # (Policies and Procedures, rev. 25 June 2026, section IX.G) requires for Level 2:
 #   "Prompt description" prompt. Tool, Version, Developer, Date, URL.
-# This Works Cited section retains the citation for reference renders used to
-# guide the project's 3D item models.
+# This list includes citations for the 3D model reference renders and the
+# requested project documentation work.
 def _cc(prompt, version, date):
     return f"“{prompt}” prompt. <em>Claude Code</em>, {version} version, Anthropic, {date}, claude.com/claude-code."
 AI_REFS = [   # (sort date, citation), oldest first
   ("2026-12-07", _cc("Model and render the items in Box No. 01 as references for the site’s 3D item renders", "Claude Opus 5", "7 Dec. 2026")),
+  ("2026-12-14", _cc("Merge the teammates’ latest changes into the site and resolve the conflicts", "Claude Opus 5.5", "14 Dec. 2026")),
+  ("2026-12-16", _cc("Add the team ID and a works cited section to the repository README", "Claude Opus 5.5", "16 Dec. 2026")),
+  ("2026-12-16", _cc("Add AI citations to the works cited that match the AI Usage and Documentation Form", "Claude Opus 5.5", "16 Dec. 2026")),
 ]
 _ai = [c for _d, c in sorted(AI_REFS, key=lambda x: x[0])]
-AI_NOTE = "This citation documents AI-generated reference renders used to guide the project’s 3D item models."
+AI_NOTE = "These entries cover the 3D item render references and the requested project documentation work."
 WC_GROUPS = [
   ("research", "Research and inspiration", "Sites and articles studied for design and market research. Nothing was copied from them.", _research, ""),
   ("photos", "Photographs", "Photographs used on the site, resized or cropped for the web under their licences.", _photos, ""),
   ("code", "Typefaces, code and data", "Fonts, libraries and data the site loads or was built from.", _code, ""),
-  ("ai", "Generative AI", "AI-generated reference renders used to guide the project’s 3D item models.", _ai, AI_NOTE),
+  ("ai", "Generative AI", "Citations for 3D model render references and project documentation work.", _ai, AI_NOTE),
   ("self", "Self-created work", "Made by the team for this project. One author, so every entry after the first begins with three hyphens.", _self, ""),
 ]
 

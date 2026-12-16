@@ -4,7 +4,7 @@
 
 > [!IMPORTANT]
 > ### 📚 [Works cited](#works-cited)
-> Sources, self-created assets, and the AI reference renders used for 3D product models are documented in MLA format **[below](#works-cited)** and on the live site's **[Works cited page](https://gopsmonkey.github.io/marlowby/credits.html)**.
+> Sources, self-created assets, AI reference renders for 3D product models, and project documentation prompts are documented in MLA format **[below](#works-cited)** and on the live site's **[Works cited page](https://gopsmonkey.github.io/marlowby/credits.html)**.
 
 Concept website for **Marlowby**, a fictional monthly subscription box of local products, small businesses and experiences from a different U.S. city each month.
 
@@ -17,7 +17,7 @@ Concept website for **Marlowby**, a fictional monthly subscription box of local 
 
 MLA format, matching the site's [Works cited page](https://gopsmonkey.github.io/marlowby/credits.html).
 
-[Research and inspiration](#research-and-inspiration) (16) · [Photographs](#photographs) (13) · [Typefaces, code and data](#typefaces-code-and-data) (8) · [Generative AI](#generative-ai) (1) · [Self-created work](#self-created-work) (11)
+[Research and inspiration](#research-and-inspiration) (16) · [Photographs](#photographs) (13) · [Typefaces, code and data](#typefaces-code-and-data) (8) · [Generative AI](#generative-ai) (4) · [Self-created work](#self-created-work) (11)
 
 ### Research and inspiration
 
@@ -73,11 +73,14 @@ Fonts, libraries and data the site loads or was built from.
 
 ### Generative AI
 
-AI-generated reference renders used to guide the project’s 3D item models.
+Citations for 3D model render references and project documentation work.
 
-> This citation documents AI-generated reference renders used to guide the project’s 3D item models.
+> These entries cover the 3D item render references and the requested project documentation work.
 
 1. “Model and render the items in Box No. 01 as references for the site’s 3D item renders” prompt. *Claude Code*, Claude Opus 5 version, Anthropic, 7 Dec. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+2. “Merge the teammates’ latest changes into the site and resolve the conflicts” prompt. *Claude Code*, Claude Opus 5.5 version, Anthropic, 14 Dec. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+3. “Add the team ID and a works cited section to the repository README” prompt. *Claude Code*, Claude Opus 5.5 version, Anthropic, 16 Dec. 2026, [claude.com/claude-code](https://claude.com/claude-code).
+4. “Add AI citations to the works cited that match the AI Usage and Documentation Form” prompt. *Claude Code*, Claude Opus 5.5 version, Anthropic, 16 Dec. 2026, [claude.com/claude-code](https://claude.com/claude-code).
 
 ### Self-created work
 
