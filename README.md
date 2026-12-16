@@ -3,6 +3,14 @@
 **BPA 365 Website Design and Development Team event, 2026–2027** · Team ID **365-S-0211841**
 
 > [!IMPORTANT]
+> ### 📝 AI Usage & Documentation Form
+> This event is **BPA AI Policy Level 2**. Each team member's signed AI Usage & Documentation Form is in [`ai-usage-forms/`](ai-usage-forms/):
+>
+> - **[Sathwik Gopu — AI Usage & Documentation Form (PDF)](ai-usage-forms/Sathwik_Gopu_AI_Usage_and_Documentation_Form.pdf)**
+>
+> AI citations in MLA format are under [Generative AI](#generative-ai) in the works cited below.
+
+> [!IMPORTANT]
 > ### 📚 [Works cited](#works-cited)
 > Sources, self-created assets, AI reference renders for 3D product models, and project documentation prompts are documented in MLA format **[below](#works-cited)** and on the live site's **[Works cited page](https://gopsmonkey.github.io/marlowby/credits.html)**.
 
