@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H, json, math
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "190"  # bump to make browsers reload css/js
+VER = "191"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -1024,12 +1024,10 @@ page("how-it-works.html", "How It Works | Marlowby",
 # CITY_INFO. Each entry is a fictional business for a concept site.
 
 # ================================================================== PLANS
-def plan_card(name, price, desc, shot_name, goods, featured=False):
-    flag = '<span class="plan-flag">Most picked</span>' if featured else ""
+def plan_card(name, price, desc, shot_name, goods):
     slug = name.replace(" ", "%20")
     tier = name.lower().replace(" ", "-")
-    return f'''          <article class="plan{" plan--pick" if featured else ""}" id="{shot_name}" data-monthly="{price}">
-            {flag}
+    return f'''          <article class="plan" id="{shot_name}" role="tabpanel" aria-labelledby="plan-tab-{shot_name}" tabindex="0" data-monthly="{price}">
             <div class="plan-img plan-img--{tier}"><img data-shot="{shot_name}" src="img/shots/{shot_name}.webp" alt="" width="960" height="800" loading="eager" decoding="async"></div>
             <h2>The {name}</h2>
             <p class="plan-desc">{desc}</p>
@@ -1075,10 +1073,17 @@ plans = f'''{page_head(("One city.", "Three ways in."), "Choose how much of each
           <button type="button" data-billing="monthly" aria-pressed="true">Monthly</button>
           <button type="button" data-billing="annual" aria-pressed="false">Yearly <span class="save">save 15%</span></button>
         </div>
-        <div class="plans" data-rise-group>
+        <div class="plan-selector" data-plan-selector data-rise>
+          <nav class="plan-tabs" role="tablist" aria-label="Choose a box size">
+            <a class="plan-tab" id="plan-tab-postcard" role="tab" aria-selected="false" tabindex="-1" aria-controls="postcard" href="#postcard" data-plan-choice="postcard"><span>Postcard</span><small>4–5 goods</small></a>
+            <a class="plan-tab is-selected" id="plan-tab-neighborhood" role="tab" aria-selected="true" tabindex="0" aria-controls="neighborhood" href="#neighborhood" data-plan-choice="neighborhood"><span>Neighborhood</span><small>7–9 goods</small></a>
+            <a class="plan-tab" id="plan-tab-grandtour" role="tab" aria-selected="false" tabindex="-1" aria-controls="grandtour" href="#grandtour" data-plan-choice="grandtour"><span>Grand Tour</span><small>10–12 goods</small></a>
+          </nav>
+          <div class="plans" data-rise-group>
 {plan_card("Postcard", 29, "A small taste of each city, for trying Marlowby or sending as a gift.", "postcard", "4&ndash;5")}
-{plan_card("Neighborhood", 49, "Our main box, with room for food, a craft and something to do.", "neighborhood", "7&ndash;9", True)}
+{plan_card("Neighborhood", 49, "Our main box, with room for food, a craft and something to do.", "neighborhood", "7&ndash;9")}
 {plan_card("Grand Tour", 79, "The whole city, for big households and people who want to explore it all.", "grandtour", "10&ndash;12")}
+          </div>
         </div>
         <p class="note-small plans-note">Reserve before January 1, 2027 and keep this price while subscribed. Ship monthly or every other month. If your first box misses, we&rsquo;ll refund it.</p>
       </div>
@@ -1346,8 +1351,17 @@ SPLIT = [("Makers", 22, "#F7B731", "Paid to the shops in the box, before it ship
          ("Team &amp; scouting", 9, "#14234F", "Weeks on the ground in every city"),
          ("Box, guide &amp; map", 6, "#AFCBF3", "Printed by a shop in that city when we can"),
          ("Kept to grow", 4, "#E7DFD2", "New cities, better boxes")]
-bar = "".join(f'<span style="flex:{v};background:{c}" title="{n}: ${v}"></span>' for n, v, c, _ in SPLIT)
-legend = "".join(f'<li><i style="background:{c}"></i><div><strong>${v}</strong> {n}<small>{d}</small></div></li>' for n, v, c, d in SPLIT)
+bar = "".join(f'<span class="{"is-active" if i == 0 else ""}" data-split-segment="{i}" style="flex:{v};background:{c}"></span>' for i, (n, v, c, _) in enumerate(SPLIT))
+legend_items = []
+for i, (name, value, color, description) in enumerate(SPLIT):
+    pressed = "true" if i == 0 else "false"
+    legend_items.append(
+        f'<li><button type="button" class="money-choice" data-split-choice="{i}" '
+        f'data-split-description="{H.escape(description, quote=True)}" aria-pressed="{pressed}">'
+        f'<i style="background:{color}"></i><span><strong>${value}</strong>'
+        f'<span class="money-choice-name">{name}</span></span></button></li>'
+    )
+legend = "".join(legend_items)
 
 JOURNEY = [("Summer 2025", "The trunk", "A road trip through 11 states. We came home with a trunk full of things we couldn&rsquo;t buy anywhere else."),
            ("Spring 2026", "Forty test boxes", "We packed Savannah boxes by hand and mailed them to friends of friends in 19 states."),
@@ -1361,8 +1375,7 @@ about = f'''    <section class="a-hero">
           <h1 data-lines>{lines("It started with", "a <em>full trunk.</em>")}</h1>
           <p class="lead" data-rise>On a long road trip we kept buying things from small shops: pralines, a mug, a jar of chile. Back home, friends kept asking where to get them. Marlowby is our answer.</p>
         </div>
-        <figure class="tile tile--amber a-hero-art" data-rise>
-          <span class="burst burst--blue" aria-hidden="true">8 cities<br>in 2027</span>
+        <figure class="a-hero-art" data-rise>
           {shot("stack", "Three Marlowby boxes stacked")}
           <figcaption>Every box is from one city, and every item in it is from a shop in that city.</figcaption>
         </figure>
@@ -1383,8 +1396,9 @@ about = f'''    <section class="a-hero">
             <h2 id="split-title" data-lines>{lines("Where your $49 goes")}</h2>
             <p class="lead" data-rise>Our planned split for one Neighborhood box. The biggest share goes to the makers.</p>
           </div>
-          <div class="money-bar" role="img" aria-label="Of $49: $22 to makers, $8 shipping, $9 team and scouting, $6 box, guide and map, $4 kept to grow.">{bar}</div>
+          <div class="money-bar" aria-hidden="true">{bar}</div>
           <ul class="money-legend" data-rise-group>{legend}</ul>
+          <p class="split-detail" data-split-detail aria-live="polite">{SPLIT[0][3]}</p>
         </div>
       </div>
     </section>

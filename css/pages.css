@@ -89,9 +89,9 @@
 .a-hero-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: center; }
 .a-hero-grid > div { grid-column: 1 / span 7; }
 .a-hero-grid h1 { margin-bottom: var(--sp-5); }
-.a-hero-art { grid-column: 8 / span 5; margin: 0; padding: var(--sp-4) var(--sp-4) 24px; }
-.a-hero-art img { width: 100%; height: auto; }
-.a-hero-art figcaption { font-size: .95rem; color: var(--navy); padding: 0 8px; }
+.a-hero-art { grid-column: 8 / span 5; margin: 0; padding: 0 0 0 20px; }
+.a-hero-art img { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 22px rgba(20,35,79,.12)); }
+.a-hero-art figcaption { max-width: 36ch; margin: 14px 0 0 10%; padding: 3px 0 3px 14px; border-left: 2px solid var(--amber); font-size: .91rem; line-height: 1.5; color: var(--navy); }
 @media (max-width: 900px) { .a-hero-grid > div, .a-hero-art { grid-column: 1 / -1; } }
 
 /* ---------- About: journey with a dotted route ---------- */
@@ -134,24 +134,30 @@
 @media (prefers-reduced-motion: reduce) { .journey::before,.journey li { animation:none!important; transform:none; opacity:1; translate:none; } }
 
 /* ---------- About: where the money goes ---------- */
-.split-tile { padding: clamp(24px, 4vw, 56px); }
+.split-tile { padding: clamp(24px, 4vw, 56px) 0; background: transparent; border: 0; box-shadow: none; }
 .split-head { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: end; margin-bottom: 28px; }
 .split-head h2 { grid-column: 1 / span 7; margin: 0; }
 .split-head p { grid-column: 9 / span 4; margin: 0; }
 @media (max-width: 860px) { .split-head h2, .split-head p { grid-column: 1 / -1; } }
-.money-bar { display: flex; height: 72px; gap: 4px; border-radius: 16px; overflow: hidden; }
-.money-bar span { transform-origin: left; animation: grow 1.2s cubic-bezier(.2, .8, .2, 1) both; }
+.money-bar { display: flex; height: 58px; gap: 3px; border-radius: 7px; overflow: hidden; }
+.money-bar span { transform-origin: left; animation: grow 1.2s cubic-bezier(.2, .8, .2, 1) both; opacity: .32; transition: opacity .2s ease, filter .2s ease; }
+.money-bar span.is-active { opacity: 1; filter: saturate(1.08); }
 .money-bar span:nth-child(2) { animation-delay: .1s; } .money-bar span:nth-child(3) { animation-delay: .2s; }
 .money-bar span:nth-child(4) { animation-delay: .3s; } .money-bar span:nth-child(5) { animation-delay: .4s; }
 @keyframes grow { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .money-bar span { animation: none; } }
-.money-legend { list-style: none; margin: 28px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-5); }
-.money-legend li { display: flex; gap: 10px; align-items: flex-start; }
-.money-legend i { flex: 0 0 14px; height: 14px; border-radius: 4px; margin-top: 7px; }
-.money-legend strong { display: block; font-family: var(--display); font-weight: 900; font-size: 1.9rem; line-height: 1.1; }
-.money-legend small { display: block; color: var(--muted); font-size: .88rem; margin-top: 4px; }
-@media (max-width: 980px) { .money-legend { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 520px) { .money-legend { grid-template-columns: 1fr; } .money-bar { height: 52px; } }
+.money-legend { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(10px, 2.4vw, 30px); }
+.money-legend li { min-width: 0; }
+.money-choice { width: 100%; min-height: 82px; display: flex; gap: 11px; align-items: flex-start; padding: 13px 4px 0; border: 0; border-top: 2px solid transparent; border-radius: 0; background: transparent; color: var(--navy); text-align: left; cursor: pointer; transition: border-color .2s ease, opacity .2s ease; }
+.money-choice:hover, .money-choice[aria-pressed="true"] { border-top-color: var(--navy); }
+.money-choice:not([aria-pressed="true"]) { opacity: .72; }
+.money-choice i { flex: 0 0 11px; height: 11px; border-radius: 50%; margin-top: 7px; }
+.money-legend strong { display: block; font-family: var(--display); font-weight: 800; font-size: clamp(1.5rem, 2.4vw, 2rem); line-height: 1.1; }
+.money-choice-name { display: block; color: var(--muted); font-size: .85rem; margin-top: 5px; }
+.split-detail { min-height: 1.5em; margin: 10px 0 0; color: var(--muted); font-size: .96rem; }
+@media (max-width: 980px) { .money-legend { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 520px) { .money-legend { grid-template-columns: repeat(2, 1fr); gap: 8px 14px; } .money-bar { height: 46px; } .split-detail { min-height: 3em; } }
+@media (prefers-reduced-motion: reduce) { .money-bar span, .money-choice { transition: none; } }
 
 /* ---------- About: promises (sticky heading) ---------- */
 .promise { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }

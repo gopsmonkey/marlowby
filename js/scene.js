@@ -1443,45 +1443,6 @@
       kraft(g, w, h);
       const tw = W * 0.16 * PS; tape(g, w / 2 - tw / 2, -4, tw, h * 0.3, true);
     }));
-    // A thin, two-sided paper sticker lifts from the box and floats to the
-    // camera center. The city name is printed on its reverse; no photo is used.
-    const stickerRadius = Math.min(D, H) * 0.24, stickerDepth = 2.4;
-    const stickerFrontTex = canvasTexture("travel-sticker-number-" + META.num, 512, 512, (g, w, h) => {
-      g.fillStyle = META.accent || C.amber; g.fillRect(0,0,w,h);
-      g.strokeStyle = "rgba(20,35,79,.4)"; g.lineWidth = 10; g.beginPath(); g.arc(w/2,h/2,w*.43,0,Math.PI*2); g.stroke();
-      g.fillStyle = META.ink || C.navy; g.textAlign = "center"; g.textBaseline = "middle";
-      g.font = "700 31px 'Instrument Sans', sans-serif"; g.fillText("CITY NO.",w/2,h*.35);
-      g.font = "800 150px Gabarito, sans-serif"; g.fillText(String(META.num).padStart(2,"0"),w/2,h*.59);
-      g.font = "700 23px 'Instrument Sans', sans-serif"; g.fillText("MARLOWBY",w/2,h*.81);
-    });
-    const stickerBackTex = canvasTexture("travel-sticker-city-" + META.num, 512, 512, (g, w, h) => {
-      g.fillStyle = "#F7F3EB"; g.fillRect(0,0,w,h);
-      g.strokeStyle = "#243A78"; g.lineWidth = 12; g.beginPath(); g.arc(w/2,h/2,w*.43,0,Math.PI*2); g.stroke();
-      g.fillStyle = "#243A78"; g.textAlign = "center"; g.textBaseline = "middle";
-      g.font = "800 54px Gabarito, sans-serif"; g.fillText(META.city || "A NEW CITY",w/2,h*.46,w*.8);
-      g.font = "700 39px 'Instrument Sans', sans-serif"; g.fillText(META.stateName || META.state || "",w/2,h*.62,w*.8);
-      g.font = "600 22px 'Instrument Sans', sans-serif"; g.fillText("A CITY TO DISCOVER",w/2,h*.77,w*.78);
-    });
-    const stickerEdgeMat = new THREE.MeshStandardMaterial({ color:0xe2d5bb, roughness:.88 });
-    const stickerFrontMat = new THREE.MeshStandardMaterial({ map:stickerFrontTex, roughness:.82, side:THREE.DoubleSide });
-    const stickerBackMat = new THREE.MeshStandardMaterial({ map:stickerBackTex, roughness:.86, side:THREE.DoubleSide });
-    const stickerGlimmerMat = new THREE.ShaderMaterial({
-      transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
-      uniforms:{uProgress:{value:-1},uStrength:{value:0}},
-      vertexShader:"varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
-      fragmentShader:"uniform float uProgress; uniform float uStrength; varying vec2 vUv; void main(){float d=(vUv.x-uProgress)*8.0;float a=exp(-d*d)*uStrength;gl_FragColor=vec4(vec3(1.0),a);}"
-    });
-    const stickerGroup = new THREE.Group();
-    const stickerEdge = new THREE.Mesh(new THREE.CylinderGeometry(stickerRadius,stickerRadius,stickerDepth,64,1,true),stickerEdgeMat);
-    stickerEdge.rotation.x = Math.PI/2; stickerEdge.castShadow = true; stickerGroup.add(stickerEdge);
-    const stickerFront = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius-.5,64),stickerFrontMat);
-    stickerFront.position.z = stickerDepth/2+.2; stickerFront.castShadow = true; stickerGroup.add(stickerFront);
-    const stickerBack = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius-.5,64),stickerBackMat);
-    stickerBack.position.z = -stickerDepth/2-.2; stickerBack.rotation.y = Math.PI; stickerBack.castShadow = true; stickerGroup.add(stickerBack);
-    const stickerGlimmer = new THREE.Mesh(new THREE.CircleGeometry(stickerRadius*.92,56),stickerGlimmerMat);
-    stickerGlimmer.rotation.y = Math.PI; stickerGlimmer.position.z = -stickerDepth/2-.45;
-    stickerGroup.add(stickerGlimmer);
-    scene.add(stickerGroup);
     const inWall = (len, key) => inside(key, len, H, 0.32);
     const wallZ = (z, outer) => {                     // front / back walls
       const m = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), [edge(H), edge(H), edge(W), edge(W),
@@ -2633,7 +2594,7 @@
       const R = rng(97 + i * 13);
       // The postcard clears the box first. Then each product gets its own
       // launch beat, so objects do not bunch together over the opening.
-      return { t0: 0.84 + i * 0.02, dur: 0.033, arc: 75 + R() * 30,
+      return { t0: 0.69 + i * 0.045, dur: 0.033, arc: 75 + R() * 30,
         sx: (R() - 0.5) * 1.2, sy: (R() - 0.5) * 1.6, sz: (R() - 0.5) * 0.7,
         rx: (R() - 0.5) * 0.16, ry: (R() - 0.5) * 0.36, rz: (R() - 0.5) * 0.14, jx: R() - 0.5, jy: R() - 0.5, ph: R() * 6 };
     }
@@ -2644,15 +2605,6 @@
     const elastic = (x) => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(2, -9 * x) * Math.cos(x * Math.PI * 2.6);
 
     let prog = null, lastNow = 0;
-    const stickerStart = new THREE.Vector3(), stickerPullPoint = new THREE.Vector3();
-    const stickerWaypoint = new THREE.Vector3(), stickerDirection = new THREE.Vector3();
-    const stickerCenter = new THREE.Vector3(), stickerExitPoint = new THREE.Vector3();
-    const stickerCenterRay = new THREE.Vector3(0,0,.5), stickerRight = new THREE.Vector3();
-    const stickerSideQ = new THREE.Quaternion(), stickerFrontQ = new THREE.Quaternion(), stickerBackQ = new THREE.Quaternion();
-    const stickerSideLocalQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(0,Math.PI/2,0));
-    const stickerFlipLocalQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI);
-    const stickerRollQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-Math.PI/2);
-    const stickerAim = new THREE.Object3D();
     function render(now, snap) {
       // progress tracks the window where the sticky frame is pinned
       const st = stage.getBoundingClientRect();
@@ -2670,14 +2622,6 @@
       lastNow = now;
       const G = prog, t = now / 1000;
       const o = DROP ? clamp((G - DROP) / (1 - DROP)) : G;   // progress of the unboxing itself
-      const stickerShake = reduce ? 0 : smooth(0.07,0.09,o) * (1-smooth(0.14,0.17,o));
-      const stickerPull = smooth(0.12,0.20,o);
-      const stickerEscape = smooth(0.20,0.28,o);
-      const stickerTravel = smooth(0.28,0.38,o);
-      const stickerFlip = smooth(0.36,0.52,o);
-      const stickerExit = smooth(0.68,0.83,o);
-      const stickerFade = 1-smooth(0.80,0.86,o);
-      const stickerGlimmerStart = smooth(0.48,0.53,o);
 
       // 0. home page: the box comes down out of the sky under its hot air balloon
       let dropCam = 1;
@@ -2713,11 +2657,6 @@
         sticky.style.setProperty("--intro", (1 - smooth(0.005, 0.05, G)).toFixed(3));
         sticky.classList.toggle("intro-gone", G > 0.045);
       }
-
-      // Turn the carton just enough to show its side label while the cover peels.
-      // It eases back toward the front as the product reveal begins.
-      const stickerView = smooth(0.015, 0.08, o) * (1 - smooth(0.68, 0.78, o));
-      if (o > 0.015) carton.rotation.y = (reduce ? -0.3 : -0.42) * stickerView;
 
       // 1. the cutter comes in and slits the tape
       const cutIn = smooth(0.08, 0.13, o), cut = smooth(0.13, 0.25, o), cutOut = smooth(0.25, 0.3, o);
@@ -2816,9 +2755,9 @@
       // 5. The Savannah postcard comes out as soon as the tissue parts. It
       // clears the rim first, turns toward the viewer, then lifts out of the
       // product area before the goods begin their staggered reveal.
-      const cardFly = clamp((o - 0.72) / 0.05);
-      const cardExit = smooth(0.78, 0.84, o);
-      card.visible = o >= 0.72 && o < 0.84;
+      const cardFly = clamp((o - 0.52) / 0.07);
+      const cardExit = smooth(0.62, 0.68, o);
+      card.visible = o >= 0.52 && o < 0.68;
       const cardStartY = RIM + CH * 0.55 + 8;
       const cardParkY = RIM + CH * 0.55 + 220;
       const cardExitY = aspect < 0.8 ? 820 : cardParkY + 90;
@@ -2839,7 +2778,7 @@
       // governed by the scroll reveal rather than rotating under the cursor.
       glare.material.uniforms.uAmt.value += ((tilt.hot ? 0.32 : 0) - glare.material.uniforms.uAmt.value) * 0.12;
       glare.material.uniforms.uPos.value.set(tilt.gx, tilt.gy);
-      const phase = o >= 0.84 && o < 1 ? "items" : o >= 0.10 && o < 0.72 ? "reveal" : o >= 0.06 && o < 0.10 ? "ask" : "none";
+      const phase = o >= 0.64 && o < 1 ? "items" : o >= 0.52 && o < 0.64 ? "reveal" : o >= 0.46 && o < 0.52 ? "ask" : "none";
       if (stage.dataset.phase !== phase) stage.dataset.phase = phase;
       sticky.classList.toggle("is-started", G > 0.03);
 
@@ -2874,41 +2813,6 @@
       const slide = view.max * smooth(0.04, 0.09, G) * (1 - smooth(0.88, 0.93, o)) * (1 - smooth(0.5, 0.56, o) * (1 - smooth(0.8, 0.87, o)));
       if (slide > 0.5) cam.setViewOffset(view.w, view.h, -slide, 0, view.w, view.h);
       else if (cam.view && cam.view.enabled) cam.clearViewOffset();
-
-      // The month-number face peels off the side, travels to the center of the
-      // current camera view, then flips to the city name and holds for a beat.
-      carton.updateMatrixWorld(true);
-      stickerStart.set(W/2 + stickerDepth/2 + .8,H*.62,0); carton.localToWorld(stickerStart);
-      stickerPullPoint.set(W/2 + stickerRadius + 30,H*.62,0); carton.localToWorld(stickerPullPoint);
-      stickerWaypoint.set(W/2 + stickerRadius + 30,H + stickerRadius + 40,D/2 + stickerRadius + 30);
-      carton.localToWorld(stickerWaypoint);
-      carton.getWorldQuaternion(stickerSideQ).multiply(stickerSideLocalQ);
-      cam.updateMatrixWorld(true);
-      stickerCenterRay.set(0,0,.5).unproject(cam);
-      stickerDirection.copy(stickerCenterRay).sub(cam.position).normalize();
-      const safeY = carton.position.y + H + stickerRadius + 28;
-      const centerDistance = stickerDirection.y < -.05
-        ? Math.max(500,(safeY-cam.position.y)/stickerDirection.y) : 1050;
-      stickerCenter.copy(cam.position).addScaledVector(stickerDirection,centerDistance);
-      stickerRight.setFromMatrixColumn(cam.matrixWorld,0).normalize();
-      const halfViewWidth = Math.tan(cam.fov*Math.PI/360)*centerDistance*cam.aspect;
-      stickerExitPoint.copy(stickerCenter).addScaledVector(stickerRight,-(halfViewWidth+stickerRadius*1.6));
-      stickerAim.position.copy(stickerCenter); stickerAim.lookAt(cam.position);
-      stickerFrontQ.copy(stickerAim.quaternion).multiply(stickerRollQ);
-      stickerBackQ.copy(stickerFrontQ).multiply(stickerFlipLocalQ);
-      stickerGroup.position.copy(stickerStart).lerp(stickerPullPoint,stickerPull);
-      stickerGroup.position.y += Math.sin(stickerPull*Math.PI)*10;
-      stickerGroup.position.lerp(stickerWaypoint,stickerEscape);
-      stickerGroup.position.y += Math.sin(stickerEscape*Math.PI)*24;
-      stickerGroup.position.lerp(stickerCenter,stickerTravel);
-      stickerGroup.position.y += Math.sin(stickerTravel*Math.PI)*24 + Math.sin(t*105)*5*stickerShake;
-      stickerGroup.position.lerp(stickerExitPoint,stickerExit);
-      stickerGroup.quaternion.copy(stickerSideQ).slerp(stickerFrontQ,stickerTravel).slerp(stickerBackQ,stickerFlip);
-      stickerGroup.rotateZ(Math.sin(t*105)*.04*stickerShake);
-      stickerGroup.scale.setScalar(stickerFade);
-      stickerGroup.visible = stickerFade > .01;
-      stickerGlimmerMat.uniforms.uProgress.value = lerp(-.1,1.1,stickerGlimmerStart);
-      stickerGlimmerMat.uniforms.uStrength.value = (reduce?0:.78)*stickerGlimmerStart*(1-smooth(.62,.69,o));
 
       // hover: only while the goods are up
       hot = null;

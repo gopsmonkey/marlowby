@@ -170,6 +170,58 @@
     });
   });
 
+  /* ---------- Plans: one live box preview, switched from the size rail ---------- */
+  const planSelector = document.querySelector("[data-plan-selector]");
+  if (planSelector) {
+    const tabs = [...planSelector.querySelectorAll("[data-plan-choice]")];
+    const panels = [...planSelector.querySelectorAll(".plan[role='tabpanel']")];
+    const showPlan = (key, focus = false) => {
+      const tab = tabs.find((item) => item.dataset.planChoice === key);
+      const panel = panels.find((item) => item.id === key);
+      if (!tab || !panel) return;
+      tabs.forEach((item) => {
+        const active = item === tab;
+        item.classList.toggle("is-selected", active);
+        item.setAttribute("aria-selected", String(active));
+        item.tabIndex = active ? 0 : -1;
+      });
+      panels.forEach((item) => {
+        const active = item === panel;
+        item.hidden = !active;
+        item.classList.toggle("is-current", active);
+      });
+      if (focus) tab.focus();
+    };
+    const requested = new URLSearchParams(location.search).get("plan");
+    showPlan(tabs.some((item) => item.dataset.planChoice === requested) ? requested : "neighborhood");
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", (event) => { event.preventDefault(); showPlan(tab.dataset.planChoice); });
+      tab.addEventListener("keydown", (event) => {
+        const step = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        const next = tabs[(i + step + tabs.length) % tabs.length];
+        showPlan(next.dataset.planChoice, true);
+      });
+    });
+  }
+
+  /* ---------- About: follow each part of the $49 box budget ---------- */
+  const split = document.querySelector(".split-tile");
+  if (split) {
+    const choices = [...split.querySelectorAll("[data-split-choice]")];
+    const segments = [...split.querySelectorAll("[data-split-segment]")];
+    const detail = split.querySelector("[data-split-detail]");
+    choices.forEach((choice, i) => choice.addEventListener("click", () => {
+      choices.forEach((item, j) => {
+        const active = i === j;
+        item.setAttribute("aria-pressed", String(active));
+        segments[j]?.classList.toggle("is-active", active);
+      });
+      if (detail) detail.textContent = choice.dataset.splitDescription;
+    }));
+  }
+
   /* ---------- Pricing: monthly / annual toggle ---------- */
   const billingBtns = document.querySelectorAll("[data-billing]");
   if (billingBtns.length) {
