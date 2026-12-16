@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H, json, math
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "192"  # bump to make browsers reload css/js
+VER = "194"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -1902,13 +1902,17 @@ page("search.html", "Search | Marlowby",
 TEAM_NAME = "Marlowby Web Design Team"   # team: replace with your team's registered name before submission
 TEAM = []   # team: fill in to show a roles table, e.g. [("Page layout", "Jane Doe"), ...]
 CC = "<em>Claude Code</em>, {v} version, Anthropic, {d}, claude.com/claude-code."
+def _mla_name(n):
+    """"Jennifer Morrow" -> "Morrow, Jennifer"; a username stays as it is."""
+    bits = n.split()
+    return f"{bits[1]}, {bits[0]}" if len(bits) == 2 and all(b[:1].isupper() for b in bits) else n
 def photo_license_url(license):
     bits = license.removeprefix("CC ").split()
     kind = "by-sa" if bits[:1] == ["BY-SA"] else "by"
     version = bits[-1]
     return f"https://creativecommons.org/licenses/{kind}/{version}/"
 WORKS = [
-  "Alf van Beem. “Boeing 747 KLM Cargo PH-CKA landing at Schiphol.” <em>Wikimedia Commons</em>, https://commons.wikimedia.org/wiki/File:Boeing_747_KLM_Cargo_PH-CKA_landing_at_Schiphol.JPG. CC0 1.0. Accessed 15 Dec. 2026.",
+  "van Beem, Alf. “Boeing 747 KLM Cargo PH-CKA landing at Schiphol.” <em>Wikimedia Commons</em>, https://commons.wikimedia.org/wiki/File:Boeing_747_KLM_Cargo_PH-CKA_landing_at_Schiphol.JPG. CC0 1.0. Accessed 15 Dec. 2026.",
   "Raysonho @ Open Grid Scheduler / Grid Engine. “FedExTruck.JPG.” <em>Wikimedia Commons</em>, https://commons.wikimedia.org/wiki/File:FedExTruck.JPG. CC0 1.0. Accessed 15 Dec. 2026.",
   # generative AI, in the BPA policy's format
   "“Improve the Marlowby site’s UI, accessibility and functionality to better match the competition prompt” prompt. " + CC.format(v="Claude Opus 5", d="7 Nov. 2026"),
@@ -1946,7 +1950,7 @@ WORKS = [
   "“10 Costly Secrets Subscription Box Companies Hide.” <em>Billshark</em>, www.billshark.com/blogs/10-dirty-secrets-subscription-boxes-dont-want-you-to-know. Accessed 25 Nov. 2026.",
   "<em>Universal Yums</em>, www.universalyums.com. Accessed 14 Nov. 2026.",
   # photographs
-  *[f'<span id="photo-{k}">{author}. “{title}.” <em>Wikimedia Commons</em>, <a href="{url}">{url}</a>. Licensed under <a href="{photo_license_url(license)}">{license}</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span>' for k, (title, author, license, url, path) in CITY_PHOTO_META.items()],
+  *[f'<span id="photo-{k}">{_mla_name(author)}. “{title}.” <em>Wikimedia Commons</em>, <a href="{url}">{url}</a>. Licensed under <a href="{photo_license_url(license)}">{license}</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span>' for k, (title, author, license, url, path) in CITY_PHOTO_META.items()],
   # typefaces and code libraries
   "Assis, Leandro, et al. <em>Gabarito</em>. Naipe Foundry, SIL Open Font License, Google Fonts, fonts.google.com/specimen/Gabarito. Accessed 14 Dec. 2026.",
   "Colophon Foundry. <em>DM Mono</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/DM+Mono. Accessed 7 Nov. 2026.",
@@ -1978,17 +1982,72 @@ def _sort_key(entry):
     t = _wre.sub(r"^10\b", "ten", t)          # numbers sort as if spelled out
     return t.lower()
 
+_URL = _wre.compile(r"(https?://[^\s<]+|\b(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|ai|dev|co|org|xyz|io)(?:/[^\s<,;]*)?)", _wre.I)
+def _linkify(entry):
+    """Bare web addresses become links; links, titles and tags are left alone."""
+    def link(m):
+        u, tail = m.group(0), ""
+        while u and u[-1] in ".)":
+            tail, u = u[-1] + tail, u[:-1]
+        href = u if u.startswith("http") else "https://" + u
+        return f'<a href="{href}" rel="noopener">{u}</a>{tail}'
+    parts = _wre.split(r"(<a\b.*?</a>|<em>.*?</em>|<[^>]+>)", entry)   # a title in italics stays a title
+    return "".join(p if p.startswith("<") else _URL.sub(link, p) for p in parts)
+
+_MON = {m: i for i, m in enumerate("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(), 1)}
+def _ai_date(entry):
+    m = _wre.search(r"prompt\..*?(\d{1,2}) (\w{3})\w*\.? (\d{4})", entry)
+    return (int(m.group(3)), _MON.get(m.group(2), 0), int(m.group(1))) if m else (0, 0, 0)
+
+_is_ai = lambda e: "” prompt." in e
+_is_photo = lambda e: "<em>Wikimedia Commons</em>" in e
+_is_code = lambda e: any(k in e for k in ("SIL Open Font License", "MIT License", "GreenSock", "USA.json"))
+_ai = sorted([e for e in WORKS if _is_ai(e)], key=_ai_date)
+_photos = sorted([e for e in WORKS if _is_photo(e)], key=_sort_key)
+_code = sorted([e for e in WORKS if _is_code(e)], key=_sort_key)
+_research = sorted([e for e in WORKS if not (_is_ai(e) or _is_photo(e) or _is_code(e))], key=_sort_key)
 _self_sorted = sorted(SELF, key=_sort_key)
-_self_html = [f"{TEAM_NAME}. {_self_sorted[0]}"] + [f"---. {e}" for e in _self_sorted[1:]]
-_all = sorted([(TEAM_NAME.lower() + f" {i:02d}", e) for i, e in enumerate(_self_html)]
-              + [(_sort_key(e), e) for e in WORKS])
-works_html = "\n".join(f"          <li>{e}</li>" for _, e in _all)
+_self = [f"{TEAM_NAME}. {_self_sorted[0]}"] + [f"---. {e}" for e in _self_sorted[1:]]
+
+AI_NOTE = ("This event is AI Policy Level 2: generative AI may support the entry, with use disclosed and cited. "
+  "Claude, made by Anthropic, was used through Claude Code to audit the site against the rubric and the Style &amp; Reference Manual; "
+  "to write and edit HTML, CSS, JavaScript and the Python build script; to code the 3D scenes and illustrations; to research comparable "
+  "subscription-box websites; and to draft and edit copy. OpenAI Codex (GPT-6) was used on 14 December 2026 to refine the Cities page and "
+  "item imagery, review the supplied rubric, correct inaccurate interaction and accessibility claims, and document verification limits. "
+  "The team must reconcile these records with its complete AI history and submit the official AI Usage &amp; Documentation Form, "
+  "with the required disclosure from each team member.")
+WC_GROUPS = [
+  ("research", "Research and inspiration", "Sites and articles studied for design and market research. Nothing was copied from them.", _research, ""),
+  ("photos", "Photographs", "Photographs used on the site, resized or cropped for the web under their licences.", _photos, ""),
+  ("code", "Typefaces, code and data", "Fonts, libraries and data the site loads or was built from.", _code, ""),
+  ("ai", "Generative AI", "Each prompt in the BPA citation format, oldest first.", _ai, AI_NOTE),
+  ("self", "Self-created work", "Made by the team for this project. One author, so every entry after the first begins with three hyphens.", _self, ""),
+]
+
+def _wc_group(k, title, desc, entries, note):
+    items = "\n".join(f"          <li>{_linkify(e)}</li>" for e in entries)
+    note_html = f'\n        <div class="tile tile--cream wc-ai-note"><p>{note}</p></div>' if note else ""
+    count = f"{len(entries)} {'entry' if len(entries) == 1 else 'entries'}"
+    return f"""
+
+    <section class="section section--tight wc-group" id="wc-{k}" aria-labelledby="wc-{k}-title">
+      <div class="container" style="max-width:880px">
+        <header class="wc-head"><h2 id="wc-{k}-title">{title}</h2><p class="wc-count">{count}</p></header>
+        <p class="wc-desc">{desc}</p>{note_html}
+        <ol class="works-cited">
+{items}
+        </ol>
+      </div>
+    </section>"""
+
+_nav = "".join(f'<li><a href="#wc-{k}">{t} <span>{len(es)}</span></a></li>' for k, t, _d, es, _n in WC_GROUPS if es)
+_groups = "".join(_wc_group(*g) for g in WC_GROUPS if g[3])
 roles_html = ("" if not TEAM else
   '\n\n    <section class="section section--tight" aria-labelledby="roles-title">\n      <div class="container" style="max-width:880px">\n'
   '        <h2 id="roles-title">Team roles</h2>\n        <dl class="roles">'
   + "".join(f"<dt>{r}</dt><dd>{n}</dd>" for r, n in TEAM) + "</dl>\n      </div>\n    </section>")
 
-credits = f'''{page_head(("Works", "cited."), "Sources, tools, AI use and self-created work documented for the Marlowby website. Review these records against the full team history before submission.")}
+credits = page_head(("Works", "cited."), "Sources, tools, AI use and self-created work documented for the Marlowby website, in MLA format. Review these records against the full team history before submission.") + f"""
 
     <section class="section section--tight" aria-labelledby="note-title">
       <div class="container" style="max-width:880px">
@@ -1996,26 +2055,9 @@ credits = f'''{page_head(("Works", "cited."), "Sources, tools, AI use and self-c
           <h2 id="note-title" class="wc-note-h">About this site</h2>
           <p>Marlowby is a fictional company made for the BPA 365 Website Design and Development Team event, 2026&ndash;2027. Makers, products, test-box quotes and vote counts are illustrative. City photographs are credited below; the route map uses the cited state-boundary data. Other illustrations and 3D scenes were created for this project. Reference sites informed design research only; their text, images, code and branding were not copied.</p>
         </div>
+        <nav class="wc-nav" aria-label="Works cited sections"><ul>{_nav}</ul></nav>
       </div>
-    </section>
-
-    <section class="section section--tight" aria-labelledby="wc-title">
-      <div class="container" style="max-width:880px">
-        <h2 id="wc-title">Works Cited</h2>
-        <ol class="works-cited">
-{works_html}
-        </ol>
-      </div>
-    </section>
-
-    <section class="section section--tight" aria-labelledby="ai-title">
-      <div class="container" style="max-width:880px">
-        <div class="tile tile--cream">
-          <h2 id="ai-title" class="wc-note-h">Generative AI use</h2>
-          <p>This event is AI Policy Level 2: generative AI may support the entry, with use disclosed and cited. Claude, made by Anthropic, was used through Claude Code to audit the site against the rubric and the Style &amp; Reference Manual; to write and edit HTML, CSS, JavaScript and the Python build script; to code the 3D box-opening scene and the What&rsquo;s Inside illustrations; to research comparable subscription-box websites; and to draft and edit copy. OpenAI Codex (GPT-6) was used on 14 December 2026 to refine the Cities page and item imagery, review the supplied rubric, correct inaccurate interaction and accessibility claims, and document verification limits. These records are a project citation list; the team must reconcile them with its complete AI history and submit the official AI Usage &amp; Documentation Form, with the required disclosure from each team member.</p>
-        </div>
-      </div>
-    </section>{roles_html}'''
+    </section>{_groups}{roles_html}"""
 page("credits.html", "Works Cited | Marlowby",
      "Works cited in MLA format for the Marlowby website: research sources, typefaces, code libraries, self-created graphics and generative AI use.", credits,
      seo=crumbs(("Home", "index.html"), ("Works cited", "credits.html")))

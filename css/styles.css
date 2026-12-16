@@ -646,8 +646,23 @@ h1 em, h2 em {
 .gift-team { margin: var(--sp-4) 0 0; }
 
 /* ---------- Works Cited (MLA: hanging indent, double spaced) ---------- */
-.works-cited { list-style: none; margin: 20px 0 0; padding: 0; line-height: 2; }
-.works-cited li { padding-left: 2.2em; text-indent: -2.2em; margin: 0 0 .35em; overflow-wrap: anywhere; }
+/* grouped by kind; MLA order and a hanging indent inside each group */
+.wc-nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: var(--sp-5) 0 0; padding: 0; }
+.wc-nav a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface, #fff); color: var(--navy); font-weight: 600; font-size: .92rem; text-decoration: none; transition: border-color .2s ease, background-color .2s ease; }
+.wc-nav a:hover, .wc-nav a:focus-visible { border-color: var(--navy); background: var(--sky-soft); }
+.wc-nav a span { font: 500 .72rem/1 var(--mono); color: var(--muted); }
+.wc-group { scroll-margin-top: 96px; }
+.wc-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.wc-head h2 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); margin: 0; }
+.wc-count { margin: 0; font: 500 .75rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.wc-desc { margin: 8px 0 0; color: var(--muted); font-size: .95rem; }
+.wc-ai-note { margin-top: 18px; padding: 18px 22px; font-size: .95rem; line-height: 1.6; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--amber); }
+.wc-ai-note p { margin: 0; }
+.works-cited { list-style: none; margin: 18px 0 0; padding: 0; line-height: 1.65; border-top: 1px solid var(--line); }
+.works-cited li { padding: 14px 0 14px 2em; text-indent: -2em; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.works-cited em { font-style: italic; font-weight: inherit; font-synthesis: style; }   /* MLA: titles of containers in italics (no italic cut is shipped) */
+@media (max-width: 640px) { .works-cited li { padding-left: 1.25em; text-indent: -1.25em; } .wc-ai-note { padding: 16px 18px; } }
+.works-cited a { color: var(--blue-ink); text-decoration-thickness: .06em; text-underline-offset: .18em; }
 .wc-note-h { font-size: 1.5rem; margin-bottom: .5em; }
 .roles { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; margin: 16px 0 0; }
 .roles dt { font-weight: 600; }

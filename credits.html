@@ -31,7 +31,7 @@
   <link rel="preload" href="vendor/fonts/Gabarito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="vendor/fonts/InstrumentSans-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="vendor/fonts/fonts.css">
-  <link rel="stylesheet" href="css/styles.css?v=192">
+  <link rel="stylesheet" href="css/styles.css?v=194">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to main content</a>
@@ -67,7 +67,7 @@
     <section class="page-head">
       <div class="container grid12">
         <h1 data-lines><span class="line"><span>Works</span></span><span class="line"><span>cited.</span></span></h1>
-        <p class="lead" data-rise>Sources, tools, AI use and self-created work documented for the Marlowby website. Review these records against the full team history before submission.</p>
+        <p class="lead" data-rise>Sources, tools, AI use and self-created work documented for the Marlowby website, in MLA format. Review these records against the full team history before submission.</p>
       </div>
     </section>
 
@@ -77,87 +77,117 @@
           <h2 id="note-title" class="wc-note-h">About this site</h2>
           <p>Marlowby is a fictional company made for the BPA 365 Website Design and Development Team event, 2026&ndash;2027. Makers, products, test-box quotes and vote counts are illustrative. City photographs are credited below; the route map uses the cited state-boundary data. Other illustrations and 3D scenes were created for this project. Reference sites informed design research only; their text, images, code and branding were not copied.</p>
         </div>
+        <nav class="wc-nav" aria-label="Works cited sections"><ul><li><a href="#wc-research">Research and inspiration <span>16</span></a></li><li><a href="#wc-photos">Photographs <span>13</span></a></li><li><a href="#wc-code">Typefaces, code and data <span>8</span></a></li><li><a href="#wc-ai">Generative AI <span>16</span></a></li><li><a href="#wc-self">Self-created work <span>11</span></a></li></ul></nav>
       </div>
     </section>
 
-    <section class="section section--tight" aria-labelledby="wc-title">
+    <section class="section section--tight wc-group" id="wc-research" aria-labelledby="wc-research-title">
       <div class="container" style="max-width:880px">
-        <h2 id="wc-title">Works Cited</h2>
+        <header class="wc-head"><h2 id="wc-research-title">Research and inspiration</h2><p class="wc-count">16 entries</p></header>
+        <p class="wc-desc">Sites and articles studied for design and market research. Nothing was copied from them.</p>
         <ol class="works-cited">
-          <li>Alf van Beem. “Boeing 747 KLM Cargo PH-CKA landing at Schiphol.” <em>Wikimedia Commons</em>, https://commons.wikimedia.org/wiki/File:Boeing_747_KLM_Cargo_PH-CKA_landing_at_Schiphol.JPG. CC0 1.0. Accessed 15 Dec. 2026.</li>
-          <li>Apple. “Compare iPhone Models.” <em>Apple</em>, www.apple.com/iphone/compare/. Studied for product comparison layout only. Accessed 14 Dec. 2026.</li>
-          <li><span id="photo-lou">Aroun Kesavaraj. “Louisville Downtown.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Louisville_Downtown.jpg">https://commons.wikimedia.org/wiki/File:Louisville_Downtown.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
-          <li>Assis, Leandro, et al. <em>Gabarito</em>. Naipe Foundry, SIL Open Font License, Google Fonts, fonts.google.com/specimen/Gabarito. Accessed 14 Dec. 2026.</li>
-          <li><em>Atlas Coffee Club</em>. “Our Coffee.” atlascoffeeclub.com/pages/our-coffee. Studied for page structure and visual direction only. Accessed 14 Dec. 2026.</li>
-          <li>“Audit the site against the rubric, fix the box-contents inconsistency and build a plan selector” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 8 Dec. 2026, claude.com/claude-code.</li>
-          <li><em>Bella Kitchenware</em>, bellakitchenware.com. Accessed 7 Nov. 2026.</li>
-          <li><span id="photo-msp">Bobak Ha’Eri. “Minneapolis skyline.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:061707-MPLSskyline.jpg">https://commons.wikimedia.org/wiki/File:061707-MPLSskyline.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
-          <li><em>Bokksu</em>, www.bokksu.com. Accessed 25 Nov. 2026.</li>
-          <li>“Bring the Atlas Coffee Club’s editorial structure to the Cities page and refine the item renders to match the box photography” prompt. OpenAI Codex, GPT-6, OpenAI, 14 Dec. 2026, openai.com/codex.</li>
-          <li>“Build 3D models of the items in the box and show them in a curved, draggable card carousel” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 7 Dec. 2026, claude.com/claude-code.</li>
-          <li>“Build a maker directory and a live-reloading development server” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 9 Dec. 2026, claude.com/claude-code.</li>
-          <li>“Build the city discovery map and the interactive box opening from the site overhaul brief” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 9 Dec. 2026, claude.com/claude-code.</li>
-          <li>“Build the digital city field guide from the site overhaul brief” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 9 Dec. 2026, claude.com/claude-code.</li>
-          <li>Colophon Foundry. <em>DM Mono</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/DM+Mono. Accessed 7 Nov. 2026.</li>
-          <li>“Compare the site with the WSAP rubric, fix validation errors, and add site search, SEO and self-hosted fonts and libraries” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 14 Nov. 2026, claude.com/claude-code.</li>
-          <li>darkroom.engineering. <em>Lenis</em>. Version 1.1.13, MIT License, github.com/darkroomengineering/lenis. Accessed 7 Nov. 2026.</li>
-          <li><span id="photo-det">David Tansey. “Downtown Detroit.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Downtown_Detroit.jpg">https://commons.wikimedia.org/wiki/File:Downtown_Detroit.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
+          <li>Apple. “Compare iPhone Models.” <em>Apple</em>, <a href="https://www.apple.com/iphone/compare/" rel="noopener">www.apple.com/iphone/compare/</a>. Studied for product comparison layout only. Accessed 14 Dec. 2026.</li>
+          <li><em>Atlas Coffee Club</em>. “Our Coffee.” <a href="https://atlascoffeeclub.com/pages/our-coffee" rel="noopener">atlascoffeeclub.com/pages/our-coffee</a>. Studied for page structure and visual direction only. Accessed 14 Dec. 2026.</li>
+          <li><em>Bella Kitchenware</em>, <a href="https://bellakitchenware.com" rel="noopener">bellakitchenware.com</a>. Accessed 7 Nov. 2026.</li>
+          <li><em>Bokksu</em>, <a href="https://www.bokksu.com" rel="noopener">www.bokksu.com</a>. Accessed 25 Nov. 2026.</li>
+          <li><em>Designeer</em>. “Inspiration.” <a href="https://designeer.xyz/inspiration" rel="noopener">designeer.xyz/inspiration</a>. Reference link supplied for visual research; page unavailable during review, 15 Dec. 2026.</li>
+          <li><em>Explore Local Box</em>, <a href="https://www.explorelocalbox.com" rel="noopener">www.explorelocalbox.com</a>. Accessed 25 Nov. 2026.</li>
+          <li><em>Graza</em>, <a href="https://www.graza.co" rel="noopener">www.graza.co</a>. Accessed 7 Nov. 2026.</li>
+          <li>“Know the Good and Bad of Subscription Boxes Before Signing Up.” <em>The Penny Hoarder</em>, <a href="https://www.thepennyhoarder.com/save-money/good-and-bad-of-subscription-boxes/" rel="noopener">www.thepennyhoarder.com/save-money/good-and-bad-of-subscription-boxes/</a>. Accessed 25 Nov. 2026.</li>
+          <li><em>Mobbin</em>, <a href="https://mobbin.com" rel="noopener">mobbin.com</a>. Screenshots of the Hims, Graza, Oura and Seed websites. Accessed 7 Nov. 2026.</li>
+          <li><em>MotionSites</em>, <a href="https://motionsites.ai" rel="noopener">motionsites.ai</a>. Studied for scroll-animation ideas only. Accessed 6 Dec. 2026.</li>
+          <li><em>Olipop</em>, <a href="https://drinkolipop.com" rel="noopener">drinkolipop.com</a>. Accessed 7 Nov. 2026.</li>
+          <li><em>Omsom</em>, <a href="https://omsom.com" rel="noopener">omsom.com</a>. Accessed 7 Nov. 2026.</li>
+          <li><em>Oryzo</em>. “Oryzo AI.” Lusion, <a href="https://oryzo.ai" rel="noopener">oryzo.ai</a>. Studied for single-subject product storytelling and scroll-led motion. Accessed 15 Dec. 2026.</li>
+          <li>“10 Costly Secrets Subscription Box Companies Hide.” <em>Billshark</em>, <a href="https://www.billshark.com/blogs/10-dirty-secrets-subscription-boxes-dont-want-you-to-know" rel="noopener">www.billshark.com/blogs/10-dirty-secrets-subscription-boxes-dont-want-you-to-know</a>. Accessed 25 Nov. 2026.</li>
+          <li><em>Transitions.dev</em>, <a href="https://transitions.dev" rel="noopener">transitions.dev</a>. Interface transition timings and techniques. Accessed 6 Dec. 2026.</li>
+          <li><em>Universal Yums</em>, <a href="https://www.universalyums.com" rel="noopener">www.universalyums.com</a>. Accessed 14 Nov. 2026.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--tight wc-group" id="wc-photos" aria-labelledby="wc-photos-title">
+      <div class="container" style="max-width:880px">
+        <header class="wc-head"><h2 id="wc-photos-title">Photographs</h2><p class="wc-count">13 entries</p></header>
+        <p class="wc-desc">Photographs used on the site, resized or cropped for the web under their licences.</p>
+        <ol class="works-cited">
+          <li><span id="photo-lan">Carney, Randolph. “Lancaster Pennsylvania downtown.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Lancaster_Pennsylvania_downtown.jpg">https://commons.wikimedia.org/wiki/File:Lancaster_Pennsylvania_downtown.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
           <li><span id="photo-tuc">davidpinter. “Downtown Tucson.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Downtown_Tucson,_Arizona_16_-_panoramio.jpg">https://commons.wikimedia.org/wiki/File:Downtown_Tucson,_Arizona_16_-_panoramio.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
-          <li><em>Designeer</em>. “Inspiration.” designeer.xyz/inspiration. Reference link supplied for visual research; page unavailable during review, 15 Dec. 2026.</li>
-          <li>“Execute everything needed to take the site above and beyond the rubric” prompt. <em>Claude Code</em>, Claude Opus 5.5 version, Anthropic, 26 Nov. 2026, claude.com/claude-code.</li>
-          <li><em>Explore Local Box</em>, www.explorelocalbox.com. Accessed 25 Nov. 2026.</li>
-          <li>“Find sites similar to Marlowby, take their best ideas and fix their worst habits where Marlowby has them” prompt. <em>Claude Code</em>, Claude Opus 5.5 version, Anthropic, 25 Nov. 2026, claude.com/claude-code.</li>
-          <li>Fuenzalida, Rodrigo, and Jordan Egstad. <em>Instrument Sans</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Instrument+Sans. Accessed 14 Dec. 2026.</li>
-          <li>Fuenzalida, Rodrigo, and Jordan Egstad. <em>Instrument Serif</em>. SIL Open Font License, Google Fonts, fonts.google.com/specimen/Instrument+Serif. Accessed 7 Nov. 2026.</li>
-          <li><em>Graza</em>, www.graza.co. Accessed 7 Nov. 2026.</li>
-          <li>GreenSock. <em>GSAP and ScrollTrigger</em>. Version 3.12.5, GreenSock Standard License, gsap.com. Accessed 7 Nov. 2026.</li>
-          <li>“Improve the Marlowby site’s UI, accessibility and functionality to better match the competition prompt” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 7 Nov. 2026, claude.com/claude-code.</li>
-          <li><span id="photo-sav">Jennifer Morrow. “Forsyth Park Fountain.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Forsyth_Park_Fountain_(4351048298).jpg">https://commons.wikimedia.org/wiki/File:Forsyth_Park_Fountain_(4351048298).jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
-          <li><span id="photo-boi">Jyoni Shuler. “Boise, Idaho.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Boise,_Idaho.jpg">https://commons.wikimedia.org/wiki/File:Boise,_Idaho.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
-          <li>“Know the Good and Bad of Subscription Boxes Before Signing Up.” <em>The Penny Hoarder</em>, www.thepennyhoarder.com/save-money/good-and-bad-of-subscription-boxes/. Accessed 25 Nov. 2026.</li>
-          <li>“Make a rotating circle that highlights one maker at a time, with the city’s skyline and name in the middle” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 9 Dec. 2026, claude.com/claude-code.</li>
-          <li>“Make the box open and show the month’s city skyline popping out, with boxes falling from the skyline” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 15 Nov. 2026, claude.com/claude-code.</li>
+          <li><span id="photo-msp">Ha’Eri, Bobak. “Minneapolis skyline.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:061707-MPLSskyline.jpg">https://commons.wikimedia.org/wiki/File:061707-MPLSskyline.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
+          <li><span id="photo-lou">Kesavaraj, Aroun. “Louisville Downtown.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Louisville_Downtown.jpg">https://commons.wikimedia.org/wiki/File:Louisville_Downtown.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
           <li><span id="photo-sf">MARELBU. “Santa Fe, New Mexico.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Santa_Fe,_New_Mexico,_USA_-_panoramio_(1).jpg">https://commons.wikimedia.org/wiki/File:Santa_Fe,_New_Mexico,_USA_-_panoramio_(1).jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
+          <li><span id="photo-ash">mdl70. “Downtown Asheville.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Downtown_Asheville.jpg">https://commons.wikimedia.org/wiki/File:Downtown_Asheville.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
+          <li><span id="photo-sav">Morrow, Jennifer. “Forsyth Park Fountain.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Forsyth_Park_Fountain_(4351048298).jpg">https://commons.wikimedia.org/wiki/File:Forsyth_Park_Fountain_(4351048298).jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
+          <li>Raysonho @ Open Grid Scheduler / Grid Engine. “FedExTruck.JPG.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:FedExTruck.JPG" rel="noopener">https://commons.wikimedia.org/wiki/File:FedExTruck.JPG</a>. CC0 1.0. Accessed 15 Dec. 2026.</li>
+          <li><span id="photo-pme">RussellStone. “Portland Harbor.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Portland_Harbor.jpg">https://commons.wikimedia.org/wiki/File:Portland_Harbor.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
+          <li><span id="photo-boi">Shuler, Jyoni. “Boise, Idaho.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Boise,_Idaho.jpg">https://commons.wikimedia.org/wiki/File:Boise,_Idaho.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
+          <li><span id="photo-det">Tansey, David. “Downtown Detroit.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Downtown_Detroit.jpg">https://commons.wikimedia.org/wiki/File:Downtown_Detroit.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
+          <li><span id="photo-hdr">Travisthurston. “Hood River, Oregon.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:HoodRiverOregon.jpg">https://commons.wikimedia.org/wiki/File:HoodRiverOregon.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
+          <li>van Beem, Alf. “Boeing 747 KLM Cargo PH-CKA landing at Schiphol.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Boeing_747_KLM_Cargo_PH-CKA_landing_at_Schiphol.JPG" rel="noopener">https://commons.wikimedia.org/wiki/File:Boeing_747_KLM_Cargo_PH-CKA_landing_at_Schiphol.JPG</a>. CC0 1.0. Accessed 15 Dec. 2026.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--tight wc-group" id="wc-code" aria-labelledby="wc-code-title">
+      <div class="container" style="max-width:880px">
+        <header class="wc-head"><h2 id="wc-code-title">Typefaces, code and data</h2><p class="wc-count">8 entries</p></header>
+        <p class="wc-desc">Fonts, libraries and data the site loads or was built from.</p>
+        <ol class="works-cited">
+          <li>Assis, Leandro, et al. <em>Gabarito</em>. Naipe Foundry, SIL Open Font License, Google Fonts, <a href="https://fonts.google.com/specimen/Gabarito" rel="noopener">fonts.google.com/specimen/Gabarito</a>. Accessed 14 Dec. 2026.</li>
+          <li>Colophon Foundry. <em>DM Mono</em>. SIL Open Font License, Google Fonts, <a href="https://fonts.google.com/specimen/DM+Mono" rel="noopener">fonts.google.com/specimen/DM+Mono</a>. Accessed 7 Nov. 2026.</li>
+          <li>darkroom.engineering. <em>Lenis</em>. Version 1.1.13, MIT License, <a href="https://github.com/darkroomengineering/lenis" rel="noopener">github.com/darkroomengineering/lenis</a>. Accessed 7 Nov. 2026.</li>
+          <li>Fuenzalida, Rodrigo, and Jordan Egstad. <em>Instrument Sans</em>. SIL Open Font License, Google Fonts, <a href="https://fonts.google.com/specimen/Instrument+Sans" rel="noopener">fonts.google.com/specimen/Instrument+Sans</a>. Accessed 14 Dec. 2026.</li>
+          <li>Fuenzalida, Rodrigo, and Jordan Egstad. <em>Instrument Serif</em>. SIL Open Font License, Google Fonts, <a href="https://fonts.google.com/specimen/Instrument+Serif" rel="noopener">fonts.google.com/specimen/Instrument+Serif</a>. Accessed 7 Nov. 2026.</li>
+          <li>GreenSock. <em>GSAP and ScrollTrigger</em>. Version 3.12.5, GreenSock Standard License, <a href="https://gsap.com" rel="noopener">gsap.com</a>. Accessed 7 Nov. 2026.</li>
+          <li>three.js authors. <em>three.js</em>. Release r128, MIT License, <a href="https://threejs.org" rel="noopener">threejs.org</a>. Accessed 7 Nov. 2026.</li>
+          <li>“USA.json.” <em>AndrewKis/datasets</em>, <a href="https://github.com/AndrewKis/datasets/blob/main/USA.json" rel="noopener">github.com/AndrewKis/datasets/blob/main/USA.json</a>. U.S. state boundary GeoJSON supplied by Apache ECharts Examples under the Apache License 2.0; simplified for this map. Accessed 15 Dec. 2026.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--tight wc-group" id="wc-ai" aria-labelledby="wc-ai-title">
+      <div class="container" style="max-width:880px">
+        <header class="wc-head"><h2 id="wc-ai-title">Generative AI</h2><p class="wc-count">16 entries</p></header>
+        <p class="wc-desc">Each prompt in the BPA citation format, oldest first.</p>
+        <div class="tile tile--cream wc-ai-note"><p>This event is AI Policy Level 2: generative AI may support the entry, with use disclosed and cited. Claude, made by Anthropic, was used through Claude Code to audit the site against the rubric and the Style &amp; Reference Manual; to write and edit HTML, CSS, JavaScript and the Python build script; to code the 3D scenes and illustrations; to research comparable subscription-box websites; and to draft and edit copy. OpenAI Codex (GPT-6) was used on 14 December 2026 to refine the Cities page and item imagery, review the supplied rubric, correct inaccurate interaction and accessibility claims, and document verification limits. The team must reconcile these records with its complete AI history and submit the official AI Usage &amp; Documentation Form, with the required disclosure from each team member.</p></div>
+        <ol class="works-cited">
+          <li>“Improve the Marlowby site’s UI, accessibility and functionality to better match the competition prompt” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 7 Nov. 2026, <a href="https://claude.com/claude-code" rel="noopener">claude.com/claude-code</a>.</li>
+          <li>“Compare the site with the WSAP rubric, fix validation errors, and add site search, SEO and self-hosted fonts and libraries” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 14 Nov. 2026, <a href="https://claude.com/claude-code" rel="noopener">claude.com/claude-code</a>.</li>
+          <li>“Make the box open and show the month’s city skyline popping out, with boxes falling from the skyline” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 15 Nov. 2026, <a href="https://claude.com/claude-code" rel="noopener">claude.com/claude-code</a>.</li>
+          <li>“Find sites similar to Marlowby, take their best ideas and fix their worst habits where Marlowby has them” prompt. <em>Claude Code</em>, Claude Opus 5.5 version, Anthropic, 25 Nov. 2026, <a href="https://claude.com/claude-code" rel="noopener">claude.com/claude-code</a>.</li>
+          <li>“Rate the site against the official rubric, fix what is lacking and find ways to exceed it” prompt. <em>Claude Code</em>, Claude Opus 5.5 version, Anthropic, 25 Nov. 2026, <a href="https://claude.com/claude-code" rel="noopener">claude.com/claude-code</a>.</li>
+          <li>“Execute everything needed to take the site above and beyond the rubric” prompt. <em>Claude Code</em>, Claude Opus 5.5 version, Anthropic, 26 Nov. 2026, <a href="https://claude.com/claude-code" rel="noopener">claude.com/claude-code</a>.</li>
+          <li>“Use the <a href="https://transitions.dev" rel="noopener">transitions.dev</a> library, rebuild the scroll animation as one continuous first-person unboxing, and make the box and products look realistic” prompt. <em>Claude Code</em>, Claude Opus 5.5 version, Anthropic, 6 Dec. 2026, <a href="https://claude.com/claude-code" rel="noopener">claude.com/claude-code</a>.</li>
+          <li>“Build 3D models of the items in the box and show them in a curved, draggable card carousel” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 7 Dec. 2026, <a href="https://claude.com/claude-code" rel="noopener">claude.com/claude-code</a>.</li>
+          <li>“Audit the site against the rubric, fix the box-contents inconsistency and build a plan selector” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 8 Dec. 2026, <a href="https://claude.com/claude-code" rel="noopener">claude.com/claude-code</a>.</li>
+          <li>“Build a maker directory and a live-reloading development server” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 9 Dec. 2026, <a href="https://claude.com/claude-code" rel="noopener">claude.com/claude-code</a>.</li>
+          <li>“Make a rotating circle that highlights one maker at a time, with the city’s skyline and name in the middle” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 9 Dec. 2026, <a href="https://claude.com/claude-code" rel="noopener">claude.com/claude-code</a>.</li>
+          <li>“Build the city discovery map and the interactive box opening from the site overhaul brief” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 9 Dec. 2026, <a href="https://claude.com/claude-code" rel="noopener">claude.com/claude-code</a>.</li>
+          <li>“Build the digital city field guide from the site overhaul brief” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 9 Dec. 2026, <a href="https://claude.com/claude-code" rel="noopener">claude.com/claude-code</a>.</li>
+          <li>“Open a card on each thing in the box, make the top layer a real map of Savannah, use the realistic box everywhere and model the rest of the goods” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 9 Dec. 2026, <a href="https://claude.com/claude-code" rel="noopener">claude.com/claude-code</a>.</li>
+          <li>“Bring the Atlas Coffee Club’s editorial structure to the Cities page and refine the item renders to match the box photography” prompt. OpenAI Codex, GPT-6, OpenAI, 14 Dec. 2026, <a href="https://openai.com/codex" rel="noopener">openai.com/codex</a>.</li>
+          <li>“Review the attached rubric against the entire Marlowby site, fix inaccurate interaction and accessibility claims, and document verification limits” prompt. OpenAI Codex, GPT-6, OpenAI, 14 Dec. 2026, <a href="https://openai.com/codex" rel="noopener">openai.com/codex</a>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section section--tight wc-group" id="wc-self" aria-labelledby="wc-self-title">
+      <div class="container" style="max-width:880px">
+        <header class="wc-head"><h2 id="wc-self-title">Self-created work</h2><p class="wc-count">11 entries</p></header>
+        <p class="wc-desc">Made by the team for this project. One author, so every entry after the first begins with three hyphens.</p>
+        <ol class="works-cited">
           <li>Marlowby Web Design Team. “Box No. 01 Item Renders.” Self-created 3D models of the twelve Savannah goods, modelled procedurally in three.js inside <em>js/scene.js</em> and rendered by <em>tools/render-shots.sh</em>, with AI assistance as cited. These are the same models the unboxing scene opens, so the plan selector and the box show one object. 9 Dec. 2026.</li>
           <li>---. “Box Photographs, Shelf Room and Falling-Box Hero.” Self-created 3D graphics, coded with three.js and rendered to WebP files at build time, with AI assistance as cited. 2026.</li>
           <li>---. “Box-Opening Scene with the Savannah Skyline.” Self-created 3D animation, coded with three.js, with AI assistance as cited. 15 Nov. 2026.</li>
           <li>---. “City Skylines of the 2027 Route.” Self-created 3D models of eleven city skylines from their public landmarks, coded with three.js, with AI assistance as cited. 26 Nov. 2026.</li>
           <li>---. “Map of the 2027 Route.” Self-created SVG map using state polygons from the cited USA.json dataset and city coordinates, projected with Albers equal-area. 2026.</li>
           <li>---. “Marlowby Logo.” Self-created digital design, redrawn as SVG. 2026.</li>
-          <li>---. <em>Marlowby</em>. Self-created website: page layout, written content, navigation and code, with AI assistance as cited. 2026, gopsmonkey.github.io/marlowby.</li>
+          <li>---. <em>Marlowby</em>. Self-created website: page layout, written content, navigation and code, with AI assistance as cited. 2026, <a href="https://gopsmonkey.github.io/marlowby" rel="noopener">gopsmonkey.github.io/marlowby</a>.</li>
           <li>---. “Savannah Box Item Illustrations, Second Set.” Self-created SVG illustrations of seven further Savannah goods, with AI assistance as cited. 8 Dec. 2026.</li>
           <li>---. “Social Sharing Card.” Self-created digital image. 25 Nov. 2026.</li>
           <li>---. “Unboxing Scene: Balloon Drop, Products and Toaster.” Self-created 3D animation and product models, coded with three.js, with AI assistance as cited. 6 Dec. 2026.</li>
           <li>---. “What’s Inside Illustrations.” Self-created SVG illustrations, with AI assistance as cited. 15 Nov. 2026.</li>
-          <li><span id="photo-ash">mdl70. “Downtown Asheville.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Downtown_Asheville.jpg">https://commons.wikimedia.org/wiki/File:Downtown_Asheville.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by-sa/2.0/">CC BY-SA 2.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
-          <li><em>Mobbin</em>, mobbin.com. Screenshots of the Hims, Graza, Oura and Seed websites. Accessed 7 Nov. 2026.</li>
-          <li><em>MotionSites</em>, motionsites.ai. Studied for scroll-animation ideas only. Accessed 6 Dec. 2026.</li>
-          <li><em>Olipop</em>, drinkolipop.com. Accessed 7 Nov. 2026.</li>
-          <li><em>Omsom</em>, omsom.com. Accessed 7 Nov. 2026.</li>
-          <li>“Open a card on each thing in the box, make the top layer a real map of Savannah, use the realistic box everywhere and model the rest of the goods” prompt. <em>Claude Code</em>, Claude Opus 5 version, Anthropic, 9 Dec. 2026, claude.com/claude-code.</li>
-          <li><em>Oryzo</em>. “Oryzo AI.” Lusion, oryzo.ai. Studied for single-subject product storytelling and scroll-led motion. Accessed 15 Dec. 2026.</li>
-          <li><span id="photo-lan">Randolph Carney. “Lancaster Pennsylvania downtown.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Lancaster_Pennsylvania_downtown.jpg">https://commons.wikimedia.org/wiki/File:Lancaster_Pennsylvania_downtown.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
-          <li>“Rate the site against the official rubric, fix what is lacking and find ways to exceed it” prompt. <em>Claude Code</em>, Claude Opus 5.5 version, Anthropic, 25 Nov. 2026, claude.com/claude-code.</li>
-          <li>Raysonho @ Open Grid Scheduler / Grid Engine. “FedExTruck.JPG.” <em>Wikimedia Commons</em>, https://commons.wikimedia.org/wiki/File:FedExTruck.JPG. CC0 1.0. Accessed 15 Dec. 2026.</li>
-          <li>“Review the attached rubric against the entire Marlowby site, fix inaccurate interaction and accessibility claims, and document verification limits” prompt. OpenAI Codex, GPT-6, OpenAI, 14 Dec. 2026, openai.com/codex.</li>
-          <li><span id="photo-pme">RussellStone. “Portland Harbor.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:Portland_Harbor.jpg">https://commons.wikimedia.org/wiki/File:Portland_Harbor.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
-          <li>“10 Costly Secrets Subscription Box Companies Hide.” <em>Billshark</em>, www.billshark.com/blogs/10-dirty-secrets-subscription-boxes-dont-want-you-to-know. Accessed 25 Nov. 2026.</li>
-          <li>three.js authors. <em>three.js</em>. Release r128, MIT License, threejs.org. Accessed 7 Nov. 2026.</li>
-          <li><em>Transitions.dev</em>, transitions.dev. Interface transition timings and techniques. Accessed 6 Dec. 2026.</li>
-          <li><span id="photo-hdr">Travisthurston. “Hood River, Oregon.” <em>Wikimedia Commons</em>, <a href="https://commons.wikimedia.org/wiki/File:HoodRiverOregon.jpg">https://commons.wikimedia.org/wiki/File:HoodRiverOregon.jpg</a>. Licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; resized or cropped for web display. Accessed 14 Dec. 2026.</span></li>
-          <li><em>Universal Yums</em>, www.universalyums.com. Accessed 14 Nov. 2026.</li>
-          <li>“USA.json.” <em>AndrewKis/datasets</em>, github.com/AndrewKis/datasets/blob/main/USA.json. U.S. state boundary GeoJSON supplied by Apache ECharts Examples under the Apache License 2.0; simplified for this map. Accessed 15 Dec. 2026.</li>
-          <li>“Use the transitions.dev library, rebuild the scroll animation as one continuous first-person unboxing, and make the box and products look realistic” prompt. <em>Claude Code</em>, Claude Opus 5.5 version, Anthropic, 6 Dec. 2026, claude.com/claude-code.</li>
         </ol>
-      </div>
-    </section>
-
-    <section class="section section--tight" aria-labelledby="ai-title">
-      <div class="container" style="max-width:880px">
-        <div class="tile tile--cream">
-          <h2 id="ai-title" class="wc-note-h">Generative AI use</h2>
-          <p>This event is AI Policy Level 2: generative AI may support the entry, with use disclosed and cited. Claude, made by Anthropic, was used through Claude Code to audit the site against the rubric and the Style &amp; Reference Manual; to write and edit HTML, CSS, JavaScript and the Python build script; to code the 3D box-opening scene and the What&rsquo;s Inside illustrations; to research comparable subscription-box websites; and to draft and edit copy. OpenAI Codex (GPT-6) was used on 14 December 2026 to refine the Cities page and item imagery, review the supplied rubric, correct inaccurate interaction and accessibility claims, and document verification limits. These records are a project citation list; the team must reconcile them with its complete AI history and submit the official AI Usage &amp; Documentation Form, with the required disclosure from each team member.</p>
-        </div>
       </div>
     </section>
   </main>
@@ -207,7 +237,7 @@
   <script src="vendor/js/gsap.min.js"></script>
   <script src="vendor/js/ScrollTrigger.min.js"></script>
   <script src="vendor/js/lenis.min.js"></script>
-  <script src="js/main.js?v=192"></script>
-  <script src="js/motion.js?v=192"></script>
+  <script src="js/main.js?v=194"></script>
+  <script src="js/motion.js?v=194"></script>
 </body>
 </html>
