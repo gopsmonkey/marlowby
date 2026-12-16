@@ -528,8 +528,6 @@ h1 em, h2 em { font-style: normal; color: var(--blue); }
 =======
 /* Secondary palette values stay flat; the palette is for meaning, not texture. */
 :root {
-  --serif: "Gabarito", system-ui, sans-serif;
-  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
   --g-navy: #14234f;
   --g-blue: #3f6fd1;
   --g-amber: #fcead6;
