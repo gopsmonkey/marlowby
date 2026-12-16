@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H, json, math
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "183"  # bump to make browsers reload css/js
+VER = "184"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -949,15 +949,26 @@ page("index.html", "Marlowby | A new U.S. city in a box, every month",
         "description": "Marlowby ships a monthly box of local products from a different U.S. city, bought at fair prices from independent businesses."}]}))
 
 # ================================================================== HOW IT WORKS
+HIW_PLANE = '''<svg viewBox="0 0 160 72" aria-hidden="true"><path d="M69 29 43 5 Q40 3 35 5 L48 29 M69 43 43 67 Q40 69 35 67 L48 43 M29 29 14 17 Q11 15 8 17 L17 30 M29 43 14 55 Q11 57 8 55 L17 42"/><path d="M10 34 C19 29 34 27 52 27 H123 Q133 27 141 32 L154 34 L154 38 L141 40 Q133 45 123 45 H52 C34 45 19 43 10 38Z"/><path d="M130 32h7m-11 0h-3m-4 0h-3m-4 0h-3m-4 0h-3m-4 0h-3"/></svg>'''
+HIW_TRUCK = _route_truck(0).replace('class="route-truck"', 'class="hiw-truck"')
+
+def hiw_transport():
+    return f'''<div class="hiw-transport" role="img" aria-label="A delivery vehicle carries the box to the city">
+      <div class="hiw-track" aria-hidden="true"></div>
+      <div class="hiw-vehicle hiw-vehicle--plane">{HIW_PLANE}</div>
+      <div class="hiw-vehicle hiw-vehicle--truck">{HIW_TRUCK}</div>
+      <div class="hiw-vehicle hiw-vehicle--parcel"><span></span></div>
+    </div>'''
+
 hiw = f'''{page_head(("A city, packed", "into a box."), "From choosing a size to meeting the makers.")}
 
     <section class="section section--tight" aria-label="How it works">
       <div class="container tile tile--sky hiw-flow-card">
       <div class="cards cards--4" data-rise-group>
-        <div class="tile tile--sky"><div class="step-img">{shot("neighborhood", "")}</div><span class="num">1</span><h3>Pick a size</h3><p>Choose 4–5, 7–9, or 10–12 goods. Save 15% yearly.</p></div>
-        <div class="tile tile--cream"><div class="step-img">{skyline_img("sav", "The Savannah skyline, drawn for Marlowby")}</div><span class="num">2</span><h3>We go to the city</h3><p>Each box comes from independent city shops, bakers, and makers.</p></div>
-        <div class="tile tile--amber"><div class="step-img">{shot("grandtour-b", "")}</div><span class="num">3</span><h3>It ships on the 1st</h3><p>Free shipping in the lower 48, with tracking.</p></div>
-        <div class="tile tile--navy"><div class="step-img">{item_img("guide", "The Savannah field guide")}</div><span class="num">4</span><h3>Open it up</h3><p>Taste, use, and read about the city.</p></div>
+        <div class="tile tile--sky"><div class="hiw-art hiw-art--sizes" role="img" aria-label="Three box sizes, from Postcard to Grand Tour"><div class="hiw-size-box hiw-size-box--small"><i></i><b>POSTCARD</b></div><div class="hiw-size-box hiw-size-box--mid"><i></i><b>NEIGHBORHOOD</b></div><div class="hiw-size-box hiw-size-box--large"><i></i><b>GRAND TOUR</b></div></div><span class="num">1</span><h3>Pick a size</h3><p>Choose 4–5, 7–9, or 10–12 goods.</p></div>
+        <div class="tile tile--cream"><div class="hiw-art hiw-art--route">{hiw_transport()}</div><span class="num">2</span><h3>We go to the city</h3><p>We visit makers and buy directly from them.</p></div>
+        <div class="tile tile--amber"><div class="hiw-art hiw-art--ship"><div class="hiw-calendar" aria-hidden="true"><div class="hiw-cal-head">JAN</div><div class="hiw-cal-stack"><span>31</span><strong>01</strong></div></div>{hiw_transport()}</div><span class="num">3</span><h3>It ships on the 1st</h3><p>Tracking arrives when your box leaves.</p></div>
+        <div class="tile tile--navy"><div class="hiw-art hiw-art--open" role="img" aria-label="A Marlowby box opening"><div class="hiw-open-box"><i class="hiw-flap hiw-flap--back"></i><i class="hiw-flap hiw-flap--left"></i><i class="hiw-flap hiw-flap--right"></i><i class="hiw-flap hiw-flap--front"></i><i class="hiw-box-body"></i></div></div><span class="num">4</span><h3>Open it up</h3><p>A box opens. The city is yours to explore.</p></div>
       </div>
       </div>
     </section>
@@ -1022,9 +1033,11 @@ page("how-it-works.html", "How It Works | Marlowby",
 def plan_card(name, price, desc, shot_name, goods, featured=False):
     flag = '<span class="plan-flag">Most picked</span>' if featured else ""
     slug = name.replace(" ", "%20")
+    tier = name.lower().replace(" ", "-")
+    swatch = {"postcard": "#F7B731", "neighborhood": "#769878", "grand-tour": "#C46150"}[tier]
     return f'''          <article class="plan{" plan--pick" if featured else ""}" id="{shot_name}" data-monthly="{price}">
             {flag}
-            <div class="plan-img">{shot(shot_name, "", loading="eager")}</div>
+            <div class="plan-img plan-img--{tier}"><img data-shot="{shot_name}" src="img/shots/{shot_name}.webp" alt="" width="960" height="800" loading="eager" decoding="async"><span class="plan-box-sticker" style="--tier-sticker:{swatch}" aria-hidden="true">{name}</span></div>
             <h2>The {name}</h2>
             <p class="plan-desc">{desc}</p>
             <div class="plan-stats">
@@ -1228,8 +1241,9 @@ def route_arcs():
     return f'<g class="arcs" fill="none" aria-hidden="true">{"".join(out)}</g>'
 
 def big_map():
-    svg = us_map()
-    return svg.replace('<!--ROUTE-->', route_arcs())
+    # City pins already show the route order; omit the crossing arcs that
+    # compete with the pin numbers and real state boundaries.
+    return us_map()
 
 sav = CITIES[0]
 detail_imgs = "".join(city_photo_figure(c, i != 0) for i, c in enumerate(CITIES))
@@ -1365,7 +1379,7 @@ about = f'''    <section class="a-hero">
     <section class="section" aria-labelledby="journey-title">
       <div class="container">
         <h2 id="journey-title" data-lines>{lines("How we got here")}</h2>
-        <ol class="journey" data-rise-group>{journey}</ol>
+        <ol class="journey">{journey}</ol>
       </div>
     </section>
 
