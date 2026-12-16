@@ -29,7 +29,7 @@ The site was audited frame by frame (desktop 1256×833 and mobile 375×812) agai
 | The step card covered the box | One focal point; text never covers it | On wide screens the scene slides right while a card is up, and re-centres for the spread and the reveal (`cam.setViewOffset`) |
 | Spread items ran off the right edge (field guide cut in half) | Frame the subject | Spread narrowed (720/800 instead of 860/960), and the scene is centred while items are out |
 | The final "Savannah, Georgia" heading sat under the fixed nav | Nav clearance | Reveal caption top padding raised to 88–130 px |
-| The back flap said "Made by six local shops" while the box holds five | Numbers agree (AI-look checklist) | Now "Made by local shops." |
+| The back flap said "Made by six local shops" while the box holds five | Numbers agree | Now "Made by local shops." |
 | Mobile: the spread was washed out by fog and the labels collided | Zero visible defects | Fog distance scales with the camera distance, and mobile labels show only the item name |
 
 ## Site-wide
@@ -58,4 +58,4 @@ The site was audited frame by frame (desktop 1256×833 and mobile 375×812) agai
   page, for example Makers or About.
 - **Typeface count** (four families) is above the research's "one display plus one body" ideal. It is kept
   for now because the roles are strict and come from the logo (see `css/type.css`).
-- Run the checklist in `avoiding-the-ai-look.md` on the Makers, FAQ, Join and field-guide pages.
+- Run the craft checklist in `craft-details.md` on the Makers, FAQ, Join and field-guide pages.

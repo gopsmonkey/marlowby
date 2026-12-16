@@ -13,9 +13,9 @@ screens. Novice readers do better with shorter lines.
 trust.
 - [Reber, Schwarz & Winkielman 2004](https://pages.ucsd.edu/~pwinkielman/reber-schwarz-winkielman-beauty-PSPR-2004.pdf)
 
-**Few typefaces, used consistently.** The AI-look guides list "one default face, default spacing" as a tell.
-The fix they give is one display face with character plus one readable body face, with tuned line-height and
-tracking. ([see avoiding-the-ai-look.md](avoiding-the-ai-look.md))
+**Few typefaces, used consistently.** Design guides list "one default face, default spacing" as a sign of a
+template. The fix they give is one display face with character plus one readable body face, with tuned
+line-height and tracking.
 
 ## Rules for Marlowby
 

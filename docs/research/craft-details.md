@@ -1,9 +1,9 @@
-# Craft details, the second layer of tells, and accessibility as craft
+# Craft details and accessibility as craft
 
-`avoiding-the-ai-look.md` already covers the first, obvious layer of "AI-generated" tells: purple
-gradients, default palettes, untuned default fonts, symmetric three-card layouts, uniform radius/shadow,
-generic copy, stock imagery, uniform fades, decorative icons, and missing empty/error states. This file
-covers what's left once a site has already fixed all of that — the finer-grained detail work that separates
+The obvious layer of generic design is purple gradients, default palettes, untuned default fonts,
+symmetric three-card layouts, uniform radius/shadow, generic copy, stock imagery, uniform fades,
+decorative icons, and missing empty/error states. This file covers what's left once a site has already
+fixed all of that — the finer-grained detail work that separates
 "competent and specific" from "actually crafted," and the accessibility criteria that tend to correlate with
 real polish rather than checkbox compliance.
 
@@ -82,27 +82,24 @@ contrast and spacing alone.
   cited among frontend developers, opinion rather than research, but internally consistent and specific
   enough to be checkable.
 
-## 2. The second-layer "generated site" tell list
+## 2. The second-layer checklist
 
-`avoiding-the-ai-look.md` covers the tells visible from across the room: gradients, default fonts, uniform
-cards, generic copy. Once those are fixed, a second layer of tells shows up on closer inspection — the ones
+The problems visible from across the room are gradients, default fonts, uniform cards and generic copy.
+Once those are fixed, a second layer of problems shows up on closer inspection — the ones
 that survive a surface-level cleanup because they live in the execution, not the composition:
 
-| Second-layer tell | What it looks like | The fix |
+| Second-layer problem | What it looks like | The fix |
 | --- | --- | --- |
 | Metadata nobody finished | Default or missing `<title>`, meta description, alt text, favicon | Write real metadata for every page; this is boring, unglamorous work and it's exactly the part that gets skipped |
 | Em dash density in copy | Several em dashes per paragraph, no other dash type, no commas doing the same job | Vary sentence structure; use a comma or period where a human editor would, not a dash as a default connector |
 | Hedge words, no commitment | "may help," "could improve," emoji as bullet markers | State claims directly, with a real number or fact backing each one |
-| Proof-free claims | No real screenshots, no named people, no verifiable specifics | Every claim should be checkable against something real on the page (see the "cover the logo" test already in `avoiding-the-ai-look.md`) |
-| Code that's never been looked at twice | Accessibility and performance issues concentrated in auto-generated sections, inconsistent spacing units, unused CSS | Treat generated code as a first draft, not a final one — read every file before shipping it |
+| Proof-free claims | No real screenshots, no named people, no verifiable specifics | Every claim should be checkable against something real on the page |
+| Code that's never been looked at twice | Accessibility and performance issues concentrated in auto-generated sections, inconsistent spacing units, unused CSS | Treat every first pass as a draft, not a final one — read every file before shipping it |
 | Plastic imagery | Product or people photography that is slightly too smooth, too symmetrical, too evenly lit | Use real photography of the real product at a real angle, with real, uneven lighting |
 | Uniform confidence everywhere | Every section asserts with the same weight; nothing admits a tradeoff or a limit | Real products have real constraints; naming one (shipping window, box size, a specific sourcing limit) reads as more credible than claiming no limits exist |
 
-- [Utsubo: The "Built with AI" Tell — 12 Signals That Drop Trust (2026)](https://www.utsubo.com/blog/built-with-ai-trust-signals-2026) —
-  practitioner/marketing-agency blog post, opinion, but it lines up with the same underlying idea as the
-  research on prototypicality already cited in `avoiding-the-ai-look.md`: familiar structure is fine, but
-  anything that signals *no decision was made* reads as synthetic. Treat this table as a checklist, not
-  proof, same caveat as the first-layer tells.
+- The research on prototypicality says familiar structure is fine, but anything that signals *no decision
+  was made* reads as careless. Treat this table as a checklist, not proof.
 
 ## 3. Accessibility as craft
 

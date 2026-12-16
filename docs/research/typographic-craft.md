@@ -38,17 +38,15 @@ the model (or the person copying a template) picks two faces that *look* nice in
 whether their x-heights or baselines agree at the sizes the page actually uses.
 - Same source as above (connary.com/pairing).
 
-**Why most AI-built sites either use one default face or pair badly.** A single model trained to predict the
-most likely next token in a design brief gravitates toward the statistically safest choice: one widely-used
-grotesque sans (Inter and its lookalikes are the most common example, already named as a tell in
-`avoiding-the-ai-look.md`) for everything, because that avoids the pairing decision altogether. When a build
+**Why most template-built sites either use one default face or pair badly.** A template gravitates toward
+the statistically safest choice: one widely-used grotesque sans (Inter and its lookalikes are the most
+common example) for everything, because that avoids the pairing decision altogether. When a build
 does reach for two faces, it often picks them from a "trending pairs" list without checking x-height or
 baseline agreement, because the check requires actually looking at both faces set at real sizes side by side,
-which is a design step, not a generation step. The result is either monotony (one face, no hierarchy signal
+which is a design step, not a default. The result is either monotony (one face, no hierarchy signal
 beyond size and weight) or a mismatch that reads as slightly wrong without most viewers being able to say why.
-- This paragraph is my own synthesis connecting the font-pairing guidance above to the documented AI-tell
-  pattern in `avoiding-the-ai-look.md` ("Inter or another default face, untuned" / the Tailwind-indigo
-  argument already cited there). It is reasoning from verified sources, not itself a new citation.
+- This paragraph is my own synthesis connecting the font-pairing guidance above to the common
+  "Inter or another default face, untuned" pattern. It is reasoning from verified sources, not itself a new citation.
 
 **How many families a site needs.** Practitioner guidance converges on two to three: one for headlines and
 display, one for running text, and optionally a third reserved for a narrow functional role (captions, code,

@@ -210,7 +210,7 @@ A few concrete places it shows up on a typical marketing page:
 - A button's label rarely looks centered when it is mathematically centered, especially with an icon on one
   side; the icon's visual weight needs the text nudged slightly to compensate.
 
-**Why "every padding is 24px" reads as machine-made:** a single fixed number, applied everywhere regardless
+**Why "every padding is 24px" reads as careless:** a single fixed number, applied everywhere regardless
 of what is inside the box, guarantees these optical mismatches never get corrected, because nobody ever looks
 again once the number is set. It also removes the one signal (relative spacing) that a hierarchy needs to
 work at all: if the padding around a hero headline and the padding around a footnote are both exactly 24px,

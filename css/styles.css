@@ -510,10 +510,8 @@ fieldset { border: 0; margin: 0 0 16px; padding: 0; }
 
 /* Accent phrase in headings */
 /* The accent phrase inside a heading. This was an italic serif word with a
-   gradient fill. Both halves of that are named tells: a short italic serif
-   accent dropped into a sans headline (ai-tells-2026.md b3, where the sources
-   name this exact face as "placeholder elegance") and gradient-filled headline
-   text (b2). The emphasis now comes from colour inside one family, which is
+   gradient fill. Both read as stock: a short italic serif accent dropped into
+   a sans headline, and gradient-filled headline text. The emphasis now comes from colour inside one family, which is
    what typographic-craft.md recommends when you are not committing to a real
    second face. Blue clears 3:1 against the page at heading sizes. */
 h1 em, h2 em { font-style: normal; color: var(--blue); }
