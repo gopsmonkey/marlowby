@@ -526,12 +526,10 @@
       const base = PRICES[plan];
       const state = d.get("state");
       const ship = state === "AK" || state === "HI" ? AWAY_FEE : 0;
-      const interests = d.getAll("interests");
       const rows = [
         ["Plan", `The ${plan}`],
         ["Ship to", `${escapeHTML(d.get("name"))}, ${escapeHTML(d.get("city"))}, ${escapeHTML(state)}`],
         ["Shipping", ship ? `${money(ship)} per box (Alaska and Hawaii)` : "Free"],
-        ["Interests", interests.length ? interests.map(escapeHTML).join(", ") : "Surprise me!"],
       ];
       let totalLabel, total, renews, terms;
 

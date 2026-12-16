@@ -45,10 +45,8 @@
 .md-img img[hidden] { display: none; }
 .md-img .md-city-photo[hidden] { display: none; }
 @media (max-width: 900px) { .map-layout .map-card, .map-layout .map-detail { grid-column: 1 / -1; } }
-.us-map .arcs path { opacity: 0; transition: opacity .3s ease; }
-.us-map .arcs path.is-on { opacity: .8; animation: arc-draw .7s cubic-bezier(.22, 1, .36, 1) both; }
-@keyframes arc-draw { from { stroke-dasharray: 0 400; } to { stroke-dasharray: 3 7; } }
-@media (prefers-reduced-motion: reduce) { .us-map .arcs path.is-on { animation: none; } }
+.us-map .arcs path { opacity: .35; transition: opacity .24s ease, stroke .24s ease, stroke-width .24s ease; }
+.us-map .arcs path.is-on { opacity: .95; animation: none; }
 
 /* ---------- Cities: calendar list ---------- */
 .cal-head { display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; align-items: end; margin-bottom: 28px; }
@@ -247,14 +245,15 @@
 .city-route-page .c-now h2 { margin: 0; font-size: clamp(1.65rem, 2.7vw, 2.2rem); }
 .city-route-page .c-now .chips--dark li { background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--navy); }
 
-.city-route-page .c-journey { padding: clamp(60px, 7vw, 92px) 0; background: linear-gradient(155deg, #263f7d 0%, #14234f 44%, #101b3c 100%); color: #fff; }
+.city-route-page .c-journey { position: relative; isolation: isolate; padding: clamp(60px, 7vw, 92px) 0 116px; background: linear-gradient(155deg, #263f7d 0%, #14234f 44%, #101b3c 100%); color: #fff; }
+.city-route-page .c-journey::after { content: ""; position: absolute; z-index: 2; inset: auto 0 0; height: 76px; pointer-events: none; background: linear-gradient(180deg, transparent, var(--bg)); }
 .c-journey-head { max-width: 760px; margin: 0 auto 28px; text-align: center; }
 .c-journey-head h2 { margin: 0 0 10px; font-size: clamp(2.2rem, 4vw, 3.5rem); color: #fff; }
 .c-journey-head > p:last-child { margin: 0; color: #e4edfb; }
-.c-route-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 16px; margin: 0 0 8px; scrollbar-width: thin; scrollbar-color: #7282ad transparent; }
-.c-route-tab { flex: 0 0 114px; display: flex; flex-direction: column; justify-content: center; gap: 3px; min-height: 68px; padding: 12px; border: 1px solid rgba(255,255,255,.44); border-radius: 12px; background: transparent; color: #fff; text-align: left; font: inherit; text-decoration: none; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.c-route-tabs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; padding: 4px 2px 20px; margin: 0 0 8px; }
+.c-route-tab { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 3px; min-height: 68px; padding: 8px; border: 1px solid rgba(255,255,255,.44); border-radius: 10px; background: transparent; color: #fff; text-align: left; font: inherit; text-decoration: none; cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
 .c-route-tab span { color: #d5def0; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
-.c-route-tab strong { font-size: .95rem; font-weight: 650; white-space: nowrap; }
+.c-route-tab strong { overflow: hidden; font-size: .77rem; font-weight: 650; white-space: nowrap; text-overflow: ellipsis; }
 .c-route-tab:hover { border-color: var(--amber); }
 .c-route-tab.is-active { background: var(--amber); border-color: var(--amber); color: var(--navy); }
 .c-route-tab.is-active span { color: #5b4518; }
@@ -286,6 +285,7 @@
 .c-promises-grid p { max-width: 30ch; margin: 0; color: #4e5875; font-size: .94rem; }
 
 .city-route-page .c-route-map { padding-bottom: 24px; }
+.map-section-title { margin: 0 0 14px; font-size: clamp(1.2rem, 2vw, 1.55rem); letter-spacing: -.02em; }
 .c-section-head { max-width: 700px; margin: 0 auto 28px; text-align: center; }
 .c-section-head h2 { margin: 0 0 8px; }
 .c-section-head > p:last-child { margin: 0 auto; color: var(--muted); }
@@ -312,8 +312,8 @@
   .city-route-page .c-hero::after { background: linear-gradient(180deg, rgba(20,35,79,.9), rgba(20,35,79,.67)); }
   .city-route-page .c-hero-photo { object-position: 56% center; }
   .city-route-page .c-hero-copy h1 { font-size: clamp(2.8rem, 13vw, 4.1rem); }
-  .city-route-page .c-journey { padding: 54px 0; }
-  .c-route-tabs { margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+  .city-route-page .c-journey { padding: 54px 0 104px; }
+  .c-route-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .c-journey-card { grid-template-columns: 1fr; }
   .c-journey-copy { min-height: 340px; }
   .c-journey-card .md-img { grid-row: 1; min-height: 250px; max-height: 340px; }
@@ -324,6 +324,7 @@
   .city-route-page .cal-mo { font-size: 1.6rem; }
 }
 @media (max-width: 420px) {
+  .c-route-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .c-promises-grid { grid-template-columns: 1fr; }
   .city-route-page .cal-row { grid-template-columns: 54px minmax(0,1fr); }
   .city-route-page .cal-img { display: none; }
@@ -390,18 +391,17 @@
   .fg-makers { padding-top: 12px; }
 }
 
-/* The route map on a narrow screen.
-   The pins scale with the SVG and land around 13px there, under the 24px
-   minimum target size, and the city labels become unreadable. Rather than
-   shrink the information, the map stops being a control: the month-by-month
-   calendar directly below already lists every stop as a full-size link. */
+/* The selector above stays usable on small screens, where tiny map pins
+   would be hard to operate reliably. */
 .map-hint-narrow { display: none; }
 @media (max-width: 640px) {
   .map-hint-wide { display: none; }
   .map-hint-narrow { display: inline; }
   .us-map .pin { pointer-events: none; }
-  .us-map text { display: none; }
+  .us-map .pin-number { font-size: 8px; }
 }
+
+@media (max-width: 1100px) and (min-width: 701px) { .c-route-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 
 .city-open-countdown { display: grid; gap: 4px; width: 100%; margin: 8px 0 18px; padding: 14px 16px; border: 1px solid #D6E1F2; border-radius: 14px; background: #EEF4FD; }
 .city-open-countdown > span { color: var(--muted); font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
