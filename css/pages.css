@@ -97,21 +97,34 @@
 /* ---------- About: journey with a dotted route ---------- */
 .journey { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; position: relative; }
 .journey::before {
-  content: ""; position: absolute; left: 12px; right: 12px; top: 15px; height: 0;
-  border-top: 3px dotted var(--blue); opacity: .5;
+  content: ""; position: absolute; left: 12px; right: 12px; top: 15px; height: 3px;
+  border-radius: 2px; background: linear-gradient(90deg, #3f6fd1, #8da9db 70%, #f7b731);
+  transform: scaleX(1); transform-origin: left center; opacity: .78;
 }
-.journey li { position: relative; }
+.journey li { position: relative; opacity: 1; }
 .j-pin { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--bg); position: relative; z-index: 1; margin-bottom: 18px; }
 .j-pin svg { width: 22px; height: 28px; color: var(--navy); }
 .journey li:last-child .j-pin svg { color: var(--amber); }
 .j-when { font-weight: 700; color: var(--blue-ink); font-size: .9rem; margin-bottom: 6px; }
 .journey h3 { font-size: 1.45rem; }
 .journey li > p:last-child { color: var(--muted); }
+@supports (animation-timeline: view()) {
+  .journey::before { transform:scaleX(0); animation: journey-route linear both; animation-timeline: view(); animation-range: entry 5% cover 55%; }
+  .journey li { animation: journey-stop linear both; animation-timeline: view(); animation-range: entry 8% cover 36%; }
+  .journey li:nth-child(2) { animation-range: entry 12% cover 42%; }
+  .journey li:nth-child(3) { animation-range: entry 16% cover 48%; }
+  .journey li:nth-child(4) { animation-range: entry 20% cover 54%; }
+}
+@keyframes journey-route { to { transform: scaleX(1); } }
+@keyframes journey-stop { from { opacity:.48; translate:0 12px; } to { opacity:1; translate:0 0; } }
 @media (max-width: 860px) {
   .journey { grid-template-columns: 1fr; gap: 26px; padding-left: 48px; }
-  .journey::before { left: 15px; right: auto; top: 8px; bottom: 8px; height: auto; border-top: 0; border-left: 3px dotted var(--blue); }
+  .journey::before { left: 15px; right: auto; top: 8px; bottom: 8px; width: 3px; height: auto; transform: scaleY(1); transform-origin: top center; }
   .j-pin { position: absolute; left: -48px; top: -4px; margin: 0; }
 }
+@media (max-width: 860px) { @keyframes journey-route { to { transform: scaleY(1); } } }
+@supports (animation-timeline: view()) { @media (max-width: 860px) { .journey::before { transform:scaleY(0); } } }
+@media (prefers-reduced-motion: reduce) { .journey::before,.journey li { animation:none!important; transform:none; opacity:1; translate:none; } }
 
 /* ---------- About: where the money goes ---------- */
 .split-tile { padding: clamp(24px, 4vw, 56px); }

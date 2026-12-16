@@ -1,6 +1,10 @@
 /* Marlowby — shared site scripts (no libraries, works without a server) */
 (function () {
   document.documentElement.classList.remove("no-js");
+  // Pick one delivery illustration for this page visit; both How It Works
+  // scenes use the same choice, and the page does not cycle through a set.
+  const transitModes = ["plane", "truck", "parcel"];
+  document.documentElement.dataset.transport = transitModes[Math.floor(Math.random() * transitModes.length)];
 
   // Offline cache (sw.js). Skipped when the files are opened straight from disk.
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

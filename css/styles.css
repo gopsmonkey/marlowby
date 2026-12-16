@@ -263,7 +263,7 @@ a.tile:hover { transform: translateY(-4px); }
 .us-map .pin-hit { fill: transparent; pointer-events: all; }
 .us-map .pin .dot-ring { fill: #fff; stroke: #52647e; stroke-width: 1.5; transition: r .2s, stroke-width .2s; }
 .us-map .pin .dot { stroke: #fff; stroke-width: 1.5; transition: transform .2s; transform-box: fill-box; transform-origin: center; }
-.us-map .pin-number { fill: #fff; font: 600 7px/1 var(--mono); pointer-events: none; }
+.us-map .pin-number { fill: #fff; font: 700 7px/1 var(--body); font-variant-numeric: lining-nums; pointer-events: none; }
 .us-map .pin.active .dot { fill: #f7b731 !important; }
 .us-map .pin.active .pin-number { fill: #14234f; }
 .us-map .pin:hover .dot, .us-map .pin.active .dot, .us-map .pin:focus-visible .dot { transform: scale(1.18); }
