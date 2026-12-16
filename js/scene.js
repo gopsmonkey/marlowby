@@ -2420,8 +2420,11 @@
       el.className = "ol-label";
       el.tabIndex = -1;                       // only reachable once it is actually up
       el.setAttribute("aria-haspopup", "dialog");
+      el.setAttribute("aria-label", `Read about ${it.name}${it.maker ? ` by ${it.maker}` : ""}`);
       el.style.setProperty("--d", `${h.userData.i * 40}ms`);
-      el.innerHTML = `<span class="ol-cat"><i>${String(h.userData.i + 1).padStart(2, "0")}</i>${it.cat}</span><b>${it.name}</b><span class="ol-mk">${it.maker}</span>`;
+      const name = document.createElement("b");
+      name.textContent = it.name;
+      el.append(name);
       labelsEl.appendChild(el);
       return el;
     });
@@ -2566,7 +2569,7 @@
         colWidths[col] = Math.max(colWidths[col], h.userData.vw);
         rowHeights[row] = Math.max(rowHeights[row], h.userData.vh);
       });
-      const gapX = aspect >= 1.25 ? 280 : 260, gapY = 250;
+      const gapX = aspect >= 1.25 ? 300 : 280, gapY = 420;
       const layoutWidth = colWidths.reduce((sum, width) => sum + width, 0) + gapX * Math.max(0, cols - 1);
       layoutHeight = rowHeights.reduce((sum, height) => sum + height, 0) + gapY * Math.max(0, rows - 1);
       const colCenters = [], rowCenters = [];
@@ -2578,9 +2581,9 @@
         const row = Math.floor(i / cols), col = i % cols, u = h.userData;
         return V(colCenters[col] - u.center.x, rowCenters[row] - u.center.y, -u.center.z);
       });
-      finalLook.set(0, layoutBottom + layoutHeight / 2, 0);
+      finalLook.set(0, layoutBottom + layoutHeight / 2 - 80, 0);
       const tan = Math.tan(cam.fov * Math.PI / 360);
-      const fitHeight = layoutHeight / (2 * tan * 0.68);
+      const fitHeight = (layoutHeight + 280) / (2 * tan * 0.68);
       const fitWidth = layoutWidth / (2 * tan * aspect * 0.68);
       const distance = Math.max(1750, fitHeight, fitWidth) + 280;
       PATH[9][1].set(0, finalLook.y + 100, distance);
@@ -2779,7 +2782,7 @@
       card.quaternion.multiply(qTilt);
       glare.material.uniforms.uAmt.value += ((tilt.hot ? 0.32 : 0) - glare.material.uniforms.uAmt.value) * 0.12;
       glare.material.uniforms.uPos.value.set(tilt.gx, tilt.gy);
-      const phase = o >= 0.52 && o < 0.68 ? "reveal" : o >= 0.46 && o < 0.52 ? "ask" : "none";
+      const phase = o >= 0.64 && o < 1 ? "items" : o >= 0.52 && o < 0.64 ? "reveal" : o >= 0.46 && o < 0.52 ? "ask" : "none";
       if (stage.dataset.phase !== phase) stage.dataset.phase = phase;
       sticky.classList.toggle("is-started", G > 0.03);
 
@@ -2845,12 +2848,14 @@
       goods.forEach((h, i) => {
         const el = labels[i];
         if (!el) return;
-        const on = h.userData.up > 0.92;
+        const on = h.userData.up > 0.985;
         el.classList.toggle("is-on", on);
         el.classList.toggle("is-hot", hot === h);
         el.tabIndex = on ? 0 : -1;
         if (!on && !el.classList.contains("was-on")) return;
-        tmp.copy(h.position).add(h.userData.center); tmp.y -= h.userData.vh * 0.5 * h.scale.y + 34;
+        // Anchor labels to their final layout slots. Following each tossed object
+        // made the names bunch together while the camera was still moving.
+        tmp.copy(layoutSpots[i]).add(h.userData.center); tmp.y -= h.userData.vh * 0.5 + 155;
         carton.localToWorld(tmp); tmp.project(cam);
         // the coaster's tag would sit under the candle's, so it hangs off to the side
         const lx = tmp.x * W2 + W2, ly = -tmp.y * H2 + H2;
