@@ -14,6 +14,12 @@
 > AI citations in MLA format are under [Generative AI](#generative-ai) in the works cited below.
 
 > [!IMPORTANT]
+> ### 🖊️ BPA Release Forms
+> Every individual in the project signs a BPA Release Form for this event. The completed forms are in [`release-forms/`](release-forms/):
+>
+> - **[Sathwik Gopu — BPA Release Form (PDF)](release-forms/Sathwik_Gopu_BPA_Release_Form.pdf)**
+
+> [!IMPORTANT]
 > ### 📚 [Works cited](#works-cited)
 > Sources, self-created assets, AI reference renders for 3D product models, and project documentation prompts are documented in MLA format **[below](#works-cited)** and on the live site's **[Works cited page](https://gopsmonkey.github.io/marlowby/credits.html)**.
 
