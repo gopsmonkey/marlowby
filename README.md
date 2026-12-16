@@ -4,12 +4,9 @@
 
 > [!IMPORTANT]
 > ### 📝 AI Usage & Documentation Forms
-> This event is **BPA AI Policy Level 2**. Our generative AI use is documented across four AI Usage & Documentation Forms in [`ai-usage-forms/`](ai-usage-forms/), split by the kind of work:
+> This event is **BPA AI Policy Level 2**. Each team member's AI Usage & Documentation Form is in [`ai-usage-forms/`](ai-usage-forms/):
 >
-> - **[Form 1 — Technical: 3D, Blender models, opening animations (PDF)](ai-usage-forms/AI_Usage_Form_1_Technical_3D_Blender_Animation.pdf)**
-> - **[Form 2 — Technical: code, SEO, accessibility (PDF)](ai-usage-forms/AI_Usage_Form_2_Technical_Code_SEO_Accessibility.pdf)**
-> - **[Form 3 — Content: research and site copy (PDF)](ai-usage-forms/AI_Usage_Form_3_Content_Research_Copy.pdf)**
-> - **[Form 4 — Content: writing and citations (PDF)](ai-usage-forms/AI_Usage_Form_4_Content_Writing_Citations.pdf)**
+> - **[Sathwik Gopu — AI Usage and Documentation Form (PDF)](ai-usage-forms/Sathwik_Gopu_AI_Usage_and_Documentation_Form.pdf)**
 > - **[Sujan Sankar Muthu Kumar — AI Usage and Documentation Form (PDF)](ai-usage-forms/Sujan_Sankar_Muthu_Kumar_AI_Usage_and_Documentation_Form.pdf)**
 >
 > AI citations in MLA format are under [Generative AI](#generative-ai) in the works cited below.
