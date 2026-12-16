@@ -17,6 +17,8 @@
 > ### 🖊️ BPA Release Forms
 > Every individual in the project signs a BPA Release Form for this event. The completed forms are in [`release-forms/`](release-forms/):
 >
+> - **[Prajin Kannan Babu Sangitha — BPA Release Form (PDF)](release-forms/Prajin_Kannan_Babu_Sangitha_BPA_Release_Form.pdf)**
+> - **[Prithu Misra — BPA Release Form (PDF)](release-forms/Prithu_Misra_BPA_Release_Form.pdf)**
 > - **[Sathwik Gopu — BPA Release Form (PDF)](release-forms/Sathwik_Gopu_BPA_Release_Form.pdf)**
 
 > [!IMPORTANT]
