@@ -2,7 +2,7 @@
 import os, sys, pathlib, html as H, json, math
 
 OUT = pathlib.Path(sys.argv[1])
-VER = "195"  # bump to make browsers reload css/js
+VER = "196"  # bump to make browsers reload css/js
 
 # ------------------------------------------------------------------ helpers
 PIN = ('<svg class="wm-o" viewBox="0 0 50 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" '
@@ -1982,10 +1982,16 @@ _research = sorted([e for e in WORKS if not (_is_photo(e) or _is_code(e))], key=
 _self_sorted = sorted(SELF, key=_sort_key)
 _self = [f"{TEAM_NAME}. {_self_sorted[0]}"] + [f"---. {e}" for e in _self_sorted[1:]]
 
+# the one AI use listed for now: the renders of the box items used as references
+RENDER_REFS = [
+  "“Model and render the items in Box No. 01 as references for the site’s 3D item renders” prompt. "
+  "<em>Claude Code</em>, Claude Opus 5 version, Anthropic, 7 Dec. 2026, claude.com/claude-code.",
+]
 WC_GROUPS = [
   ("research", "Research and inspiration", "Sites and articles studied for design and market research. Nothing was copied from them.", _research, ""),
   ("photos", "Photographs", "Photographs used on the site, resized or cropped for the web under their licences.", _photos, ""),
   ("code", "Typefaces, code and data", "Fonts, libraries and data the site loads or was built from.", _code, ""),
+  ("render", "Render references", "AI used to make reference renders for the 3D models of the box items.", RENDER_REFS, ""),
   ("self", "Self-created work", "Made by the team for this project. One author, so every entry after the first begins with three hyphens.", _self, ""),
 ]
 
