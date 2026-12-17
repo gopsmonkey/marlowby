@@ -6,6 +6,7 @@
 > ### 📝 AI Usage & Documentation Forms
 > This event is **BPA AI Policy Level 2**. Each team member's AI Usage & Documentation Form is in [`ai-usage-forms/`](ai-usage-forms/):
 >
+> - **[Prithu Misra — AI Usage and Documentation Form (PDF)](ai-usage-forms/Prithu_Misra_AI_Usage_and_Documentation_Form.pdf)**
 > - **[Sathwik Gopu — AI Usage and Documentation Form (PDF)](ai-usage-forms/Sathwik_Gopu_AI_Usage_and_Documentation_Form.pdf)**
 > - **[Sujan Sankar Muthu Kumar — AI Usage and Documentation Form (PDF)](ai-usage-forms/Sujan_Sankar_Muthu_Kumar_AI_Usage_and_Documentation_Form.pdf)**
 >
